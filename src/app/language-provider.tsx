@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Language = "ar" | "en";
 
@@ -17,35 +11,21 @@ type LanguageContextType = {
 
 const LanguageContext = createContext<LanguageContextType | null>(null);
 
-function getSavedLanguage(): Language {
-  if (typeof window === "undefined") return "ar";
-
-  const savedLanguage = localStorage.getItem("eduhub-language");
-
-  return savedLanguage === "en" ? "en" : "ar";
-}
-
 export function LanguageProvider({
   children,
+  initialLanguage,
 }: {
   children: ReactNode;
+  initialLanguage: Language;
 }) {
-  const [language, setLanguageState] = useState<Language>(getSavedLanguage);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-
-    setIsInitialized(true);
-  }, [language]);
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   const setLanguage = (nextLanguage: Language) => {
-    localStorage.setItem("eduhub-language", nextLanguage);
+    document.cookie = `eduhub-language=${nextLanguage}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = nextLanguage;
+    document.documentElement.dir = nextLanguage === "ar" ? "rtl" : "ltr";
     setLanguageState(nextLanguage);
   };
-
-  if (!isInitialized) return null;
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>

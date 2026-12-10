@@ -1,8 +1,8 @@
-
 import type { Metadata } from "next";
 import { Cairo } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
-import { LanguageProvider } from "./language-provider";
+import { LanguageProvider, type Language } from "./language-provider";
 
 const cairo = Cairo({
   variable: "--font-cairo",
@@ -20,15 +20,21 @@ export const metadata: Metadata = {
     "منصة EduHub التعليمية للكورسات والمحاضرات المباشرة والجلسات الخاصة لطلاب الإعدادية والثانوية.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const cookieStore = await cookies();
+  const language: Language =
+    cookieStore.get("eduhub-language")?.value === "en" ? "en" : "ar";
+
   return (
     <html
-      lang="ar"
-      dir="rtl"
+      lang={language}
+      dir={language === "ar" ? "rtl" : "ltr"}
       className={`${cairo.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider initialLanguage={language}>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );
