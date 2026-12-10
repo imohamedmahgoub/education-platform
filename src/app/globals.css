@@ -1,26 +1,253 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-primary: #14213D;
+  --color-primary-light: #1E3A5F;
+  --color-secondary: #00A6A6;
+  --color-accent: #F4A261;
+
+  --background: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-secondary: #F1F5F9;
+
+  --foreground: #14213D;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+
+  --success: #16A34A;
+  --danger: #DC2626;
+  --warning: #D97706;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary: var(--color-primary);
+  --color-primary-light: var(--color-primary-light);
+  --color-secondary: var(--color-secondary);
+  --color-accent: var(--color-accent);
+
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-cairo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-cairo), sans-serif;
+  margin: 0;
+}
+
+/* Interactive buttons */
+.interactive-button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: auto;
+}
+
+/* Header scroll effect */
+.site-header {
+  transition:
+    box-shadow 250ms ease,
+    background-color 250ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-header-scrolled {
+  box-shadow: 0 8px 30px rgba(20, 33, 61, 0.08);
+}
+
+/* Mobile menu animation */
+.mobile-menu {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    grid-template-rows 300ms ease,
+    opacity 250ms ease,
+    visibility 250ms ease;
+}
+
+.mobile-menu > nav {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mobile-menu-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.mobile-nav-link {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-icon {
+  display: inline-block;
+  animation: menu-icon-appear 180ms ease both;
+}
+
+@keyframes menu-icon-appear {
+  from {
+    opacity: 0;
+    transform: rotate(-25deg) scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
+
+/* Scroll Reveal - Safe progressive enhancement */
+
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.reveal-pending {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 650ms ease,
+    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 {
+  transition-delay: 100ms;
+}
+
+.reveal-delay-2 {
+  transition-delay: 180ms;
+}
+
+.reveal-delay-3 {
+  transition-delay: 260ms;
+}
+
+
+/* Subject cards */
+.subject-card {
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease,
+    border-color 300ms ease;
+}
+
+.subject-card:hover {
+  transform: translateY(-7px);
+  border-color: #BFDBFE;
+  box-shadow: 0 15px 35px rgba(21, 94, 239, 0.09);
+}
+
+/* Hero visual */
+.hero-visual {
+  animation: hero-float 6s ease-in-out infinite;
+}
+
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Progress bar */
+.progress-fill {
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: progress-grow 1.2s ease-out 300ms forwards;
+}
+
+[dir="rtl"] .progress-fill {
+  transform-origin: right center;
+}
+
+[dir="ltr"] .progress-fill {
+  transform-origin: left center;
+}
+
+@keyframes progress-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* Accessibility: reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hero-visual {
+    animation: none;
+  }
+}
+
+.site-header {
+  isolation: isolate;
+}
+
+.site-header button {
+  position: relative;
+  z-index: 10001;
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+.site-header .interactive-button {
+  pointer-events: auto !important;
 }
