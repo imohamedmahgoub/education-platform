@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense, type ReactNode } from "react";
 import { Cairo } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -20,21 +21,23 @@ export const metadata: Metadata = {
     "منصة EduHub التعليمية للكورسات والمحاضرات المباشرة والجلسات الخاصة لطلاب الإعدادية والثانوية.",
 };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+async function LanguageShell({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language: Language =
     cookieStore.get("eduhub-language")?.value === "en" ? "en" : "ar";
 
   return (
-    <html
-      lang={language}
-      dir={language === "ar" ? "rtl" : "ltr"}
-      className={`${cairo.variable} h-full antialiased`}
-    >
+    <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+  );
+}
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="ar" dir="rtl" className={`${cairo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <LanguageProvider initialLanguage={language}>
-          {children}
-        </LanguageProvider>
+        <Suspense fallback={null}>
+          <LanguageShell>{children}</LanguageShell>
+        </Suspense>
       </body>
     </html>
   );

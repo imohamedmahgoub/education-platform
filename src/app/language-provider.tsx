@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 export type Language = "ar" | "en";
 
@@ -20,16 +26,25 @@ export function LanguageProvider({
 }) {
   const [language, setLanguageState] = useState<Language>(initialLanguage);
 
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  }, [language]);
+
   const setLanguage = (nextLanguage: Language) => {
     document.cookie = `eduhub-language=${nextLanguage}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = nextLanguage;
-    document.documentElement.dir = nextLanguage === "ar" ? "rtl" : "ltr";
     setLanguageState(nextLanguage);
   };
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage }}>
-      {children}
+      <div
+        lang={language}
+        dir={language === "ar" ? "rtl" : "ltr"}
+        className="contents"
+      >
+        {children}
+      </div>
     </LanguageContext.Provider>
   );
 }
