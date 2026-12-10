@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { getSubject } from "@/lib/curriculum";
 import SubjectDetailsContent from "./subject-details-content";
 
 type PageProps = {
@@ -43,9 +44,11 @@ async function ResolvedSubjectDetails({
     searchParams,
   ]);
 
+  const subject = await getSubject(id);
+
   return (
     <SubjectDetailsContent
-      subjectId={id}
+      subject={subject}
       stage={query.stage ?? "preparatory"}
       grade={query.grade ?? "1"}
       system={query.system ?? "general"}

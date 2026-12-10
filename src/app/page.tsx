@@ -8,6 +8,7 @@ import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 
 import { useEffect, useState } from "react";
 import { useLanguage } from "./language-provider";
+import Link from "next/link";
 
 const subjectIcons = ["📐", "⚛️", "🧪", "🧬", "📖"];
 
@@ -428,17 +429,17 @@ const navLinks = [
               />
             </div>
 
-            <a
+            <Link
               href="/subjects"
               className="shrink-0 text-sm font-bold text-[#155EEF] transition hover:text-[#1049C7] sm:text-base"
             >
               {t.allSubjects} {isArabic ? "←" : "→"}
-            </a>
+            </Link>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {t.subjects.map((subject, index) => (
-              <a
+              <Link
                 href="/subjects"
                 key={subject}
                 className={`reveal reveal-delay-${(index % 3) + 1} subject-card group flex min-w-0 flex-col items-center rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm transition sm:p-5`}
@@ -454,7 +455,7 @@ const navLinks = [
                 <span className="text-sm font-extrabold text-[#14213D] transition group-hover:text-[#155EEF] sm:text-base">
                   {subject}
                 </span>
-              </a>
+              </Link>
             ))}
           </div>
         </Container>

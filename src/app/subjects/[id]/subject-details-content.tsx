@@ -2,184 +2,18 @@
 
 import Link from "next/link";
 import { useLanguage } from "../../language-provider";
+import type { SubjectDetails } from "@/lib/curriculum";
 
 type Props = {
-  subjectId: string;
+  subject: SubjectDetails | null;
   stage: string;
   grade: string;
   system: string;
   track: string;
 };
 
-const subjects: Record<
-  string,
-  { ar: string; en: string; icon: string; descriptionAr: string; descriptionEn: string }
-> = {
-  arabic: {
-    ar: "اللغة العربية",
-    en: "Arabic Language",
-    icon: "📖",
-    descriptionAr: "طوّر مهاراتك في القراءة والنصوص والنحو والتعبير.",
-    descriptionEn: "Develop your reading, literature, grammar and writing skills.",
-  },
-  english: {
-    ar: "اللغة الإنجليزية",
-    en: "English Language",
-    icon: "🔤",
-    descriptionAr: "طوّر مهارات اللغة الإنجليزية في القراءة والكتابة والاستماع.",
-    descriptionEn: "Improve your English reading, writing and listening skills.",
-  },
-  math: {
-    ar: "الرياضيات",
-    en: "Mathematics",
-    icon: "📐",
-    descriptionAr: "افهم المفاهيم الرياضية وتدرّب على حل المسائل خطوة بخطوة.",
-    descriptionEn: "Understand mathematical concepts and practice problem-solving.",
-  },
-  science: {
-    ar: "العلوم",
-    en: "Science",
-    icon: "🔬",
-    descriptionAr: "اكتشف المفاهيم العلمية وتعرّف على العالم من حولك.",
-    descriptionEn: "Explore scientific concepts and understand the world around you.",
-  },
-  social: {
-    ar: "الدراسات الاجتماعية",
-    en: "Social Studies",
-    icon: "🌍",
-    descriptionAr: "تعرّف على التاريخ والجغرافيا والمجتمع.",
-    descriptionEn: "Explore history, geography and society.",
-  },
-  religion: {
-    ar: "التربية الدينية",
-    en: "Religious Education",
-    icon: "📚",
-    descriptionAr: "تابع دروس التربية الدينية والمفاهيم المقررة.",
-    descriptionEn: "Explore the lessons and concepts in religious education.",
-  },
-  ict: {
-    ar: "الكمبيوتر وتكنولوجيا المعلومات",
-    en: "ICT",
-    icon: "💻",
-    descriptionAr: "تعرّف على أساسيات الكمبيوتر وتكنولوجيا المعلومات.",
-    descriptionEn: "Learn computer fundamentals and information technology.",
-  },
-  history: {
-    ar: "التاريخ",
-    en: "History",
-    icon: "🏛️",
-    descriptionAr: "ادرس الأحداث التاريخية وافهم تأثيرها عبر الزمن.",
-    descriptionEn: "Study historical events and understand their impact over time.",
-  },
-  "integrated-science": {
-    ar: "العلوم المتكاملة",
-    en: "Integrated Science",
-    icon: "🔬",
-    descriptionAr: "اربط بين فروع العلوم المختلفة لفهم الظواهر من حولك.",
-    descriptionEn: "Connect different branches of science to understand natural phenomena.",
-  },
-  philosophy: {
-    ar: "الفلسفة والمنطق",
-    en: "Philosophy and Logic",
-    icon: "💭",
-    descriptionAr: "نمّي مهارات التفكير النقدي والاستدلال المنطقي.",
-    descriptionEn: "Develop critical thinking and logical reasoning skills.",
-  },
-  "second-language": {
-    ar: "اللغة الأجنبية الثانية",
-    en: "Second Foreign Language",
-    icon: "🌐",
-    descriptionAr: "تعلّم مهارات اللغة الأجنبية الثانية.",
-    descriptionEn: "Build your skills in a second foreign language.",
-  },
-  programming: {
-    ar: "البرمجة والذكاء الاصطناعي",
-    en: "Programming and AI",
-    icon: "🤖",
-    descriptionAr: "اكتشف أساسيات البرمجة ومفاهيم الذكاء الاصطناعي.",
-    descriptionEn: "Explore programming fundamentals and artificial intelligence.",
-  },
-  pe: {
-    ar: "التربية الرياضية",
-    en: "Physical Education",
-    icon: "⚽",
-    descriptionAr: "تعرّف على موضوعات التربية الرياضية واللياقة البدنية.",
-    descriptionEn: "Explore physical education and fitness topics.",
-  },
-  chemistry: {
-    ar: "الكيمياء",
-    en: "Chemistry",
-    icon: "🧪",
-    descriptionAr: "افهم تركيب المواد والتفاعلات الكيميائية.",
-    descriptionEn: "Understand matter, its properties and chemical reactions.",
-  },
-  physics: {
-    ar: "الفيزياء",
-    en: "Physics",
-    icon: "⚡",
-    descriptionAr: "ادرس القوانين الفيزيائية وتطبيقاتها في الحياة.",
-    descriptionEn: "Study physical laws and their real-world applications.",
-  },
-  biology: {
-    ar: "الأحياء",
-    en: "Biology",
-    icon: "🧬",
-    descriptionAr: "اكتشف الكائنات الحية وأجهزة الجسم والعمليات الحيوية.",
-    descriptionEn: "Explore living organisms, body systems and biological processes.",
-  },
-  geography: {
-    ar: "الجغرافيا",
-    en: "Geography",
-    icon: "🌍",
-    descriptionAr: "ادرس الظواهر الجغرافية والبيئة والسكان.",
-    descriptionEn: "Study geographical features, environments and populations.",
-  },
-  psychology: {
-    ar: "علم النفس",
-    en: "Psychology",
-    icon: "🧠",
-    descriptionAr: "تعرّف على السلوك الإنساني والعمليات النفسية.",
-    descriptionEn: "Explore human behavior and psychological processes.",
-  },
-  statistics: {
-    ar: "الإحصاء",
-    en: "Statistics",
-    icon: "📊",
-    descriptionAr: "تعلّم تحليل البيانات وقراءة النتائج الإحصائية.",
-    descriptionEn: "Learn to analyze data and interpret statistical results.",
-  },
-  "national-education": {
-    ar: "التربية الوطنية",
-    en: "National Education",
-    icon: "🏛️",
-    descriptionAr: "تعرّف على المواطنة والمجتمع والمؤسسات.",
-    descriptionEn: "Explore citizenship, society and institutions.",
-  },
-  "financial-culture": {
-    ar: "الثقافة المالية",
-    en: "Financial Literacy",
-    icon: "💰",
-    descriptionAr: "اكتسب مفاهيم أساسية لفهم المال والتعاملات المالية.",
-    descriptionEn: "Build essential knowledge about money and financial decisions.",
-  },
-  accounting: {
-    ar: "المحاسبة",
-    en: "Accounting",
-    icon: "🧾",
-    descriptionAr: "تعرّف على المبادئ الأساسية للمحاسبة.",
-    descriptionEn: "Learn the fundamentals of accounting.",
-  },
-  "business-management": {
-    ar: "إدارة الأعمال",
-    en: "Business Management",
-    icon: "📈",
-    descriptionAr: "تعرّف على مبادئ الإدارة وتنظيم الأعمال.",
-    descriptionEn: "Explore management principles and business organization.",
-  },
-};
-
 export default function SubjectDetailsContent({
-  subjectId,
+  subject,
   stage,
   grade,
   system,
@@ -188,7 +22,6 @@ export default function SubjectDetailsContent({
   const { language } = useLanguage();
   const isArabic = language === "ar";
 
-  const subject = subjects[subjectId];
 
   const stageLabel =
     stage === "secondary"

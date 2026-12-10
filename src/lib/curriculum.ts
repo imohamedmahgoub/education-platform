@@ -32,3 +32,27 @@ export async function getCurriculum(): Promise<CurriculumItem[]> {
     position: e.position,
   }));
 }
+
+export type SubjectDetails = {
+  slug: string;
+  ar: string;
+  en: string;
+  icon: string;
+  descriptionAr: string;
+  descriptionEn: string;
+};
+
+export async function getSubject(slug: string): Promise<SubjectDetails | null> {
+  const subject = await prisma.subject.findUnique({ where: { slug } });
+
+  if (!subject) return null;
+
+  return {
+    slug: subject.slug,
+    ar: subject.nameAr,
+    en: subject.nameEn,
+    icon: subject.icon,
+    descriptionAr: subject.descriptionAr,
+    descriptionEn: subject.descriptionEn,
+  };
+}
