@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: eduhub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: eduhub
+      POSTGRES_PASSWORD: eduhub_dev_password
+      POSTGRES_DB: eduhub
+    ports:
+      - "5432:5432"
+    volumes:
+      - eduhub-data:/var/lib/postgresql/data
+
+volumes:
+  eduhub-data:
