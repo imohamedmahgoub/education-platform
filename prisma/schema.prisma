@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,130 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum Stage {
+  PREPARATORY
+  SECONDARY
+}
+
+enum LiveSessionStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  enrollments    Enrollment[]
+}
+
+model StudentProfile {
+  id     String  @id @default(cuid())
+  userId String  @unique
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stage  Stage
+  grade  Int
+  system String  @default("general")
+  track  String?
+}
+
+model TeacherProfile {
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bio        String?
+  avatarUrl  String?
+  isApproved Boolean @default(false)
+
+  subjects Subject[]
+  courses  Course[]
+}
+
+model Subject {
+  id     String @id @default(cuid())
+  slug   String @unique
+  nameAr String
+  nameEn String
+
+  teachers TeacherProfile[]
+  courses  Course[]
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  price       Decimal  @default(0) @db.Decimal(10, 2)
+  stage       Stage
+  grade       Int
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  teacherId String
+  teacher   TeacherProfile @relation(fields: [teacherId], references: [id])
+  subjectId String
+  subject   Subject        @relation(fields: [subjectId], references: [id])
+
+  lessons      Lesson[]
+  liveSessions LiveSession[]
+  enrollments  Enrollment[]
+
+  @@index([teacherId])
+  @@index([subjectId])
+  @@index([stage, grade])
+}
+
+model Lesson {
+  id              String  @id @default(cuid())
+  courseId        String
+  course          Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title           String
+  videoUrl        String?
+  durationSeconds Int?
+  position        Int
+
+  @@unique([courseId, position])
+}
+
+model LiveSession {
+  id              String            @id @default(cuid())
+  courseId        String
+  course          Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title           String
+  startsAt        DateTime
+  durationMinutes Int
+  status          LiveSessionStatus @default(SCHEDULED)
+  meetingUrl      String?
+  recordingUrl    String?
+
+  @@index([courseId, startsAt])
+}
+
+model Enrollment {
+  id         String   @id @default(cuid())
+  studentId  String
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  courseId   String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrolledAt DateTime @default(now())
+
+  @@unique([studentId, courseId])
 }
