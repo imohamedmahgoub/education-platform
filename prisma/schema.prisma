@@ -18,6 +18,29 @@ enum Stage {
   SECONDARY
 }
 
+enum EducationSystem {
+  ALL
+  GENERAL
+  BACCALAUREATE
+}
+
+enum Track {
+  ALL
+  SCIENCE
+  MATH
+  LITERATURE
+  MEDICINE
+  ENGINEERING
+  BUSINESS
+  ARTS
+}
+
+enum SubjectCategory {
+  MAIN
+  PASS
+  ACTIVITY
+}
+
 enum LiveSessionStatus {
   SCHEDULED
   LIVE
@@ -40,13 +63,13 @@ model User {
 }
 
 model StudentProfile {
-  id     String  @id @default(cuid())
-  userId String  @unique
-  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String          @id @default(cuid())
+  userId String          @unique
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   stage  Stage
   grade  Int
-  system String  @default("general")
-  track  String?
+  system EducationSystem @default(GENERAL)
+  track  Track?
 }
 
 model TeacherProfile {
@@ -62,13 +85,34 @@ model TeacherProfile {
 }
 
 model Subject {
-  id     String @id @default(cuid())
-  slug   String @unique
-  nameAr String
-  nameEn String
+  id            String @id @default(cuid())
+  slug          String @unique
+  nameAr        String
+  nameEn        String
+  icon          String @default("📚")
+  descriptionAr String @default("")
+  descriptionEn String @default("")
 
-  teachers TeacherProfile[]
-  courses  Course[]
+  teachers   TeacherProfile[]
+  courses    Course[]
+  curriculum CurriculumEntry[]
+}
+
+model CurriculumEntry {
+  id        String          @id @default(cuid())
+  subjectId String
+  subject   Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  stage     Stage
+  grade     Int
+  system    EducationSystem @default(ALL)
+  track     Track           @default(ALL)
+  category  SubjectCategory @default(MAIN)
+  position  Int             @default(0)
+  nameAr    String?
+  nameEn    String?
+
+  @@unique([subjectId, stage, grade, system, track])
+  @@index([stage, grade])
 }
 
 model Course {
