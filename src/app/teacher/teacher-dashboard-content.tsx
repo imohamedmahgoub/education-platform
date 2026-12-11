@@ -275,6 +275,11 @@ export default function TeacherDashboardContent(props: Props) {
           </span>
         </Link>
 
+        <Link href="/" className="teacher-nav-item">
+          <span className="teacher-nav-icon">⌂</span>
+          <span>{isArabic ? "الرئيسية" : "Home"}</span>
+        </Link>
+
         <div className="teacher-nav-label">{t.menu}</div>
         <nav className="teacher-nav">
           {navItems.map((item, index) => (

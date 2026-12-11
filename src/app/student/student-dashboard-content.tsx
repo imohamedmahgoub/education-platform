@@ -234,7 +234,7 @@ export default function StudentDashboardContent({
       </header>
 
       <Container className="pt-8 sm:pt-12">
-        <section className="relative overflow-hidden rounded-3xl bg-primary px-6 py-9 text-white sm:px-10 sm:py-12">
+        <section className="dashboard-enter relative overflow-hidden rounded-3xl bg-primary px-6 py-9 text-white sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-secondary/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-28 right-0 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
           <div className="relative">
@@ -248,7 +248,7 @@ export default function StudentDashboardContent({
           </div>
         </section>
 
-        <section className="mt-8">
+        <section className="dashboard-enter dashboard-delay-1 mt-8">
           <h2 className="mb-4 text-xl font-extrabold text-primary">{t.overview}</h2>
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
             <Card className="flex items-center gap-5">
@@ -310,7 +310,7 @@ export default function StudentDashboardContent({
           </div>
         </section>
 
-        <section className="mt-10">
+        <section className="dashboard-enter dashboard-delay-2 mt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-primary">{t.academicInfo}</h2>
@@ -347,7 +347,7 @@ export default function StudentDashboardContent({
           </Card>
         </section>
 
-        <section className="mt-10">
+        <section className="dashboard-enter dashboard-delay-3 mt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-xl font-extrabold text-primary">{t.myCourses}</h2>
@@ -420,7 +420,7 @@ export default function StudentDashboardContent({
           )}
         </section>
 
-        <section className="mt-10">
+        <section className="dashboard-enter dashboard-delay-4 mt-10">
           <div className="mb-5">
             <h2 className="text-xl font-extrabold text-primary">{t.upcomingSessions}</h2>
             <p className="mt-1 text-sm text-text-secondary">{t.upcomingDescription}</p>
@@ -461,7 +461,7 @@ export default function StudentDashboardContent({
           )}
         </section>
 
-        <section className="mt-10">
+        <section className="dashboard-enter dashboard-delay-5 mt-10">
           <div className="mb-5">
             <h2 className="text-xl font-extrabold text-primary">{t.mySubjects}</h2>
             <p className="mt-1 text-sm text-text-secondary">{t.mySubjectsDescription}</p>

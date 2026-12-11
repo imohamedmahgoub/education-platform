@@ -210,7 +210,7 @@ export default function StudentHomeContent({
       </header>
 
       <Container className="pt-8 sm:pt-12">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14213D] via-[#155EEF] to-[#247FC7] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-12">
+        <section className="dashboard-entrance relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14213D] via-[#155EEF] to-[#247FC7] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-28 right-0 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="relative">
@@ -221,6 +221,15 @@ export default function StudentHomeContent({
             <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
               {t.subtitle}
             </p>
+
+            <Link
+              href="/student"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#155EEF] shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-blue-50"
+            >
+              <span aria-hidden="true">▣</span>
+              {isArabic ? "لوحة تحكم الطالب" : "Student Dashboard"}
+              <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
+            </Link>
 
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="rounded-xl bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur">

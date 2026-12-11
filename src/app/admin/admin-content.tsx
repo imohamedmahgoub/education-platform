@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
 import {
@@ -247,6 +248,13 @@ export default function AdminContent(props: Props) {
                 <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{activeTab.label}</h1>
               </div>
               <div className="flex items-center gap-3">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#14213D] transition hover:border-teal-300 hover:bg-teal-50"
+                >
+                  <span aria-hidden="true">⌂</span>
+                  {t("الرئيسية", "Home")}
+                </Link>
                 <div className="hidden items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 sm:flex">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />{t("لوحة الإدارة", "Admin workspace")}
                 </div>
@@ -273,7 +281,7 @@ export default function AdminContent(props: Props) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {stats.map((item, index) => (
-                  <div key={item.label} className={`${panel} group relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-lg`}>
+                  <div key={item.label} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-lg`}>
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="text-xs font-bold text-slate-500">{item.label}</p>
@@ -287,7 +295,7 @@ export default function AdminContent(props: Props) {
                 ))}
               </div>
 
-              <div className="mt-6 grid gap-5 xl:grid-cols-2">
+              <div className="dashboard-enter dashboard-delay-2 mt-6 grid gap-5 xl:grid-cols-2">
                 <div className={`${panel} p-5 sm:p-6`}>
                   <div className="mb-6 flex items-center justify-between gap-3">
                     <div><h3 className="font-black">{t("حالة طلبات المدرسين", "Teacher application status")}</h3><p className="mt-1 text-xs text-slate-400">{t("توزيع المدرسين حسب حالة الطلب", "Teachers by application status")}</p></div>
@@ -322,7 +330,7 @@ export default function AdminContent(props: Props) {
                 </div>
               </div>
 
-              <div className={`${panel} mt-5 overflow-hidden`}>
+              <div className={`${panel} dashboard-enter dashboard-delay-3 mt-5 overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
                   <div><h3 className="font-black">{t("أحدث الإضافات", "Recent additions")}</h3><p className="mt-1 text-xs text-slate-400">{t("أحدث المستخدمين والكورسات والمحاضرات المسجلة", "Latest users, courses and sessions")}</p></div>
                   <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-[11px] font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
