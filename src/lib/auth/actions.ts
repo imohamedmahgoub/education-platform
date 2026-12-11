@@ -10,6 +10,7 @@ import {
   verifyPassword,
 } from "./password";
 import { createSession, destroySession } from "./session";
+import { getRoleHomePath, getSafeRedirectTo } from "./redirect";
 
 export type AuthState = {
   error?:
@@ -18,9 +19,18 @@ export type AuthState = {
     | "password"
     | "stage"
     | "grade"
+    | "system"
+    | "track"
     | "taken"
     | "credentials";
-  values?: { name?: string; identifier?: string };
+  values?: {
+    name?: string;
+    identifier?: string;
+    stage?: string;
+    grade?: string;
+    system?: string;
+    track?: string;
+  };
 };
 
 let dummyHash: Promise<string> | undefined;
@@ -42,9 +52,20 @@ export async function registerAction(
   const name = String(formData.get("name") ?? "").trim();
   const rawIdentifier = String(formData.get("identifier") ?? "");
   const password = String(formData.get("password") ?? "");
-  const stage = formData.get("stage");
-  const grade = Number(formData.get("grade"));
-  const values = { name, identifier: rawIdentifier };
+  const stage = String(formData.get("stage") ?? "");
+  const gradeValue = String(formData.get("grade") ?? "");
+  const grade = Number(gradeValue);
+  const systemValue = String(formData.get("system") ?? "GENERAL");
+  const trackValue = String(formData.get("track") ?? "");
+  const values = {
+    name,
+    identifier: rawIdentifier,
+    stage,
+    grade: gradeValue,
+    system: systemValue,
+    track: trackValue,
+  };
+  const redirectTo = getSafeRedirectTo(formData.get("redirectTo"));
 
   if (name.length < 2 || name.length > 80) return { error: "name", values };
 
@@ -61,8 +82,47 @@ export async function registerAction(
   if (stage !== "PREPARATORY" && stage !== "SECONDARY") {
     return { error: "stage", values };
   }
+
   if (![1, 2, 3].includes(grade)) return { error: "grade", values };
 
+  type TrackValue =
+    | "SCIENCE"
+    | "MATH"
+    | "LITERATURE"
+    | "MEDICINE"
+    | "ENGINEERING"
+    | "BUSINESS"
+    | "ARTS";
+
+  let system: "GENERAL" | "BACCALAUREATE" = "GENERAL";
+  let track: TrackValue | null = null;
+
+  if (stage === "SECONDARY" && grade === 2) {
+    if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") {
+      return { error: "system", values };
+    }
+
+    system = systemValue;
+
+    const allowedTracks: string[] =
+      system === "GENERAL"
+        ? ["SCIENCE", "LITERATURE"]
+        : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
+
+    if (!allowedTracks.includes(trackValue)) {
+      return { error: "track", values };
+    }
+
+    track = trackValue as TrackValue;
+  } else if (stage === "SECONDARY" && grade === 3) {
+    const allowedTracks: string[] = ["SCIENCE", "MATH", "LITERATURE"];
+
+    if (!allowedTracks.includes(trackValue)) {
+      return { error: "track", values };
+    }
+
+    track = trackValue as TrackValue;
+  }
   const passwordHash = await hashPassword(password);
 
   try {
@@ -74,7 +134,7 @@ export async function registerAction(
         ...(identifier.kind === "email"
           ? { email: identifier.value }
           : { phone: identifier.value }),
-        studentProfile: { create: { stage, grade } },
+        studentProfile: { create: { stage, grade, system, track } },
       },
       select: { id: true },
     });
@@ -85,7 +145,7 @@ export async function registerAction(
     throw error;
   }
 
-  redirect("/");
+  redirect(redirectTo);
 }
 
 export async function loginAction(
@@ -105,7 +165,13 @@ export async function loginAction(
     where: identifier.kind === "email"
       ? { email: identifier.value }
       : { phone: identifier.value },
-    select: { id: true, passwordHash: true },
+    select: {
+      id: true,
+      passwordHash: true,
+      role: true,
+      isActive: true,
+      teacherProfile: { select: { applicationStatus: true } },
+    },
   });
 
   // نفس الزمن تقريباً سواء الحساب موجود أو لا
@@ -114,10 +180,10 @@ export async function loginAction(
     user?.passwordHash ?? (await getDummyHash())
   );
 
-  if (!user || !valid) return { error: "credentials", values };
+  if (!user || !valid || !user.isActive) return { error: "credentials", values };
 
   await createSession(user.id);
-  redirect("/");
+  redirect(getRoleHomePath(user));
 }
 
 export async function logoutAction() {

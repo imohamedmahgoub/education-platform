@@ -1,0 +1,634 @@
+"use client";
+
+import Link from "next/link";
+import { useLanguage } from "@/app/language-provider";
+import { logoutAction } from "@/lib/auth/actions";
+import {
+  saveTeacherCourseAction,
+  deleteTeacherCourseAction,
+  createTeacherLessonAction,
+  updateTeacherLessonAction,
+  deleteTeacherLessonAction,
+} from "@/lib/auth/teacher-course-actions";
+
+type Props = {
+  name: string;
+  email: string | null;
+  profile: {
+    bio: string | null;
+    avatarUrl: string | null;
+    qualification: string | null;
+    experienceYears: number | null;
+  };
+  stats: {
+    totalCourses: number;
+    publishedCourses: number;
+    totalLessons: number;
+    totalEnrollments: number;
+    upcomingSessions: number;
+    liveSessions: number;
+  };
+  subjects: { id: string; nameAr: string; nameEn: string }[];
+  courses: {
+    id: string;
+    title: string;
+    description: string;
+    price: string;
+    stage: string;
+    grade: number;
+    subjectId: string;
+    lessonsList: {
+      id: string;
+      title: string;
+      videoUrl: string | null;
+      durationSeconds: number | null;
+      position: number;
+    }[];
+    isPublished: boolean;
+    updatedAt: string;
+    subjectAr: string;
+    subjectEn: string;
+    subjectIcon: string;
+    lessons: number;
+    students: number;
+  }[];
+  sessions: {
+    id: string;
+    title: string;
+    startsAt: string;
+    durationMinutes: number;
+    courseTitle: string;
+  }[];
+  enrollments: {
+    id: string;
+    studentName: string;
+    courseTitle: string;
+    enrolledAt: string;
+  }[];
+};
+
+const content = {
+  ar: {
+    dashboard: "لوحة التحكم",
+    courses: "كورساتي",
+    sessions: "المحاضرات",
+    students: "الطلاب",
+    profile: "الملف الشخصي",
+    logout: "تسجيل الخروج",
+    workspace: "مساحة المدرس",
+    welcome: "أهلاً بيك،",
+    subtitle: "دي مساحتك لإدارة المحتوى التعليمي ومتابعة طلابك.",
+    overview: "نظرة عامة",
+    totalCourses: "إجمالي الكورسات",
+    published: "كورسات منشورة",
+    lessons: "إجمالي الدروس",
+    studentsCount: "اشتراكات الطلاب",
+    upcoming: "محاضرات قادمة",
+    live: "محاضرات مباشرة",
+    recentCourses: "أحدث الكورسات",
+    viewAll: "عرض الكل",
+    noCourses: "لسه مفيش كورسات. ابدأ بإنشاء أول كورس ليك.",
+    course: "الكورس",
+    subject: "المادة",
+    lessonCount: "الدروس",
+    studentCount: "الاشتراكات",
+    status: "الحالة",
+    active: "منشور",
+    draft: "مسودة",
+    upcomingSessions: "المحاضرات القادمة",
+    noSessions: "مفيش محاضرات قادمة حاليًا.",
+    recentStudents: "أحدث الاشتراكات",
+    noStudents: "لسه مفيش اشتراكات في كورساتك.",
+    student: "الطالب",
+    enrolledCourse: "الكورس",
+    date: "تاريخ الاشتراك",
+    quickActions: "اختصارات سريعة",
+    createCourse: "إنشاء كورس",
+    manageCourses: "إدارة الكورسات",
+    manageSessions: "إدارة المحاضرات",
+    myProfile: "بيانات المدرس",
+    experience: "سنوات الخبرة",
+    years: "سنة",
+    qualification: "المؤهل",
+    noQualification: "لم تتم إضافة المؤهل بعد",
+    noBio: "أضف نبذة عن خبراتك وتخصصاتك.",
+    today: "اليوم",
+    menu: "القائمة الرئيسية",
+    emptyProfile: "أكمل بيانات ملفك الشخصي",
+    greeting: "نتمنى لك يومًا مليئًا بالإنجاز!",
+    courseManagement: "إدارة المحتوى التعليمي",
+    createFirstCourse: "إنشاء كورس جديد",
+    courseTitle: "اسم الكورس",
+    courseDescription: "وصف الكورس",
+    coursePrice: "السعر",
+    chooseSubject: "اختر المادة",
+    stage: "المرحلة الدراسية",
+    preparatory: "إعدادي",
+    secondary: "ثانوي",
+    grade: "الصف",
+    saveCourse: "حفظ الكورس",
+    updateCourse: "حفظ التعديلات",
+    deleteCourse: "حذف الكورس",
+    courseDraftNote: "الكورسات الجديدة تُحفظ كمسودات، والنشر متاح للأدمن بعد المراجعة.",
+    lessonsManagement: "إدارة الدروس",
+    addLesson: "إضافة درس",
+    lessonTitle: "عنوان الدرس",
+    videoLink: "رابط الفيديو HTTPS",
+    duration: "المدة بالثواني (اختياري)",
+    saveLesson: "حفظ الدرس",
+    deleteLesson: "حذف الدرس",
+    noLessonsYet: "لا توجد دروس في هذا الكورس حتى الآن.",
+    noSubjects: "لا توجد مواد مرتبطة بحسابك. تواصل مع الإدارة لإضافة المواد إلى ملفك.",
+    videoLinkNote: "أضف رابط فيديو مستضاف مثل YouTube أو Vimeo. رفع ملفات الفيديو غير متاح حاليًا.",
+    publishedLocked: "هذا الكورس منشور. تعديل المحتوى لا يغيّر حالة النشر.",
+    deleteConfirm: "هل أنت متأكد من حذف هذا الكورس؟ لا يمكن حذف كورس لديه اشتراكات أو محاضرات.",
+    lessonDeleteConfirm: "هل تريد حذف هذا الدرس؟",
+  },
+  en: {
+    dashboard: "Dashboard",
+    courses: "My Courses",
+    sessions: "Live Sessions",
+    students: "Students",
+    profile: "My Profile",
+    logout: "Log out",
+    workspace: "Teacher Workspace",
+    welcome: "Welcome back,",
+    subtitle: "Your space to manage learning content and follow your students.",
+    overview: "Overview",
+    totalCourses: "Total Courses",
+    published: "Published Courses",
+    lessons: "Total Lessons",
+    studentsCount: "Student Enrollments",
+    upcoming: "Upcoming Sessions",
+    live: "Live Sessions",
+    recentCourses: "Recent Courses",
+    viewAll: "View all",
+    noCourses: "No courses yet. Start creating your first course.",
+    course: "Course",
+    subject: "Subject",
+    lessonCount: "Lessons",
+    studentCount: "Enrollments",
+    status: "Status",
+    active: "Published",
+    draft: "Draft",
+    upcomingSessions: "Upcoming Sessions",
+    noSessions: "No upcoming sessions at the moment.",
+    recentStudents: "Recent Enrollments",
+    noStudents: "No enrollments in your courses yet.",
+    student: "Student",
+    enrolledCourse: "Course",
+    date: "Enrollment Date",
+    quickActions: "Quick Actions",
+    createCourse: "Create Course",
+    manageCourses: "Manage Courses",
+    manageSessions: "Manage Sessions",
+    myProfile: "Teacher Profile",
+    experience: "Experience",
+    years: "years",
+    qualification: "Qualification",
+    noQualification: "No qualification added yet",
+    noBio: "Add a short bio about your experience and subjects.",
+    today: "Today",
+    menu: "Main Menu",
+    emptyProfile: "Complete your profile",
+    greeting: "Wishing you a productive day!",
+    courseManagement: "Learning Content Management",
+    createFirstCourse: "Create a new course",
+    courseTitle: "Course title",
+    courseDescription: "Course description",
+    coursePrice: "Price",
+    chooseSubject: "Choose subject",
+    stage: "Education stage",
+    preparatory: "Preparatory",
+    secondary: "Secondary",
+    grade: "Grade",
+    saveCourse: "Save course",
+    updateCourse: "Save changes",
+    deleteCourse: "Delete course",
+    courseDraftNote: "New courses are saved as drafts. An admin reviews and publishes them.",
+    lessonsManagement: "Manage lessons",
+    addLesson: "Add lesson",
+    lessonTitle: "Lesson title",
+    videoLink: "HTTPS video URL",
+    duration: "Duration in seconds (optional)",
+    saveLesson: "Save lesson",
+    deleteLesson: "Delete lesson",
+    noLessonsYet: "No lessons in this course yet.",
+    noSubjects: "No subjects are assigned to your profile. Contact the administration.",
+    videoLinkNote: "Add a hosted video link such as YouTube or Vimeo. Direct video uploads are not available yet.",
+    publishedLocked: "This course is published. Editing its content does not change its publication status.",
+    deleteConfirm: "Delete this course? Courses with enrollments or live sessions cannot be deleted.",
+    lessonDeleteConfirm: "Delete this lesson?",
+  },
+};
+
+function formatDate(value: string, language: "ar" | "en") {
+  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+function formatDateTime(value: string, language: "ar" | "en") {
+  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-US", {
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
+export default function TeacherDashboardContent(props: Props) {
+  const { language } = useLanguage();
+  const t = content[language];
+  const isArabic = language === "ar";
+
+  const navItems = [
+    { label: t.dashboard, href: "#overview", icon: "⌂" },
+    { label: t.courses, href: "#courses", icon: "▤" },
+    { label: t.sessions, href: "#sessions", icon: "◷" },
+    { label: t.students, href: "#students", icon: "♧" },
+    { label: t.profile, href: "#profile", icon: "◎" },
+  ];
+
+  const statItems = [
+    { label: t.totalCourses, value: props.stats.totalCourses, icon: "▤", color: "blue" },
+    { label: t.published, value: props.stats.publishedCourses, icon: "✓", color: "teal" },
+    { label: t.lessons, value: props.stats.totalLessons, icon: "▣", color: "orange" },
+    { label: t.studentsCount, value: props.stats.totalEnrollments, icon: "♧", color: "purple" },
+    { label: t.upcoming, value: props.stats.upcomingSessions, icon: "◷", color: "blue" },
+    { label: t.live, value: props.stats.liveSessions, icon: "●", color: "red" },
+  ];
+
+  return (
+    <main
+      dir={isArabic ? "rtl" : "ltr"}
+      className="teacher-shell min-h-screen bg-[#F5F7FB] text-[#14213D]"
+    >
+      <aside className="teacher-sidebar">
+        <Link href="/teacher" className="teacher-brand">
+          <span className="teacher-brand-mark">E</span>
+          <span>
+            <strong>EduHub</strong>
+            <small>{t.workspace}</small>
+          </span>
+        </Link>
+
+        <div className="teacher-nav-label">{t.menu}</div>
+        <nav className="teacher-nav">
+          {navItems.map((item, index) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(event) => {
+                event.preventDefault();
+                const target = document.getElementById(item.href.slice(1));
+                target?.scrollIntoView({ behavior: "smooth", block: "start" });
+                window.history.replaceState(null, "", item.href);
+              }}
+              className={`teacher-nav-item ${index === 0 ? "active" : ""}`}
+            >
+              <span className="teacher-nav-icon">{item.icon}</span>
+              <span>{item.label}</span>
+              {index === 0 && <span className="teacher-nav-indicator" />}
+            </a>
+          ))}
+        </nav>
+
+        <div className="teacher-sidebar-bottom">
+          <div className="teacher-sidebar-tip">
+            <span className="text-2xl">✦</span>
+            <strong>{t.greeting}</strong>
+            <p>{t.subtitle}</p>
+          </div>
+          <form action={logoutAction}>
+            <button className="teacher-logout" type="submit">
+              <span>↪</span> {t.logout}
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <section className="teacher-main">
+        <header className="teacher-topbar">
+          <div>
+            <span className="teacher-topbar-caption">{t.workspace}</span>
+            <div className="teacher-topbar-title">{t.dashboard}</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="teacher-date">
+              <span>◷</span>
+              {formatDate(new Date().toISOString(), language)}
+            </div>
+            <div className="teacher-user">
+              <div className="teacher-avatar">
+                {props.profile.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={props.profile.avatarUrl} alt={props.name} />
+                ) : (
+                  props.name.trim().charAt(0).toUpperCase()
+                )}
+              </div>
+              <div className="hidden sm:block">
+                <strong>{props.name}</strong>
+                <small>{props.email ?? t.workspace}</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="teacher-content" id="overview">
+          <section className="teacher-welcome teacher-enter">
+            <div className="teacher-welcome-copy">
+              <span className="teacher-eyebrow">{t.overview}</span>
+              <h1>{t.welcome} <span>{props.name}</span></h1>
+              <p>{t.subtitle}</p>
+              <div className="teacher-welcome-note">
+                <span>✦</span> {t.greeting}
+              </div>
+            </div>
+            <div className="teacher-welcome-art" aria-hidden="true">
+              <div className="teacher-art-orbit orbit-one" />
+              <div className="teacher-art-orbit orbit-two" />
+              <div className="teacher-art-book">▤</div>
+              <div className="teacher-art-star star-one">✦</div>
+              <div className="teacher-art-star star-two">✧</div>
+              <div className="teacher-art-dot dot-one" />
+              <div className="teacher-art-dot dot-two" />
+            </div>
+          </section>
+
+          <section className="teacher-stats-grid">
+            {statItems.map((item, index) => (
+              <article
+                key={item.label}
+                className={`teacher-stat-card teacher-enter teacher-delay-${index + 1}`}
+              >
+                <div className={`teacher-stat-icon ${item.color}`}>{item.icon}</div>
+                <div className="teacher-stat-value">{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</div>
+                <div className="teacher-stat-label">{item.label}</div>
+                <span className="teacher-stat-decoration" />
+              </article>
+            ))}
+          </section>
+
+          <section className="teacher-quick-actions">
+            <div>
+              <span className="teacher-section-kicker">{t.quickActions}</span>
+              <h2>{t.quickActions}</h2>
+            </div>
+            <div className="teacher-action-list">
+              <a href="#courses" className="teacher-action primary">
+                <span>＋</span>{t.createCourse}
+              </a>
+              <a href="#courses" className="teacher-action">
+                <span>▤</span>{t.manageCourses}
+              </a>
+              <a href="#sessions" className="teacher-action">
+                <span>◷</span>{t.manageSessions}
+              </a>
+            </div>
+          </section>
+
+          <section className="teacher-panel" id="courses">
+            <div className="teacher-panel-heading">
+              <div>
+                <span className="teacher-section-kicker">{t.workspace}</span>
+                <h2>{t.recentCourses}</h2>
+              </div>
+              <span className="teacher-count">{props.courses.length}</span>
+            </div>
+
+            {props.courses.length === 0 ? (
+              <div className="teacher-empty">
+                <span>▤</span>
+                <strong>{t.noCourses}</strong>
+              </div>
+            ) : (
+              <div className="teacher-course-list">
+                {props.courses.map((course) => (
+                  <article className="teacher-course-row" key={course.id}>
+                    <div className="teacher-course-subject">
+                      <span>{course.subjectIcon}</span>
+                    </div>
+                    <div className="teacher-course-info">
+                      <strong>{course.title}</strong>
+                      <small>{isArabic ? course.subjectAr : course.subjectEn}</small>
+                    </div>
+                    <div className="teacher-course-meta">
+                      <strong>{course.lessons}</strong>
+                      <small>{t.lessonCount}</small>
+                    </div>
+                    <div className="teacher-course-meta hidden sm:block">
+                      <strong>{course.students}</strong>
+                      <small>{t.studentCount}</small>
+                    </div>
+                    <span className={`teacher-status ${course.isPublished ? "published" : "draft"}`}>
+                      {course.isPublished ? t.active : t.draft}
+                    </span>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
+
+          <section className="teacher-panel mt-5" id="course-management">
+            <div className="teacher-panel-heading">
+              <div>
+                <span className="teacher-section-kicker">{t.workspace}</span>
+                <h2>{t.courseManagement}</h2>
+              </div>
+            </div>
+
+            <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
+              {t.courseDraftNote}
+            </p>
+
+            {props.subjects.length === 0 ? (
+              <div className="teacher-empty">
+                <strong>{t.noSubjects}</strong>
+              </div>
+            ) : (
+              <>
+                <form action={saveTeacherCourseAction} className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
+                  <h3 className="md:col-span-2 text-sm font-extrabold">{t.createFirstCourse}</h3>
+                  <input name="title" required minLength={3} maxLength={120} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <select name="subjectId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                    <option value="" disabled>{t.chooseSubject}</option>
+                    {props.subjects.map((subject) => <option key={subject.id} value={subject.id}>{isArabic ? subject.nameAr : subject.nameEn}</option>)}
+                  </select>
+                  <textarea name="description" maxLength={3000} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm md:col-span-2" />
+                  <select name="stage" defaultValue="SECONDARY" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                    <option value="PREPARATORY">{t.preparatory}</option>
+                    <option value="SECONDARY">{t.secondary}</option>
+                  </select>
+                  <select name="grade" defaultValue="1" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                    <option value="1">{t.grade} 1</option><option value="2">{t.grade} 2</option><option value="3">{t.grade} 3</option>
+                  </select>
+                  <input name="price" type="number" min="0" step="0.01" defaultValue="0" placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <button type="submit" className="teacher-action primary justify-center">{t.saveCourse}</button>
+                </form>
+
+                <div className="mt-5 grid gap-4">
+                  {props.courses.map((course) => (
+                    <article key={course.id} className="rounded-2xl border border-slate-200 p-4">
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="text-xl">{course.subjectIcon}</span>
+                          <div className="min-w-0">
+                            <strong className="block truncate text-sm">{course.title}</strong>
+                            <small className="text-slate-500">{isArabic ? course.subjectAr : course.subjectEn} · {course.lessons} {t.lessonCount}</small>
+                          </div>
+                        </div>
+                        <span className={`teacher-status ${course.isPublished ? "published" : "draft"}`}>{course.isPublished ? t.active : t.draft}</span>
+                      </div>
+
+                      {course.isPublished && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{t.publishedLocked}</p>}
+
+                      <details>
+                        <summary className="cursor-pointer rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">{t.updateCourse}</summary>
+                        <form action={saveTeacherCourseAction} className="mt-3 grid gap-3 md:grid-cols-2">
+                          <input type="hidden" name="id" value={course.id} />
+                          <input name="title" required minLength={3} maxLength={120} defaultValue={course.title} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <select name="subjectId" required defaultValue={course.subjectId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                            {props.subjects.map((subject) => <option key={subject.id} value={subject.id}>{isArabic ? subject.nameAr : subject.nameEn}</option>)}
+                          </select>
+                          <textarea name="description" maxLength={3000} defaultValue={course.description} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm md:col-span-2" />
+                          <select name="stage" defaultValue={course.stage} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                            <option value="PREPARATORY">{t.preparatory}</option><option value="SECONDARY">{t.secondary}</option>
+                          </select>
+                          <select name="grade" defaultValue={String(course.grade)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                            <option value="1">{t.grade} 1</option><option value="2">{t.grade} 2</option><option value="3">{t.grade} 3</option>
+                          </select>
+                          <input name="price" type="number" min="0" step="0.01" defaultValue={course.price} placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <button type="submit" className="teacher-action primary justify-center">{t.updateCourse}</button>
+                        </form>
+                        <form action={deleteTeacherCourseAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteConfirm)) event.preventDefault(); }}>
+                          <input type="hidden" name="id" value={course.id} />
+                          <button type="submit" className="rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">{t.deleteCourse}</button>
+                        </form>
+                      </details>
+
+                      <div className="mt-4 border-t border-slate-100 pt-4">
+                        <h4 className="mb-3 text-xs font-extrabold">{t.lessonsManagement} ({course.lessonsList.length})</h4>
+                        {course.lessonsList.length === 0 ? <p className="mb-3 text-xs text-slate-500">{t.noLessonsYet}</p> : (
+                          <div className="mb-4 grid gap-3">
+                            {course.lessonsList.map((lesson, index) => (
+                              <form key={lesson.id} action={updateTeacherLessonAction} className="grid gap-2 rounded-xl bg-slate-50 p-3 md:grid-cols-2">
+                                <input type="hidden" name="courseId" value={course.id} />
+                                <input type="hidden" name="lessonId" value={lesson.id} />
+                                <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
+                                <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                <input name="durationSeconds" type="number" min="1" max="86400" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                <div className="flex flex-wrap gap-2">
+                                  <button type="submit" className="rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
+                                  <button formAction={deleteTeacherLessonAction} formNoValidate type="submit" name="lessonId" value={lesson.id} onClick={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{t.deleteLesson}</button>
+                                </div>
+                              </form>
+                            ))}
+                          </div>
+                        )}
+                        <form action={createTeacherLessonAction} className="grid gap-2 rounded-xl border border-dashed border-slate-300 p-3 md:grid-cols-2">
+                          <input type="hidden" name="courseId" value={course.id} />
+                          <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="videoUrl" type="url" placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="durationSeconds" type="number" min="1" max="86400" placeholder={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <button type="submit" className="teacher-action primary justify-center">{t.addLesson}</button>
+                          <p className="text-[11px] leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
+                        </form>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+
+          <div className="teacher-two-columns">
+            <section className="teacher-panel" id="sessions">
+              <div className="teacher-panel-heading">
+                <div>
+                  <span className="teacher-section-kicker">{t.workspace}</span>
+                  <h2>{t.upcomingSessions}</h2>
+                </div>
+                <span className="teacher-count">{props.sessions.length}</span>
+              </div>
+              {props.sessions.length === 0 ? (
+                <div className="teacher-empty compact">
+                  <span>◷</span>
+                  <strong>{t.noSessions}</strong>
+                </div>
+              ) : (
+                <div className="teacher-simple-list">
+                  {props.sessions.map((session) => (
+                    <article key={session.id} className="teacher-simple-row">
+                      <span className="teacher-list-icon session-icon">◷</span>
+                      <div className="min-w-0 flex-1">
+                        <strong>{session.title}</strong>
+                        <small>{session.courseTitle}</small>
+                        <small>{formatDateTime(session.startsAt, language)} · {session.durationMinutes} min</small>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="teacher-panel" id="students">
+              <div className="teacher-panel-heading">
+                <div>
+                  <span className="teacher-section-kicker">{t.workspace}</span>
+                  <h2>{t.recentStudents}</h2>
+                </div>
+                <span className="teacher-count">{props.enrollments.length}</span>
+              </div>
+              {props.enrollments.length === 0 ? (
+                <div className="teacher-empty compact">
+                  <span>♧</span>
+                  <strong>{t.noStudents}</strong>
+                </div>
+              ) : (
+                <div className="teacher-simple-list">
+                  {props.enrollments.map((enrollment) => (
+                    <article key={enrollment.id} className="teacher-simple-row">
+                      <span className="teacher-student-avatar">
+                        {enrollment.studentName.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <strong>{enrollment.studentName}</strong>
+                        <small>{enrollment.courseTitle}</small>
+                        <small>{formatDate(enrollment.enrolledAt, language)}</small>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          <section className="teacher-panel teacher-profile-panel" id="profile">
+            <div className="teacher-profile-symbol">◎</div>
+            <div className="flex-1 min-w-0">
+              <span className="teacher-section-kicker">{t.profile}</span>
+              <h2>{props.name}</h2>
+              <p>{props.profile.bio || t.noBio}</p>
+              <div className="teacher-profile-details">
+                <span>{t.qualification}: {props.profile.qualification || t.noQualification}</span>
+                {props.profile.experienceYears !== null && (
+                  <span>{t.experience}: {props.profile.experienceYears} {t.years}</span>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <footer className="teacher-footer">
+            © {new Date().getFullYear()} EduHub. {isArabic ? "جميع الحقوق محفوظة." : "All rights reserved."}
+          </footer>
+        </div>
+      </section>
+    </main>
+  );
+}

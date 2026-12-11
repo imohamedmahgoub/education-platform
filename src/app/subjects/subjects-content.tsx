@@ -28,15 +28,23 @@ const gradeLabels: Record<Grade, { ar: string; en: string }> = {
 
 export default function SubjectsContent({
   entries,
+  initialStage,
+  initialGrade,
+  initialSecondarySystem,
+  initialTrack,
 }: {
   entries: CurriculumItem[];
+  initialStage: Stage;
+  initialGrade: Grade;
+  initialSecondarySystem: SecondarySystem;
+  initialTrack: string;
 }) {
   const { language, setLanguage } = useLanguage();
-  const [stage, setStage] = useState<Stage>("preparatory");
-  const [grade, setGrade] = useState<Grade>("1");
+  const [stage, setStage] = useState<Stage>(initialStage);
+  const [grade, setGrade] = useState<Grade>(initialGrade);
   const [secondarySystem, setSecondarySystem] =
-    useState<SecondarySystem>("general");
-  const [track, setTrack] = useState("science");
+    useState<SecondarySystem>(initialSecondarySystem);
+  const [track, setTrack] = useState(initialTrack);
 
   const isArabic = language === "ar";
   const t = useTranslations("subjects");

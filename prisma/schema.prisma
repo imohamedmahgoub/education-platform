@@ -13,6 +13,12 @@ enum Role {
   ADMIN
 }
 
+enum TeacherApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum Stage {
   PREPARATORY
   SECONDARY
@@ -57,6 +63,7 @@ model User {
   passwordHash    String
   name            String
   role            Role      @default(STUDENT)
+  isActive        Boolean   @default(true)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -80,9 +87,11 @@ model TeacherProfile {
   id         String  @id @default(cuid())
   userId     String  @unique
   user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bio        String?
-  avatarUrl  String?
-  isApproved Boolean @default(false)
+  bio             String?
+  avatarUrl       String?
+  qualification   String?
+  experienceYears Int?
+  applicationStatus TeacherApplicationStatus @default(PENDING)
 
   subjects Subject[]
   courses  Course[]
@@ -191,4 +200,21 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  actorName   String
+  actorEmail  String?
+  action      String
+  entityType  String
+  entityId    String?
+  description String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType, entityId])
 }

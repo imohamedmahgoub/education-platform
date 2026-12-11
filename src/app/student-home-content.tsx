@@ -1,0 +1,434 @@
+"use client";
+
+import Link from "next/link";
+import { useLanguage } from "./language-provider";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { Container } from "@/components/layout/Container";
+
+type Subject = {
+  slug: string;
+  ar: string;
+  en: string;
+  icon: string;
+  category: "main" | "pass" | "activity";
+};
+
+type Course = {
+  id: string;
+  title: string;
+  description: string;
+  subjectNameAr: string;
+  subjectNameEn: string;
+  subjectIcon: string;
+  teacherName: string;
+  lessonCount: number;
+};
+
+type Teacher = {
+  id: string;
+  name: string;
+  bio: string;
+  avatarUrl: string | null;
+  subjects: { ar: string; en: string }[];
+};
+
+type Session = {
+  id: string;
+  title: string;
+  courseTitle: string;
+  teacherName: string;
+  startsAt: string;
+  durationMinutes: number;
+  meetingUrl: string | null;
+  isLive: boolean;
+};
+
+type Props = {
+  name: string;
+  stage: "preparatory" | "secondary";
+  grade: number;
+  system: string;
+  track: string | null;
+  subjects: Subject[];
+  courses: Course[];
+  teachers: Teacher[];
+  sessions: Session[];
+  onLogout: () => Promise<void>;
+};
+
+const translations = {
+  ar: {
+    home: "الرئيسية",
+    subjects: "موادي الدراسية",
+    courses: "الكورسات",
+    logout: "تسجيل الخروج",
+    welcome: "أهلاً بيك في مساحتك التعليمية",
+    subtitle: "كل اللي محتاجه في رحلتك الدراسية، متجمع ليك في مكان واحد.",
+    preparatory: "المرحلة الإعدادية",
+    secondary: "المرحلة الثانوية",
+    grade: "الصف",
+    first: "الأول",
+    second: "الثاني",
+    third: "الثالث",
+    general: "الثانوية العامة",
+    baccalaureate: "البكالوريا المصرية",
+    tracks: {
+      science: "علمي علوم",
+      math: "علمي رياضة",
+      literature: "أدبي",
+      medicine: "الطب وعلوم الحياة",
+      engineering: "الهندسة وعلوم الحاسب",
+      business: "الأعمال",
+      arts: "الآداب والفنون",
+    },
+    mySubjects: "موادك الدراسية",
+    subjectsDescription: "المواد المقررة عليك حسب صفك ونظام دراستك.",
+    noSubjects: "مفيش مواد مسجلة في المنهج الخاص ببياناتك حاليًا.",
+    main: "أساسية",
+    pass: "نجاح ورسوب",
+    activity: "نشاط",
+    allSubjects: "كل المواد",
+    recommendedCourses: "كورسات مناسبة لصفك",
+    coursesDescription: "كورسات منشورة ومناسبة لمرحلتك وصفك الدراسي.",
+    noCourses: "مفيش كورسات متاحة لصفك حاليًا. تابعنا، هنضيف محتوى جديد قريبًا.",
+    lessons: "درس",
+    teacher: "المدرس",
+    exploreCourses: "استكشف الكورسات",
+    teachersTitle: "مدرسين مناسبين لمرحلتك",
+    teachersDescription: "مدرسون معتمدون مرتبطون بموادك الدراسية وكورسات صفك.",
+    noTeachers: "لا يوجد مدرسون معتمدون متاحون لموادك حاليًا.",
+    browseTeachers: "استكشف كل المدرسين",
+    upcoming: "المحاضرات المباشرة",
+    upcomingDescription: "المحاضرات الجارية والقادمة في الكورسات المناسبة لصفك.",
+    noSessions: "مفيش محاضرات مباشرة متاحة لصفك حاليًا.",
+    liveNow: "مباشرة الآن",
+    join: "انضم للمحاضرة",
+  },
+  en: {
+    home: "Home",
+    subjects: "My Subjects",
+    courses: "Courses",
+    logout: "Log out",
+    welcome: "Welcome to your learning space",
+    subtitle: "Everything you need for your learning journey, all in one place.",
+    preparatory: "Preparatory Stage",
+    secondary: "Secondary Stage",
+    grade: "Grade",
+    first: "First",
+    second: "Second",
+    third: "Third",
+    general: "General Secondary",
+    baccalaureate: "Egyptian Baccalaureate",
+    tracks: {
+      science: "Science",
+      math: "Mathematics",
+      literature: "Literature",
+      medicine: "Medicine and Life Sciences",
+      engineering: "Engineering and Computer Science",
+      business: "Business",
+      arts: "Arts and Humanities",
+    },
+    mySubjects: "Your School Subjects",
+    subjectsDescription: "Subjects assigned to your grade and education system.",
+    noSubjects: "No subjects are currently available for your academic profile.",
+    main: "Main",
+    pass: "Pass / Fail",
+    activity: "Activity",
+    allSubjects: "All subjects",
+    recommendedCourses: "Courses for your grade",
+    coursesDescription: "Published courses matching your educational stage and grade.",
+    noCourses: "There are no courses available for your grade yet. Check back soon.",
+    lessons: "lessons",
+    teacher: "Teacher",
+    exploreCourses: "Explore courses",
+    teachersTitle: "Teachers for Your Grade",
+    teachersDescription: "Approved teachers connected to your subjects and grade-level courses.",
+    noTeachers: "No approved teachers are currently available for your subjects.",
+    browseTeachers: "Browse All Teachers",
+    upcoming: "Live Classes",
+    upcomingDescription: "Ongoing and upcoming live classes for courses matching your grade.",
+    noSessions: "There are no live classes available for your grade right now.",
+    liveNow: "Live Now",
+    join: "Join Class",
+  },
+};
+
+export default function StudentHomeContent({
+  name,
+  stage,
+  grade,
+  system,
+  track,
+  subjects,
+  courses,
+  teachers,
+  sessions,
+  onLogout,
+}: Props) {
+  const { language } = useLanguage();
+  const t = translations[language];
+  const isArabic = language === "ar";
+
+  const gradeLabels = [t.first, t.second, t.third];
+  const stageLabel = stage === "preparatory" ? t.preparatory : t.secondary;
+  const systemLabel =
+    system === "baccalaureate" ? t.baccalaureate : t.general;
+  const trackLabel = track
+    ? t.tracks[track as keyof typeof t.tracks] ?? track
+    : null;
+
+  const categoryLabel = {
+    main: t.main,
+    pass: t.pass,
+    activity: t.activity,
+  };
+
+  return (
+    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F7F9FC] pb-16">
+      <header className="border-b border-slate-200 bg-white">
+        <Container className="flex min-h-20 items-center justify-between gap-4">
+          <Link href="/" className="text-2xl font-extrabold tracking-tight text-[#14213D]">
+            Edu<span className="text-[#155EEF]">Hub</span>
+          </Link>
+
+          <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">
+            <Link href="/" className="transition hover:text-[#155EEF]">{t.home}</Link>
+            <Link href="/subjects" className="transition hover:text-[#155EEF]">{t.subjects}</Link>
+            <Link href="/courses" className="transition hover:text-[#155EEF]">{t.courses}</Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher compact />
+            <form action={onLogout}>
+              <button className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#14213D] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">
+                {t.logout}
+              </button>
+            </form>
+          </div>
+        </Container>
+      </header>
+
+      <Container className="pt-8 sm:pt-12">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14213D] via-[#155EEF] to-[#247FC7] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-12">
+          <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 right-0 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative">
+            <p className="mb-3 text-sm font-bold text-cyan-200">{t.welcome}</p>
+            <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">
+              {isArabic ? `أهلاً ${name} 👋` : `Hello, ${name} 👋`}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+              {t.subtitle}
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="rounded-xl bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur">
+                🎓 {stageLabel}
+              </span>
+              <span className="rounded-xl bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur">
+                {t.grade}: {gradeLabels[grade - 1] ?? grade}
+              </span>
+              {stage === "secondary" && (
+                <>
+                  <span className="rounded-xl bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur">
+                    {systemLabel}
+                  </span>
+                  {trackLabel && (
+                    <span className="rounded-xl bg-white/15 px-4 py-2 text-sm font-bold backdrop-blur">
+                      {trackLabel}
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section id="my-subjects" className="mt-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">{t.mySubjects}</h2>
+              <p className="mt-2 text-sm text-slate-500">{t.subjectsDescription}</p>
+            </div>
+            <Link href="/subjects" className="text-sm font-bold text-[#155EEF] hover:underline">
+              {t.allSubjects} ←
+            </Link>
+          </div>
+
+          {subjects.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              {t.noSubjects}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+              {subjects.map((subject) => (
+                <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
+                  <div className="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-2xl">
+                      {subject.icon}
+                    </div>
+                    <h3 className="mt-4 font-extrabold text-[#14213D]">
+                      {isArabic ? subject.ar : subject.en}
+                    </h3>
+                    <p className="mt-2 text-xs font-semibold text-[#155EEF]">
+                      {categoryLabel[subject.category]}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="my-courses" className="mt-12">
+          <div className="mb-5">
+            <h2 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">{t.recommendedCourses}</h2>
+            <p className="mt-2 text-sm text-slate-500">{t.coursesDescription}</p>
+          </div>
+
+          {courses.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm leading-7 text-slate-500">
+              {t.noCourses}
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {courses.map((course) => (
+                <article key={course.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl">
+                      {course.subjectIcon}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#155EEF]">
+                        {isArabic ? course.subjectNameAr : course.subjectNameEn}
+                      </p>
+                      <h3 className="mt-1 font-extrabold leading-6 text-[#14213D]">{course.title}</h3>
+                    </div>
+                  </div>
+                  {course.description && (
+                    <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-500">
+                      {course.description}
+                    </p>
+                  )}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
+                    <span>📚 {course.lessonCount} {t.lessons}</span>
+                    <span>{t.teacher}: <strong className="text-[#14213D]">{course.teacherName}</strong></span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-5">
+            <Link href="/courses" className="inline-flex rounded-xl bg-[#14213D] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#253B63]">
+              {t.exploreCourses}
+            </Link>
+          </div>
+        </section>
+
+        <section id="teachers" className="mt-12">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">{t.teachersTitle}</h2>
+              <p className="mt-2 text-sm text-slate-500">{t.teachersDescription}</p>
+            </div>
+            <Link href="/teachers" className="text-sm font-bold text-[#155EEF] hover:underline">
+              {t.browseTeachers} ←
+            </Link>
+          </div>
+
+          {teachers.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              {t.noTeachers}
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {teachers.map((teacher) => (
+                <article key={teacher.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                  <div className="flex items-center gap-4">
+                    {teacher.avatarUrl ? (
+                      <img
+                        src={teacher.avatarUrl}
+                        alt={teacher.name}
+                        className="h-14 w-14 rounded-2xl object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-xl font-extrabold text-[#155EEF]">
+                        {teacher.name.trim().charAt(0)}
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-[#14213D]">{teacher.name}</h3>
+                      <p className="mt-1 text-xs font-bold text-[#155EEF]">
+                        {teacher.subjects.length > 0
+                          ? teacher.subjects
+                              .map((subject) => isArabic ? subject.ar : subject.en)
+                              .join(" • ")
+                          : t.courses}
+                      </p>
+                    </div>
+                  </div>
+                  {teacher.bio && (
+                    <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-500">
+                      {teacher.bio}
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="upcoming-sessions" className="mt-12">
+          <div className="mb-5">
+            <h2 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">{t.upcoming}</h2>
+            <p className="mt-2 text-sm text-slate-500">{t.upcomingDescription}</p>
+          </div>
+
+          {sessions.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              {t.noSessions}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {sessions.map((session) => (
+                <article key={session.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#155EEF]">{session.courseTitle}</p>
+                    {session.isLive && (
+                      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
+                        ● {t.liveNow}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2 font-extrabold text-[#14213D]">{session.title}</h3>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {t.teacher}: <strong className="text-[#14213D]">{session.teacherName}</strong>
+                  </p>
+                  <p className="mt-3 text-sm text-slate-600">
+                    {new Date(session.startsAt).toLocaleString(
+                      isArabic ? "ar-EG" : "en-US",
+                      { dateStyle: "medium", timeStyle: "short" }
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}
+                  </p>
+                  {session.meetingUrl && (
+                    <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-[#155EEF] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#1049C7]">
+                      {t.join}
+                    </a>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </Container>
+
+      <footer className="mt-16 border-t border-slate-200 bg-white py-7 text-center text-xs text-slate-400">
+        © {new Date().getFullYear()} EduHub
+      </footer>
+    </main>
+  );
+}

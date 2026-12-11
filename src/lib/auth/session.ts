@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 const COOKIE_NAME = "eduhub-session";
@@ -36,12 +37,27 @@ export async function getCurrentUser() {
     where: { tokenHash: hashToken(token) },
     include: {
       user: {
-        select: { id: true, name: true, email: true, phone: true, role: true },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          isActive: true,
+          teacherProfile: { select: { applicationStatus: true } },
+        },
       },
     },
   });
 
+  await io();
+
   if (!session || session.expiresAt < new Date()) return null;
+
+  if (!session.user.isActive) {
+    await prisma.session.deleteMany({ where: { userId: session.user.id } });
+    return null;
+  }
 
   return session.user;
 }

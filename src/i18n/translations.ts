@@ -3,6 +3,8 @@ export const translations = {
     ar: {
       nav: ["الرئيسية", "المواد الدراسية", "المدرسون", "الكورسات", "المحاضرات المباشرة"],
       login: "تسجيل الدخول",
+      logout: "تسجيل الخروج",
+      studentDashboard: "لوحة الطالب",
       register: "إنشاء حساب",
       menu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
@@ -39,6 +41,8 @@ export const translations = {
     en: {
       nav: ["Home", "Subjects", "Teachers", "Courses", "Live Sessions"],
       login: "Log in",
+      logout: "Log out",
+      studentDashboard: "Student Dashboard",
       register: "Create Account",
       menu: "Open menu",
       closeMenu: "Close menu",
