@@ -71,7 +71,10 @@ async function ResolvedSubjectDetails({ params }: PageProps) {
         take: 1,
       },
       teachers: {
-        where: { applicationStatus: "APPROVED" },
+        where: {
+          applicationStatus: "APPROVED",
+          user: { isActive: true },
+        },
         select: {
           id: true,
           bio: true,
@@ -86,7 +89,10 @@ async function ResolvedSubjectDetails({ params }: PageProps) {
           isPublished: true,
           stage: profile.stage,
           grade: profile.grade,
-          teacher: { applicationStatus: "APPROVED" },
+          teacher: {
+            applicationStatus: "APPROVED",
+            user: { isActive: true },
+          },
         },
         include: {
           teacher: {

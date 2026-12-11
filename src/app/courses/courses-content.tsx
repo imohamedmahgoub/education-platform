@@ -7,15 +7,11 @@ import { useTranslations } from "@/i18n";
 import { Container } from "@/components/layout/Container";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 
-const subjects = [
-  { value: "all", ar: "كل المواد", en: "All Subjects" },
-  { value: "arabic", ar: "اللغة العربية", en: "Arabic" },
-  { value: "english", ar: "اللغة الإنجليزية", en: "English" },
-  { value: "math", ar: "الرياضيات", en: "Mathematics" },
-  { value: "physics", ar: "الفيزياء", en: "Physics" },
-  { value: "chemistry", ar: "الكيمياء", en: "Chemistry" },
-  { value: "biology", ar: "الأحياء", en: "Biology" },
-];
+type SubjectOption = {
+  value: string;
+  ar: string;
+  en: string;
+};
 
 type Course = {
   id: string;
@@ -24,9 +20,19 @@ type Course = {
   subjectName: { ar: string; en: string };
 };
 
-const courses: Course[] = [];
+type CoursesPageProps = {
+  courses: Course[];
+  subjects: SubjectOption[];
+};
 
-export default function CoursesPage() {
+export default function CoursesPage({
+  courses,
+  subjects,
+}: CoursesPageProps) {
+  const subjectOptions = [
+    { value: "all", ar: "كل المواد", en: "All Subjects" },
+    ...subjects,
+  ];
   const { language } = useLanguage();
   const t = useTranslations("courses");
 
@@ -47,7 +53,7 @@ export default function CoursesPage() {
         (selectedSubject === "all" || course.subject === selectedSubject)
       );
     });
-  }, [language, search, selectedSubject]);
+  }, [courses, language, search, selectedSubject]);
 
   const hasFilters = search.trim() !== "" || selectedSubject !== "all";
 
@@ -160,7 +166,7 @@ export default function CoursesPage() {
                 onChange={(event) => setSelectedSubject(event.target.value)}
                 className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
               >
-                {subjects.map((subject) => (
+                {subjectOptions.map((subject) => (
                   <option key={subject.value} value={subject.value}>
                     {isArabic ? subject.ar : subject.en}
                   </option>

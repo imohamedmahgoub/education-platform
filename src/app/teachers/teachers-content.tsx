@@ -6,25 +6,31 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
 
-const subjects = [
-  { value: "all", ar: "كل المواد", en: "All Subjects" },
-  { value: "arabic", ar: "اللغة العربية", en: "Arabic" },
-  { value: "english", ar: "اللغة الإنجليزية", en: "English" },
-  { value: "math", ar: "الرياضيات", en: "Mathematics" },
-  { value: "physics", ar: "الفيزياء", en: "Physics" },
-  { value: "chemistry", ar: "الكيمياء", en: "Chemistry" },
-  { value: "biology", ar: "الأحياء", en: "Biology" },
-];
+type SubjectOption = {
+  value: string;
+  ar: string;
+  en: string;
+};
 
 type Teacher = {
   id: string;
-  name: { ar: string; en: string };
-  subject: { ar: string; en: string };
+  name: string;
+  subjects: { slug: string; ar: string; en: string }[];
 };
 
-const teachers: Teacher[] = [];
+type TeachersPageProps = {
+  teachers: Teacher[];
+  subjects: SubjectOption[];
+};
 
-export default function TeachersPage() {
+export default function TeachersPage({
+  teachers,
+  subjects,
+}: TeachersPageProps) {
+  const subjectOptions = [
+    { value: "all", ar: "كل المواد", en: "All Subjects" },
+    ...subjects,
+  ];
   const { language, setLanguage } = useLanguage();
   const [search, setSearch] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("all");
@@ -36,15 +42,20 @@ export default function TeachersPage() {
     const term = search.trim().toLowerCase();
 
     return teachers.filter((teacher) => {
-      const name = teacher.name[language].toLowerCase();
-      const subject = teacher.subject[language].toLowerCase();
+      const name = teacher.name.toLowerCase();
+      const teacherSubjects = teacher.subjects.map(
+        (subject) => subject[language].toLowerCase(),
+      );
 
       return (
-        (!term || name.includes(term) || subject.includes(term)) &&
-        (selectedSubject === "all" || teacher.id === selectedSubject)
+        (!term ||
+          name.includes(term) ||
+          teacherSubjects.some((subject) => subject.includes(term))) &&
+        (selectedSubject === "all" ||
+          teacher.subjects.some((subject) => subject.slug === selectedSubject))
       );
     });
-  }, [language, search, selectedSubject]);
+  }, [language, search, selectedSubject, teachers]);
 
   const hasFilters =
     search.trim() !== "" || selectedSubject !== "all";
@@ -160,7 +171,7 @@ export default function TeachersPage() {
               }
               className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
             >
-              {subjects.map((subject) => (
+              {subjectOptions.map((subject) => (
                 <option key={subject.value} value={subject.value}>
                   {isArabic ? subject.ar : subject.en}
                 </option>
@@ -178,10 +189,12 @@ export default function TeachersPage() {
                 className="flex h-full min-h-[250px] flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
                 <h3 className="text-lg font-black">
-                  {teacher.name[language]}
+                  {teacher.name}
                 </h3>
                 <p className="mt-2 text-sm font-bold text-[#00A6A6]">
-                  {teacher.subject[language]}
+                  {teacher.subjects
+                    .map((subject) => subject[language])
+                    .join(isArabic ? "، " : ", ")}
                 </p>
               </article>
             ))}

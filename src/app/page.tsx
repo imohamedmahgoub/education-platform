@@ -132,6 +132,10 @@ async function HomePageContent() {
           stage: profile.stage,
           grade: profile.grade,
           isPublished: true,
+          teacher: {
+            applicationStatus: "APPROVED",
+            user: { isActive: true },
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 6,
@@ -149,6 +153,7 @@ async function HomePageContent() {
       prisma.teacherProfile.findMany({
         where: {
           applicationStatus: "APPROVED",
+          user: { isActive: true },
           OR: [
             {
               subjects: {
@@ -188,6 +193,10 @@ async function HomePageContent() {
             stage: profile.stage,
             grade: profile.grade,
             isPublished: true,
+            teacher: {
+              applicationStatus: "APPROVED",
+              user: { isActive: true },
+            },
           },
           OR: [
             { status: "LIVE" },
