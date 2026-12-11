@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { authText } from "@/i18n/auth-text";
 import {
@@ -117,12 +117,35 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
 }
 
 export function RegisterForm({ redirectTo = "/" }: { redirectTo?: string }) {
-  const { language } = useLanguage();
-  const t = authText[language];
   const [state, action, pending] = useActionState<AuthState, FormData>(
     registerAction,
     {}
   );
+
+  return (
+    <RegisterFormFields
+      key={JSON.stringify(state.values ?? {})}
+      redirectTo={redirectTo}
+      state={state}
+      action={action}
+      pending={pending}
+    />
+  );
+}
+
+function RegisterFormFields({
+  redirectTo,
+  state,
+  action,
+  pending,
+}: {
+  redirectTo: string;
+  state: AuthState;
+  action: (formData: FormData) => void;
+  pending: boolean;
+}) {
+  const { language } = useLanguage();
+  const t = authText[language];
 
   type Stage = "PREPARATORY" | "SECONDARY";
   type System = "GENERAL" | "BACCALAUREATE";
@@ -135,15 +158,6 @@ export function RegisterForm({ redirectTo = "/" }: { redirectTo?: string }) {
     (state.values?.system as System) ?? "GENERAL"
   );
   const [track, setTrack] = useState(state.values?.track ?? "");
-
-  useEffect(() => {
-    if (!state.error || !state.values) return;
-
-    setStage((state.values.stage as Stage) ?? "PREPARATORY");
-    setGrade(state.values.grade ?? "1");
-    setSystem((state.values.system as System) ?? "GENERAL");
-    setTrack(state.values.track ?? "");
-  }, [state]);
 
   const isGradeTwo = stage === "SECONDARY" && grade === "2";
   const isGradeThree = stage === "SECONDARY" && grade === "3";

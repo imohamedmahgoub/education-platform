@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useLanguage } from "./language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
@@ -347,9 +348,12 @@ export default function StudentHomeContent({
                 <article key={teacher.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                   <div className="flex items-center gap-4">
                     {teacher.avatarUrl ? (
-                      <img
+                      <Image
                         src={teacher.avatarUrl}
                         alt={teacher.name}
+                        width={56}
+                        height={56}
+                        unoptimized
                         className="h-14 w-14 rounded-2xl object-cover"
                       />
                     ) : (
