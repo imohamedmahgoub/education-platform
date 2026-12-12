@@ -63,7 +63,7 @@ export default function SubjectsContent({
 
     const activeTrack = hasTrack ? track : trackFallback;
 
-    return entries
+    const matchingEntries = entries
       .filter(
         (e) =>
           e.stage === stage &&
@@ -71,18 +71,30 @@ export default function SubjectsContent({
           (e.system === "all" || e.system === secondarySystem) &&
           (e.track === "all" || e.track === activeTrack)
       )
-      .sort(
-        (a, b) =>
-          Number(a.track !== "all") - Number(b.track !== "all") ||
-          a.position - b.position
-      )
-      .map((e) => ({
-        id: e.slug,
-        ar: e.ar,
-        en: e.en,
-        icon: e.icon,
-        category: e.category,
-      }));
+      .sort((a, b) => {
+        const aSpecificity =
+          Number(a.system !== "all") * 2 + Number(a.track !== "all");
+        const bSpecificity =
+          Number(b.system !== "all") * 2 + Number(b.track !== "all");
+
+        return bSpecificity - aSpecificity || a.position - b.position;
+      });
+
+    const uniqueSubjects = new Map<string, Subject>();
+
+    for (const entry of matchingEntries) {
+      if (!uniqueSubjects.has(entry.slug)) {
+        uniqueSubjects.set(entry.slug, {
+          id: entry.slug,
+          ar: entry.ar,
+          en: entry.en,
+          icon: entry.icon,
+          category: entry.category,
+        });
+      }
+    }
+
+    return Array.from(uniqueSubjects.values());
   }, [entries, stage, grade, secondarySystem, track]);
 
   const mainSubjects = subjects.filter(

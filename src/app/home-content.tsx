@@ -331,12 +331,12 @@ const navLinks = [
             </p>
 
             <div className="reveal reveal-delay-3 mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
-              <a
+              <Link
                 href="/courses"
                 className="rounded-2xl bg-[#155EEF] px-6 py-4 text-center text-sm font-bold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-[#1049C7] sm:px-7 sm:text-base"
               >
                 {t.exploreCourses} {isArabic ? "←" : "→"}
-              </a>
+              </Link>
 
               <a
                 href="/teachers"

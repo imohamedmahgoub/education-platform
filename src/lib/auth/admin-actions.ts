@@ -88,16 +88,18 @@ export async function deleteSubjectAction(data: FormData) {
   const admin = await requireRole("ADMIN");
   const id = required(data, "id");
 
-  const [courses, teachers] = await Promise.all([
+  const [courses, subject] = await Promise.all([
     prisma.course.count({ where: { subjectId: id } }),
     prisma.subject.findUnique({
       where: { id },
-      select: { _count: { select: { teachers: true } } },
+      select: { _count: { select: { teachers: true, curriculum: true } } },
     }),
   ]);
 
-  if (courses || teachers?._count.teachers) {
-    throw new Error("Cannot delete a subject linked to courses or teachers.");
+  if (!subject) throw new Error("Subject not found.");
+
+  if (courses || subject._count.teachers || subject._count.curriculum) {
+    throw new Error("Cannot delete a subject linked to courses, teachers, or curriculum entries.");
   }
 
   await prisma.subject.delete({ where: { id } });
@@ -338,4 +340,249 @@ export async function updateUserActiveStatusAction(data: FormData) {
   revalidatePath("/admin");
   revalidatePath("/");
   redirect("/admin?tab=users");
+}
+
+
+const curriculumStages = ["PREPARATORY", "SECONDARY"] as const;
+const curriculumSystems = ["ALL", "GENERAL", "BACCALAUREATE"] as const;
+const curriculumTracks = ["ALL", "SCIENCE", "MATH", "LITERATURE", "MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"] as const;
+const curriculumCategories = ["MAIN", "PASS", "ACTIVITY"] as const;
+
+export async function saveCurriculumEntryAction(id: string | null, data: FormData) {
+  const admin = await requireRole("ADMIN");
+
+  const entryId = id?.trim() ?? "";
+  const subjectId = required(data, "subjectId");
+  const stage = required(data, "stage");
+  const grade = Number(required(data, "grade"));
+  const system = required(data, "system");
+  const tracks = [...new Set(data.getAll("tracks").map(x => String(x).trim()).filter(Boolean))];
+  const nameAr = value(data, "nameAr");
+  const nameEn = value(data, "nameEn");
+
+  if (!(curriculumStages as readonly string[]).includes(stage)) {
+    throw new Error("Invalid curriculum stage.");
+  }
+  if (!Number.isInteger(grade) || grade < 1 || grade > 3) {
+    throw new Error("Invalid curriculum grade.");
+  }
+  if (!(curriculumSystems as readonly string[]).includes(system)) {
+    throw new Error("Invalid education system.");
+  }
+  if (tracks.length === 0 || tracks.some(track => !(curriculumTracks as readonly string[]).includes(track))) {
+    throw new Error("Select at least one valid curriculum track.");
+  }
+  if (tracks.includes("ALL") && tracks.length > 1) {
+    throw new Error("ALL tracks cannot be combined with specific tracks.");
+  }
+  const subject = await prisma.subject.findUnique({
+    where: { id: subjectId },
+    select: { id: true, nameAr: true, nameEn: true },
+  });
+  if (!subject) throw new Error("Subject not found.");
+
+  const anchor = entryId
+    ? await prisma.curriculumEntry.findUnique({ where: { id: entryId } })
+    : null;
+
+  if (entryId && !anchor) {
+    throw new Error("Curriculum entry not found.");
+  }
+
+  if (stage === "PREPARATORY" || (stage === "SECONDARY" && grade === 1)) {
+    if (system !== "ALL" || tracks.length !== 1 || tracks[0] !== "ALL") {
+      throw new Error("This curriculum grade must use ALL systems and tracks.");
+    }
+  } else if (system === "ALL") {
+    const isExistingLegacyEntry =
+      !!anchor &&
+      anchor.stage === "SECONDARY" &&
+      anchor.grade === grade &&
+      anchor.system === "ALL";
+
+    if (
+      !isExistingLegacyEntry ||
+      tracks.length !== 1 ||
+      tracks[0] !== "ALL"
+    ) {
+      throw new Error("This secondary grade requires a specific education system.");
+    }
+  } else {
+    const allowedTracks = system === "GENERAL"
+      ? ["SCIENCE", "MATH", "LITERATURE"]
+      : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
+
+    if (tracks.some(track => !allowedTracks.includes(track))) {
+      throw new Error("Selected tracks do not belong to the chosen education system.");
+    }
+  }
+
+  const oldGroup = anchor
+    ? await prisma.curriculumEntry.findMany({
+        where: {
+          subjectId: anchor.subjectId,
+          stage: anchor.stage,
+          grade: anchor.grade,
+          system: anchor.system,
+          category: anchor.category,
+          position: anchor.position,
+          nameAr: anchor.nameAr,
+          nameEn: anchor.nameEn,
+        },
+        select: { id: true, track: true },
+      })
+    : [];
+
+  const oldIds = oldGroup.map(entry => entry.id);
+
+  const passSlugsByGrade: Record<string, string[]> = {
+    "SECONDARY-1": ["religion", "second-language", "programming"],
+    "SECONDARY-2-GENERAL": ["religion", "second-language", "national-education"],
+    "SECONDARY-2-BACCALAUREATE": ["financial-culture", "pe"],
+    "SECONDARY-3-GENERAL": ["religion", "second-language", "national-education"],
+  };
+  const passKey = stage === "SECONDARY"
+    ? `${stage}-${grade}${grade === 1 ? "" : `-${system}`}`
+    : "";
+  const category = anchor?.category ??
+    (passSlugsByGrade[passKey]?.includes(
+      (await prisma.subject.findUnique({ where: { id: subjectId }, select: { slug: true } }))?.slug ?? ""
+    ) ? "PASS" : "MAIN");
+
+  let position = anchor?.position;
+  if (position === undefined) {
+    const positionScopeTracks = tracks.includes("ALL") ? ["ALL"] : [...tracks, "ALL"];
+    const lastEntry = await prisma.curriculumEntry.findFirst({
+      where: {
+        stage: stage as (typeof curriculumStages)[number],
+        grade,
+        system: system as (typeof curriculumSystems)[number],
+        category,
+        track: { in: positionScopeTracks as (typeof curriculumTracks)[number][] },
+      },
+      orderBy: { position: "desc" },
+      select: { position: true },
+    });
+    position = (lastEntry?.position ?? -1) + 1;
+  }
+
+  const payload = {
+    subjectId,
+    stage: stage as (typeof curriculumStages)[number],
+    grade,
+    system: system as (typeof curriculumSystems)[number],
+    category: category as (typeof curriculumCategories)[number],
+    position,
+    nameAr: nameAr || null,
+    nameEn: nameEn || null,
+  };
+
+  await prisma.$transaction(async tx => {
+    for (const track of tracks) {
+      const duplicate = await tx.curriculumEntry.findFirst({
+        where: {
+          subjectId,
+          stage: payload.stage,
+          grade,
+          system: payload.system,
+          track: track as (typeof curriculumTracks)[number],
+          ...(oldIds.length ? { id: { notIn: oldIds } } : {}),
+        },
+        select: { id: true },
+      });
+
+      if (duplicate) {
+        throw new Error("This subject already exists in the selected curriculum combination.");
+      }
+    }
+
+    const oldByTrack = new Map(oldGroup.map(entry => [entry.track, entry.id]));
+
+    for (const track of tracks) {
+      const existingId = oldByTrack.get(track as (typeof curriculumTracks)[number]);
+      const trackPayload = {
+        ...payload,
+        track: track as (typeof curriculumTracks)[number],
+      };
+
+      if (existingId) {
+        await tx.curriculumEntry.update({
+          where: { id: existingId },
+          data: trackPayload,
+        });
+      } else {
+        await tx.curriculumEntry.create({ data: trackPayload });
+      }
+    }
+
+    const removedIds = oldGroup
+      .filter(entry => !tracks.includes(entry.track))
+      .map(entry => entry.id);
+
+    if (removedIds.length) {
+      await tx.curriculumEntry.deleteMany({
+        where: { id: { in: removedIds } },
+      });
+    }
+  });
+
+  await logAdminAction(
+    admin,
+    entryId ? "CURRICULUM_ENTRY_UPDATED" : "CURRICULUM_ENTRY_CREATED",
+    "CURRICULUM_ENTRY",
+    entryId || null,
+    `${entryId ? "Updated" : "Created"} curriculum entry for ${subject.nameEn} (${stage}, grade ${grade}, ${system}, tracks: ${tracks.join(", ")})`
+  );
+
+  revalidatePath("/admin");
+  revalidatePath("/subjects");
+  revalidatePath("/");
+  revalidatePath("/courses");
+  revalidatePath("/student");
+  redirect("/admin?tab=curriculum");
+}
+
+export async function deleteCurriculumEntryAction(data: FormData) {
+  const admin = await requireRole("ADMIN");
+  const id = required(data, "id");
+
+  const entry = await prisma.curriculumEntry.findUnique({
+    where: { id },
+    include: { subject: { select: { nameAr: true, nameEn: true } } },
+  });
+
+  if (!entry) throw new Error("Curriculum entry not found.");
+
+  const group = await prisma.curriculumEntry.findMany({
+    where: {
+      subjectId: entry.subjectId,
+      stage: entry.stage,
+      grade: entry.grade,
+      system: entry.system,
+      category: entry.category,
+      position: entry.position,
+      nameAr: entry.nameAr,
+      nameEn: entry.nameEn,
+    },
+    select: { id: true, track: true },
+  });
+
+  await prisma.curriculumEntry.deleteMany({
+    where: { id: { in: group.map(item => item.id) } },
+  });
+
+  await logAdminAction(
+    admin,
+    "CURRICULUM_ENTRY_DELETED",
+    "CURRICULUM_ENTRY",
+    id,
+    `Deleted curriculum entry for ${entry.subject.nameEn} (${entry.stage}, grade ${entry.grade}, ${entry.system}, tracks: ${group.map(item => item.track).join(", ")})`
+  );
+
+  revalidatePath("/admin");
+  revalidatePath("/subjects");
+  revalidatePath("/");
+  revalidatePath("/courses");
+  revalidatePath("/student");
+  redirect("/admin?tab=curriculum");
 }

@@ -9,6 +9,8 @@ import {
   updateTeacherApplicationAction,
   saveSubjectAction,
   deleteSubjectAction,
+  saveCurriculumEntryAction,
+  deleteCurriculumEntryAction,
   saveCourseAction,
   toggleCoursePublicationAction,
   deleteCourseAction,
@@ -47,6 +49,35 @@ type Subject = {
   descriptionAr: string; descriptionEn: string;
   _count: { teachers: number; courses: number; curriculum: number };
 };
+type CurriculumEntry = {
+  id: string;
+  subjectId: string;
+  stage: string;
+  grade: number;
+  system: string;
+  track: string;
+  category: string;
+  position: number;
+  nameAr: string | null;
+  nameEn: string | null;
+  subject: { id: string; nameAr: string; nameEn: string; slug: string; icon: string };
+};
+type CurriculumGroup = {
+  entry: CurriculumEntry;
+  entries: CurriculumEntry[];
+  tracks: string[];
+};
+
+const curriculumTrackOptions = [
+  { value: "ALL", ar: "كل المسارات", en: "All tracks" },
+  { value: "SCIENCE", ar: "علمي علوم", en: "Science" },
+  { value: "MATH", ar: "علمي رياضة", en: "Mathematics" },
+  { value: "LITERATURE", ar: "أدبي", en: "Literature" },
+  { value: "MEDICINE", ar: "الطب", en: "Medicine" },
+  { value: "ENGINEERING", ar: "الهندسة", en: "Engineering" },
+  { value: "BUSINESS", ar: "الأعمال", en: "Business" },
+  { value: "ARTS", ar: "الآداب", en: "Arts" },
+];
 type Course = {
   id: string; title: string; description: string | null; price: string;
   stage: string; grade: number; isPublished: boolean; createdAt: string;
@@ -69,7 +100,7 @@ type Props = {
   initialTab: string;
   auditLogs: AuditLog[];
   stats: Stats; applications: Application[]; teachers: Teacher[];
-  users: User[]; subjects: Subject[]; courses: Course[];
+  users: User[]; subjects: Subject[]; curriculumEntries: CurriculumEntry[]; courses: Course[];
   liveSessions: LiveSession[];
 };
 
@@ -106,11 +137,133 @@ export default function AdminContent(props: Props) {
   const [tab, setTab] = useState(props.initialTab);
   const [query, setQuery] = useState("");
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
+  const [editingCurriculum, setEditingCurriculum] = useState<CurriculumGroup | null>(null);
+  const [curriculumSubjectId, setCurriculumSubjectId] = useState("");
+  const [curriculumStage, setCurriculumStage] = useState("PREPARATORY");
+  const [curriculumGrade, setCurriculumGrade] = useState("1");
+  const [curriculumSystem, setCurriculumSystem] = useState("ALL");
+  const [curriculumTracks, setCurriculumTracks] = useState<string[]>(["ALL"]);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [editingSession, setEditingSession] = useState<LiveSession | null>(null);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   const t = (a: string, e: string) => ar ? a : e;
+
+  const isUnifiedGrade =
+    curriculumStage === "PREPARATORY" ||
+    (curriculumStage === "SECONDARY" && curriculumGrade === "1");
+
+  const isLegacyAllEntry =
+    editingCurriculum?.entry.stage === "SECONDARY" &&
+    editingCurriculum.entry.grade === Number(curriculumGrade) &&
+    editingCurriculum.entry.system === "ALL";
+
+  const availableSystems = isUnifiedGrade
+    ? ["ALL"]
+    : isLegacyAllEntry
+      ? ["ALL", "GENERAL", "BACCALAUREATE"]
+      : ["GENERAL", "BACCALAUREATE"];
+
+  const availableTracks =
+    isUnifiedGrade || curriculumSystem === "ALL"
+      ? curriculumTrackOptions.filter(track => track.value === "ALL")
+      : curriculumTrackOptions.filter(track =>
+          curriculumSystem === "GENERAL"
+            ? ["SCIENCE", "MATH", "LITERATURE"].includes(track.value)
+            : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"].includes(track.value)
+        );
+
+  const eligibleCurriculumEntries = props.curriculumEntries.filter(entry => {
+    if (
+      entry.stage !== curriculumStage ||
+      entry.grade !== Number(curriculumGrade) ||
+      entry.system !== curriculumSystem
+    ) return false;
+
+    if (curriculumTracks.includes("ALL")) return entry.track === "ALL";
+
+    return entry.track === "ALL" || curriculumTracks.includes(entry.track);
+  });
+
+  const currentCurriculumEntryIds = new Set(
+    editingCurriculum?.entries.map(entry => entry.id) ?? []
+  );
+
+  const subjectsForStage = props.subjects.filter(subject => {
+    const subjectEntries = props.curriculumEntries.filter(
+      entry => entry.subjectId === subject.id
+    );
+
+    return (
+      subjectEntries.length === 0 ||
+      subjectEntries.some(entry => entry.stage === curriculumStage)
+    );
+  });
+
+  function resetCurriculumForm() {
+    setEditingCurriculum(null);
+    setCurriculumSubjectId("");
+    setCurriculumStage("PREPARATORY");
+    setCurriculumGrade("1");
+    setCurriculumSystem("ALL");
+    setCurriculumTracks(["ALL"]);
+  }
+
+  function startEditingCurriculum(group: CurriculumGroup) {
+    setEditingCurriculum(group);
+    setCurriculumSubjectId(group.entry.subjectId);
+    setCurriculumStage(group.entry.stage);
+    setCurriculumGrade(String(group.entry.grade));
+    setCurriculumSystem(group.entry.system);
+    setCurriculumTracks(group.tracks);
+    setQuery("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function changeCurriculumStage(stage: string) {
+    setCurriculumStage(stage);
+    setCurriculumGrade("1");
+    setCurriculumSystem("ALL");
+    setCurriculumTracks(["ALL"]);
+    setCurriculumSubjectId("");
+  }
+
+  function changeCurriculumGrade(grade: string) {
+    setCurriculumGrade(grade);
+
+    const unified =
+      curriculumStage === "PREPARATORY" ||
+      (curriculumStage === "SECONDARY" && grade === "1");
+
+    setCurriculumSystem(unified ? "ALL" : "GENERAL");
+    setCurriculumTracks(unified ? ["ALL"] : ["SCIENCE"]);
+    setCurriculumSubjectId("");
+  }
+
+  function changeCurriculumSystem(system: string) {
+    setCurriculumSystem(system);
+    setCurriculumTracks(
+      system === "ALL" ? ["ALL"] :
+      system === "GENERAL" ? ["SCIENCE"] : ["MEDICINE"]
+    );
+    setCurriculumSubjectId("");
+  }
+
+  function toggleCurriculumTrack(track: string, checked: boolean) {
+    if (track === "ALL") {
+      if (!checked && availableTracks.length === 1) return;
+      setCurriculumTracks(checked ? ["ALL"] : []);
+      return;
+    }
+
+    setCurriculumTracks(current => {
+      const specific = current.filter(value => value !== "ALL");
+      const next = checked
+        ? [...specific, track]
+        : specific.filter(value => value !== track);
+      return next;
+    });
+  }
 
   function exportCsv(filename: string, rows: (string | number | null | undefined)[][]) {
     const csv = "\uFEFF" + rows.map(row =>
@@ -151,6 +304,7 @@ export default function AdminContent(props: Props) {
     { key: "teachers", label: t("المدرسون", "Teachers"), icon: "♙" },
     { key: "users", label: t("المستخدمون", "Users"), icon: "♧" },
     { key: "subjects", label: t("المواد الدراسية", "Subjects"), icon: "▤" },
+    { key: "curriculum", label: t("إدارة المنهج", "Curriculum"), icon: "▦" },
     { key: "courses", label: t("الكورسات", "Courses"), icon: "▣" },
     { key: "sessions", label: t("المحاضرات المباشرة", "Live sessions"), icon: "◉" },
     { key: "reports", label: t("التقارير والتصدير", "Reports & export"), icon: "▥" },
@@ -164,6 +318,43 @@ export default function AdminContent(props: Props) {
   const filteredTeachers = useMemo(() => props.teachers.filter(x =>
     `${x.user.name} ${x.user.email ?? ""} ${x.user.phone ?? ""} ${x.applicationStatus}`.toLowerCase().includes(query.toLowerCase())
   ), [props.teachers, query]);
+  const curriculumGroups = useMemo<CurriculumGroup[]>(() => {
+    const groups = new Map<string, CurriculumEntry[]>();
+
+    for (const entry of props.curriculumEntries) {
+      const key = JSON.stringify([
+        entry.subjectId,
+        entry.stage,
+        entry.grade,
+        entry.system,
+        entry.category,
+        entry.position,
+        entry.nameAr,
+        entry.nameEn,
+      ]);
+      const group = groups.get(key) ?? [];
+      group.push(entry);
+      groups.set(key, group);
+    }
+
+    const trackOrder = curriculumTrackOptions.map(option => option.value);
+
+    return Array.from(groups.values()).map(entries => ({
+      entry: entries[0],
+      entries,
+      tracks: entries
+        .map(item => item.track)
+        .sort((a, b) => trackOrder.indexOf(a) - trackOrder.indexOf(b)),
+    }));
+  }, [props.curriculumEntries]);
+
+  const filteredCurriculum = useMemo(() => curriculumGroups.filter(group => {
+    const entry = group.entry;
+    const tracks = group.tracks.join(" ");
+    return `${entry.subject.nameAr} ${entry.subject.nameEn} ${entry.stage} ${entry.grade} ${entry.system} ${tracks} ${entry.category}`
+      .toLowerCase()
+      .includes(query.toLowerCase());
+  }), [curriculumGroups, query]);
   const filteredCourses = useMemo(() => props.courses.filter(x =>
     `${x.title} ${x.teacher.user.name} ${x.subject.nameAr} ${x.subject.nameEn}`.toLowerCase().includes(query.toLowerCase())
   ), [props.courses, query]);
@@ -194,6 +385,7 @@ export default function AdminContent(props: Props) {
     router.replace(`/admin?tab=${key}`, { scroll: false });
     setQuery("");
     setEditingSubject(null);
+    setEditingCurriculum(null);
     setEditingCourse(null);
     setEditingSession(null);
   }
@@ -501,6 +693,246 @@ export default function AdminContent(props: Props) {
                 </article>)}
               </div>
               {props.subjects.length === 0 && <div className={panel}><Empty>{t("لم تتم إضافة مواد بعد", "No subjects added yet")}</Empty></div>}
+            </>}
+
+            {tab === "curriculum" && <>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black">{t("إدارة المنهج الدراسي", "Curriculum management")}</h2>
+                  <p className="mt-1 text-xs text-slate-400">{t("تحكم في المواد حسب المرحلة والصف والنظام والمسار الدراسي.", "Manage subjects by stage, grade, education system and track.")}</p>
+                </div>
+                <span className="rounded-xl bg-teal-50 px-4 py-2 text-xs font-bold text-teal-700">{curriculumGroups.length} {t("مادة", "subjects")}</span>
+              </div>
+
+              <form
+                action={saveCurriculumEntryAction.bind(null, editingCurriculum?.entry.id ?? null)}
+                key={editingCurriculum?.entry.id ?? "new-curriculum-entry"}
+                onSubmit={() => setQuery("")}
+                className={`${panel} mb-6 p-5 sm:p-6`}
+              >
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-black">{editingCurriculum ? t("تعديل عنصر المنهج", "Edit curriculum entry") : t("إضافة مادة للمنهج", "Add subject to curriculum")}</h3>
+                    <p className="mt-1 text-xs text-slate-400">{t("حدد المرحلة والصف والنظام والمسار، ويمكنك تخصيص اسم المادة.", "Choose the stage, grade, system and track, then optionally customize the subject name.")}</p>
+                  </div>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-xl">📚</span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                      {t("المرحلة الدراسية", "Education stage")}
+                    </label>
+                    <select
+                      name="stage"
+                      required
+                      value={curriculumStage}
+                      onChange={event => changeCurriculumStage(event.target.value)}
+                      className={input}
+                    >
+                      <option value="PREPARATORY">{t("المرحلة الإعدادية", "Preparatory")}</option>
+                      <option value="SECONDARY">{t("المرحلة الثانوية", "Secondary")}</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                      {t("الصف الدراسي", "Grade")}
+                    </label>
+                    <select
+                      name="grade"
+                      required
+                      value={curriculumGrade}
+                      onChange={event => changeCurriculumGrade(event.target.value)}
+                      className={input}
+                    >
+                      <option value="1">{t("الصف الأول", "Grade 1")}</option>
+                      <option value="2">{t("الصف الثاني", "Grade 2")}</option>
+                      <option value="3">{t("الصف الثالث", "Grade 3")}</option>
+                    </select>
+                  </div>
+
+                  {curriculumStage === "PREPARATORY" ? (
+                    <>
+                      <input type="hidden" name="system" value="ALL" />
+                      <input type="hidden" name="tracks" value="ALL" />
+                    </>
+                  ) : (
+                    <>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                      {t("النظام التعليمي", "Education system")}
+                    </label>
+                    <select
+                      name="system"
+                      required
+                      value={curriculumSystem}
+                      onChange={event => changeCurriculumSystem(event.target.value)}
+                      className={input}
+                    >
+                      {availableSystems.includes("ALL") && <option value="ALL">{t("كل الأنظمة", "All systems")}</option>}
+                      {availableSystems.includes("GENERAL") && <option value="GENERAL">{t("الثانوية العامة", "General secondary")}</option>}
+                      {availableSystems.includes("BACCALAUREATE") && <option value="BACCALAUREATE">{t("البكالوريا", "Baccalaureate")}</option>}
+                    </select>
+                  </div>
+
+                  <fieldset className="rounded-xl border border-slate-200 p-4 sm:col-span-2 lg:col-span-3">
+                    <legend className="px-2 text-sm font-bold text-slate-700">
+                      {t("المسار الدراسي", "Study track")}
+                    </legend>
+                    <p className="mb-3 text-xs text-slate-400">
+                      {isUnifiedGrade
+                        ? t("هذا الصف موحد ويشمل كل المسارات.", "This grade has a unified curriculum for all tracks.")
+                        : curriculumSystem === "GENERAL"
+                          ? t("مسارات الثانوية العامة: علمي علوم، علمي رياضة، أدبي.", "General secondary tracks: Science, Mathematics and Literature.")
+                          : curriculumSystem === "BACCALAUREATE"
+                            ? t("مسارات البكالوريا: الطب، الهندسة، الأعمال، الآداب.", "Baccalaureate tracks: Medicine, Engineering, Business and Arts.")
+                            : t("هذا سجل قديم محفوظ على كل المسارات.", "This is a legacy entry saved for all tracks.")}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      {availableTracks.map(track => (
+                        <label key={track.value} className="flex cursor-pointer items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+                          <input
+                            type="checkbox"
+                            name="tracks"
+                            value={track.value}
+                            checked={curriculumTracks.includes(track.value)}
+                            onChange={event => toggleCurriculumTrack(track.value, event.target.checked)}
+                            className="h-4 w-4 accent-teal-600"
+                          />
+                          <span>{ar ? track.ar : track.en}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                    </>
+                  )}
+
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="mb-1.5 block text-xs font-bold text-slate-600">
+                      {t("المادة الدراسية", "Curriculum subject")}
+                    </label>
+                    <select
+                      name="subjectId"
+                      required
+                      value={curriculumSubjectId}
+                      onChange={event => setCurriculumSubjectId(event.target.value)}
+                      className={input}
+                    >
+                      <option value="">{t("اختر المادة", "Select subject")}</option>
+                      {subjectsForStage
+                        .map(subject => {
+                          const alreadyAdded = eligibleCurriculumEntries.some(entry =>
+                            entry.subjectId === subject.id &&
+                            !currentCurriculumEntryIds.has(entry.id)
+                          );
+
+                          return (
+                            <option key={subject.id} value={subject.id}>
+                              {ar ? subject.nameAr : subject.nameEn}
+                              {alreadyAdded ? ` — ${t("مضافة بالفعل", "Already added")}` : ""}
+                            </option>
+                          );
+                        })}
+                    </select>
+
+                    {props.subjects.length === 0 && (
+                      <p className="mt-2 text-xs text-amber-600">
+                        {t("لا توجد مواد معرفة حتى الآن. أضف المواد أولاً من إدارة المواد.", "No subjects are available yet. Add subjects first from Subject Management.")}
+                      </p>
+                    )}
+
+                    {curriculumSubjectId && eligibleCurriculumEntries.some(entry =>
+                      entry.subjectId === curriculumSubjectId &&
+                      !currentCurriculumEntryIds.has(entry.id)
+                    ) && (
+                      <p className="mt-1 text-xs font-semibold text-amber-600">
+                        {t("هذه المادة مضافة بالفعل لنفس الاختيارات.", "This subject is already assigned to this selection.")}
+                      </p>
+                    )}
+                  </div>
+
+                  <input
+                    name="nameAr"
+                    placeholder={t("اسم مخصص بالعربي (اختياري)", "Custom Arabic name (optional)")}
+                    defaultValue={editingCurriculum?.entry.nameAr ?? ""}
+                    className={input}
+                  />
+                  <input
+                    name="nameEn"
+                    placeholder={t("اسم مخصص بالإنجليزي (اختياري)", "Custom English name (optional)")}
+                    defaultValue={editingCurriculum?.entry.nameEn ?? ""}
+                    className={input}
+                  />
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button className={primary}>{editingCurriculum ? t("حفظ التعديلات", "Save changes") : t("إضافة للمنهج", "Add to curriculum")}</button>
+                  {editingCurriculum && (
+                    <button type="button" onClick={resetCurriculumForm} className={secondary}>{t("إلغاء", "Cancel")}</button>
+                  )}
+                </div>
+              </form>
+
+              <div className={`${panel} overflow-hidden`}>
+                <div className="border-b border-slate-100 px-5 py-4">
+                  <h3 className="font-black">{t("عناصر المنهج الحالية", "Current curriculum entries")}</h3>
+                  <p className="mt-1 text-xs text-slate-400">{filteredCurriculum.length} {t("سجل", "entries")}</p>
+                </div>
+
+                <div className="divide-y divide-slate-100">
+                  {filteredCurriculum.map(group => {
+                    const entry = group.entry;
+                    const trackLabels = group.tracks.map(track =>
+                      curriculumTrackOptions.find(option => option.value === track)
+                    ).filter(Boolean);
+
+                    return (
+                      <article key={entry.id} className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-slate-50/70">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xl">{entry.subject.icon}</div>
+                          <div className="min-w-0">
+                            <h4 className="font-black">{entry.nameAr || entry.nameEn ? (ar ? entry.nameAr || entry.subject.nameAr : entry.nameEn || entry.subject.nameEn) : (ar ? entry.subject.nameAr : entry.subject.nameEn)}</h4>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {entry.stage === "PREPARATORY" ? t("إعدادي", "Preparatory") : t("ثانوي", "Secondary")} · {t("الصف", "Grade")} {entry.grade}
+                              {" · "}{entry.system}
+                            </p>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500">
+                              <span className="rounded-lg bg-teal-50 px-2 py-1 text-teal-700">{t("المسارات", "Tracks")}:</span>
+                              {trackLabels.map(track => (
+                                <span key={track!.value} className="rounded-lg bg-slate-100 px-2 py-1">{ar ? track!.ar : track!.en}</span>
+                              ))}
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400">
+                              <span className="rounded-lg bg-slate-100 px-2 py-1">{entry.category}</span>
+                              <span>{t("الترتيب", "Order")}: {entry.position}</span>
+                              <span>· {entry.subject.slug}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => startEditingCurriculum(group)}
+                            className={secondary}
+                          >{t("تعديل", "Edit")}</button>
+                          <form action={deleteCurriculumEntryAction} onSubmit={e => {
+                            if (!window.confirm(t("هل تريد حذف المادة من كل المسارات التابعة لها؟", "Delete this subject from all its tracks?"))) e.preventDefault();
+                          }}>
+                            <input type="hidden" name="id" value={entry.id}/>
+                            <button className={danger}>{t("حذف", "Delete")}</button>
+                          </form>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {filteredCurriculum.length === 0 && (
+                  <Empty>{t("لا توجد عناصر منهج مطابقة للبحث", "No matching curriculum entries")}</Empty>
+                )}
+              </div>
             </>}
 
             {tab === "courses" && <>

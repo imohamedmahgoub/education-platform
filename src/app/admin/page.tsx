@@ -12,7 +12,7 @@ export default async function AdminPage({
   await requireRole("ADMIN");
 
   const params = await searchParams;
-  const allowedTabs = ["overview", "teachers", "users", "subjects", "courses", "sessions"];
+  const allowedTabs = ["overview", "teachers", "users", "subjects", "curriculum", "courses", "sessions"];
   const initialTab = allowedTabs.includes(params.tab ?? "") ? params.tab! : "overview";
 
   const [
@@ -31,6 +31,7 @@ export default async function AdminPage({
     teachers,
     users,
     subjects,
+    curriculumEntries,
     courses,
     liveSessions,
     auditLogs,
@@ -95,6 +96,20 @@ export default async function AdminPage({
         _count: { select: { teachers: true, courses: true, curriculum: true } },
       },
     }),
+    prisma.curriculumEntry.findMany({
+      orderBy: [
+        { stage: "asc" },
+        { grade: "asc" },
+        { system: "asc" },
+        { track: "asc" },
+        { position: "asc" },
+      ],
+      include: {
+        subject: {
+          select: { id: true, nameAr: true, nameEn: true, slug: true, icon: true },
+        },
+      },
+    }),
     prisma.course.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -133,6 +148,7 @@ export default async function AdminPage({
       }))}
       users={users.map((x) => ({ ...x, createdAt: x.createdAt.toISOString(), enrollments: x.enrollments.map((e) => ({ ...e, enrolledAt: e.enrolledAt.toISOString() })) }))}
       subjects={subjects}
+      curriculumEntries={curriculumEntries}
       courses={courses.map((x) => ({
         ...x, price: x.price.toString(), createdAt: x.createdAt.toISOString(),
       }))}

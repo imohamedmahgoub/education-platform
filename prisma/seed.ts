@@ -78,7 +78,7 @@ function add(
   });
 }
 
-const secondaryPass = ["religion", "second-language", "pe", "national-education"];
+const secondaryPass = ["religion", "second-language", "national-education"];
 
 // الإعدادي
 for (const grade of [1, 2, 3]) {
@@ -88,25 +88,27 @@ for (const grade of [1, 2, 3]) {
 // أولى ثانوي
 add("SECONDARY", 1, "ALL", "ALL",
   ["arabic", "english", "history", "math", "integrated-science", "philosophy"],
-  ["religion", "second-language", "programming", "pe"]);
+  ["religion", "second-language", "programming"]);
 
 // تانية ثانوي - عام
 add("SECONDARY", 2, "GENERAL", "SCIENCE",
+  ["arabic", "english", "math", "history", "chemistry", "physics"], secondaryPass);
+add("SECONDARY", 2, "GENERAL", "MATH",
   ["arabic", "english", "math", "history", "chemistry", "physics"], secondaryPass);
 add("SECONDARY", 2, "GENERAL", "LITERATURE",
   ["arabic", "english", "history", "geography", "psychology", "math"], secondaryPass);
 
 // تانية ثانوي - بكالوريا
-add("SECONDARY", 2, "BACCALAUREATE", "ALL", ["arabic", "english", "history"], ["financial-culture"]);
-add("SECONDARY", 2, "BACCALAUREATE", "MEDICINE", ["physics", "math"]);
-add("SECONDARY", 2, "BACCALAUREATE", "ENGINEERING", ["chemistry", "programming"]);
-add("SECONDARY", 2, "BACCALAUREATE", "BUSINESS", ["accounting", "business-management"]);
-add("SECONDARY", 2, "BACCALAUREATE", "ARTS", ["psychology", "second-language"]);
+add("SECONDARY", 2, "BACCALAUREATE", "ALL", ["arabic", "english", "history"], ["financial-culture", "pe"]);
+add("SECONDARY", 2, "BACCALAUREATE", "MEDICINE", ["physics"]);
+add("SECONDARY", 2, "BACCALAUREATE", "ENGINEERING", ["chemistry"]);
+add("SECONDARY", 2, "BACCALAUREATE", "BUSINESS", ["accounting"]);
+add("SECONDARY", 2, "BACCALAUREATE", "ARTS", ["psychology"]);
 
 // تالتة ثانوي
-add("SECONDARY", 3, "ALL", "SCIENCE", ["arabic", "english", "biology", "chemistry", "physics"], secondaryPass);
-add("SECONDARY", 3, "ALL", "MATH", ["arabic", "english", "math", "chemistry", "physics"], secondaryPass);
-add("SECONDARY", 3, "ALL", "LITERATURE", ["arabic", "english", "history", "geography", "statistics"], secondaryPass);
+add("SECONDARY", 3, "GENERAL", "SCIENCE", ["arabic", "english", "biology", "chemistry", "physics"], secondaryPass);
+add("SECONDARY", 3, "GENERAL", "MATH", ["arabic", "english", "math", "chemistry", "physics"], secondaryPass);
+add("SECONDARY", 3, "GENERAL", "LITERATURE", ["arabic", "english", "history", "geography", "statistics"], secondaryPass);
 
 async function main() {
   for (const subject of subjects) {
