@@ -157,6 +157,46 @@ export async function saveCourseAction(data: FormData) {
   redirect("/admin?tab=courses");
 }
 
+export async function toggleCoursePublicationAction(data: FormData) {
+  const admin = await requireRole("ADMIN");
+  const courseId = required(data, "id");
+  const isPublishedValue = value(data, "isPublished");
+
+  if (!["true", "false"].includes(isPublishedValue)) {
+    throw new Error("Invalid publication status.");
+  }
+
+  const isPublished = isPublishedValue === "true";
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: { id: true, title: true },
+  });
+
+  if (!course) {
+    throw new Error("Course not found.");
+  }
+
+  await prisma.course.update({
+    where: { id: courseId },
+    data: { isPublished },
+  });
+
+  await logAdminAction(
+    admin,
+    isPublished ? "COURSE_PUBLISHED" : "COURSE_UNPUBLISHED",
+    "COURSE",
+    courseId,
+    `Course ${course.title} ${isPublished ? "published" : "unpublished"}`,
+  );
+
+  revalidatePath("/admin");
+  revalidatePath("/courses");
+  revalidatePath(`/courses/${courseId}`);
+  revalidatePath("/");
+  redirect("/admin?tab=courses");
+}
+
 export async function deleteCourseAction(data: FormData) {
   const admin = await requireRole("ADMIN");
   const courseId = required(data, "id");

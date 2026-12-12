@@ -181,19 +181,42 @@ export async function createTeacherLessonAction(data: FormData) {
   await getOwnedCourse(courseId, teacher.id);
   const values = validateLesson(data);
 
-  const lastLesson = await prisma.lesson.findFirst({
-    where: { courseId },
-    orderBy: { position: "desc" },
-    select: { position: true },
-  });
+  let created = false;
 
-  await prisma.lesson.create({
-    data: {
-      ...values,
-      courseId,
-      position: (lastLesson?.position ?? -1) + 1,
-    },
-  });
+  for (let attempt = 0; attempt < 3 && !created; attempt++) {
+    try {
+      await prisma.$transaction(
+        async (tx) => {
+          const lastLesson = await tx.lesson.findFirst({
+            where: { courseId },
+            orderBy: { position: "desc" },
+            select: { position: true },
+          });
+
+          await tx.lesson.create({
+            data: {
+              ...values,
+              courseId,
+              position: (lastLesson?.position ?? -1) + 1,
+            },
+          });
+        },
+        { isolationLevel: "Serializable" },
+      );
+
+      created = true;
+    } catch (error) {
+      const isSerializationConflict =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        error.code === "P2034";
+
+      if (!isSerializationConflict || attempt === 2) {
+        throw error;
+      }
+    }
+  }
 
   refreshTeacherPages();
 }

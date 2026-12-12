@@ -206,26 +206,21 @@ export default function StudentDashboardContent({
   };
 
   return (
-    <main className="min-h-screen bg-background pb-16">
-      <header className="border-b border-border bg-white">
-        <Container className="flex min-h-20 items-center justify-between gap-4">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight text-primary">
+    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F5F7FB] pb-16">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <Container className="flex min-h-[76px] items-center justify-between gap-4">
+          <Link href="/" className="text-2xl font-black tracking-tight text-primary">
             Edu<span className="text-secondary">Hub</span>
           </Link>
-
-          <nav className="hidden items-center gap-6 text-sm font-semibold text-text-secondary md:flex">
-            <Link href="/" className="transition hover:text-secondary">{t.home}</Link>
-            <Link href="/subjects" className="transition hover:text-secondary">{t.subjects}</Link>
-            <Link href="/courses" className="transition hover:text-secondary">{t.courses}</Link>
+          <nav className="hidden items-center gap-7 text-sm font-bold text-slate-500 md:flex">
+            <Link href="/" className="hover:text-secondary">{t.home}</Link>
+            <Link href="/subjects" className="hover:text-secondary">{t.subjects}</Link>
+            <Link href="/courses" className="hover:text-secondary">{t.courses}</Link>
           </nav>
-
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
             <form action={onLogout}>
-              <button
-                type="submit"
-                className="rounded-xl border border-border px-4 py-2.5 text-sm font-bold text-primary transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-              >
+              <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4">
                 {t.logout}
               </button>
             </form>
@@ -233,281 +228,188 @@ export default function StudentDashboardContent({
         </Container>
       </header>
 
-      <Container className="pt-8 sm:pt-12">
-        <section className="dashboard-enter relative overflow-hidden rounded-3xl bg-primary px-6 py-9 text-white sm:px-10 sm:py-12">
-          <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-secondary/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 right-0 h-64 w-64 rounded-full bg-accent/20 blur-3xl" />
-          <div className="relative">
-            <p className="mb-3 text-sm font-bold text-cyan-200">{t.welcomeBack}</p>
-            <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">
-              {t.greeting}، {studentName}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
-              {t.subtitle}
-            </p>
-          </div>
-        </section>
-
-        <section className="dashboard-enter dashboard-delay-1 mt-8">
-          <h2 className="mb-4 text-xl font-extrabold text-primary">{t.overview}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-5">
-            <Card className="flex items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-50 text-2xl">
-                📚
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-text-secondary">{t.enrolledCourses}</p>
-                <p className="mt-1 text-3xl font-extrabold text-primary">{courses.length}</p>
-                <p className="mt-1 text-xs text-text-secondary">{t.enrolledDescription}</p>
-              </div>
-            </Card>
-
-            <Card className="flex items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-2xl">
-                🎓
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-text-secondary">{t.academicInfo}</p>
-                <p className="mt-1 text-lg font-extrabold text-primary">{stageLabel}</p>
-                <p className="mt-1 text-xs text-text-secondary">
-                  {t.grade}: {gradeLabels[grade - 1] ?? grade}
-                </p>
-              </div>
-            </Card>
-
-            <Card className="flex items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-2xl">
-                📖
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-text-secondary">{t.subjectsCount}</p>
-                <p className="mt-1 text-3xl font-extrabold text-primary">{subjects.length}</p>
-                <p className="mt-1 text-xs text-text-secondary">{t.mySubjects}</p>
-              </div>
-            </Card>
-
-            <Card className="flex items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-2xl">
-                📝
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-text-secondary">{t.lessonsCount}</p>
-                <p className="mt-1 text-3xl font-extrabold text-primary">{totalLessons}</p>
-                <p className="mt-1 text-xs text-text-secondary">{t.lessons}</p>
-              </div>
-            </Card>
-
-            <Card className="flex items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-2xl">
-                🗓️
-              </div>
-              <div>
-                <p className="text-sm font-semibold text-text-secondary">{t.sessionsCount}</p>
-                <p className="mt-1 text-3xl font-extrabold text-primary">{upcomingSessions.length}</p>
-                <p className="mt-1 text-xs text-text-secondary">{t.upcomingSessions}</p>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        <section className="dashboard-enter dashboard-delay-2 mt-10">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-extrabold text-primary">{t.academicInfo}</h2>
-              <p className="mt-1 text-sm text-text-secondary">{t.account}</p>
-            </div>
-          </div>
-
-          <Card>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <InfoItem label={t.stage} value={stageLabel} />
-              <InfoItem
-                label={t.grade}
-                value={`${gradeLabels[grade - 1] ?? grade}`}
-              />
-              {stage === "secondary" && (
-                <>
-                  <InfoItem label={t.system} value={systemLabel} />
-                  <InfoItem
-                    label={t.track}
-                    value={track ? trackLabels[track] ?? track : t.noTrack}
-                  />
-                </>
-              )}
-              <InfoItem
-                label={t.joinedAt}
-                value={new Date(joinedAt).toLocaleDateString(
-                  isArabic ? "ar-EG" : "en-US",
-                  { year: "numeric", month: "long", day: "numeric" }
-                )}
-              />
-              {email && <InfoItem label={t.email} value={email} />}
-              {phone && <InfoItem label={t.phone} value={phone} />}
-            </div>
-          </Card>
-        </section>
-
-        <section className="dashboard-enter dashboard-delay-3 mt-10">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-xl font-extrabold text-primary">{t.myCourses}</h2>
-              <p className="mt-1 text-sm text-text-secondary">{t.myCoursesDescription}</p>
-            </div>
-            <Link href="/courses" className="text-sm font-bold text-secondary hover:underline">
-              {t.viewAll}
-            </Link>
-          </div>
-
-          {courses.length === 0 ? (
-            <Card className="py-10 text-center">
-              <div className="mb-3 text-4xl">🎯</div>
-              <h3 className="text-lg font-extrabold text-primary">{t.noCoursesTitle}</h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-text-secondary">
-                {t.noCoursesDescription}
-              </p>
-              <Link
-                href="/courses"
-                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-secondary px-6 py-3 text-sm font-bold text-white transition hover:bg-[#008F8F]"
-              >
-                {t.exploreCourses}
+      <Container className="pt-6 sm:pt-9">
+        <section className="dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#14213D] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[42px] border-white/[0.04]" />
+          <div className="pointer-events-none absolute -bottom-36 left-[38%] h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
+          <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-cyan-100">
+                <span className="h-2 w-2 rounded-full bg-[#00D1B2]" />
+                {t.welcomeBack}
+              </span>
+              <h1 className="mt-5 text-3xl font-black leading-tight sm:text-4xl lg:text-5xl">
+                {t.greeting}، {studentName}
+              </h1>
+              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">{t.subtitle}</p>
+              <Link href="/courses" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-secondary px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#008F8F]">
+                {t.exploreCourses} <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
               </Link>
-            </Card>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {courses.map((course) => (
-                <Card key={course.id} hover>
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-secondary text-2xl">
-                      {course.subjectIcon}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-secondary">
-                        {isArabic ? course.subjectAr : course.subjectEn}
-                      </p>
-                      <h3 className="mt-1 font-extrabold leading-6 text-primary">
-                        {course.title}
-                      </h3>
-                    </div>
-                  </div>
-                  {course.description && (
-                    <p className="mt-4 line-clamp-2 text-sm leading-6 text-text-secondary">
-                      {course.description}
-                    </p>
-                  )}
-                  <div className="mt-4 flex flex-wrap gap-3 text-xs font-semibold text-text-secondary">
-                    <span className="rounded-lg bg-surface-secondary px-3 py-2">
-                      📚 {course.lessonCount} {t.lessons}
-                    </span>
-                    <span className="rounded-lg bg-surface-secondary px-3 py-2">
-                      {t.price}: {course.price}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-xs text-text-secondary">
-                    {t.enrolledOn}:{" "}
-                    <span className="font-semibold text-primary">
-                      {new Date(course.enrolledAt).toLocaleDateString(
-                        isArabic ? "ar-EG" : "en-US",
-                        { year: "numeric", month: "long", day: "numeric" }
-                      )}
-                    </span>
-                  </p>
-                  <div className="mt-5 border-t border-border pt-4 text-sm text-text-secondary">
-                    {t.teacher}: <span className="font-bold text-primary">{course.teacherName}</span>
-                  </div>
-                </Card>
-              ))}
             </div>
-          )}
-        </section>
-
-        <section className="dashboard-enter dashboard-delay-4 mt-10">
-          <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-primary">{t.upcomingSessions}</h2>
-            <p className="mt-1 text-sm text-text-secondary">{t.upcomingDescription}</p>
+            <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.08] p-5 backdrop-blur-sm md:min-w-[230px] md:flex-col md:items-start">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-primary">🎓</div>
+              <div>
+                <p className="text-xs font-semibold text-slate-300">{t.academicInfo}</p>
+                <p className="mt-1 font-extrabold">{stageLabel}</p>
+                <p className="mt-1 text-sm text-cyan-100">{t.grade}: {gradeLabels[grade - 1] ?? grade}</p>
+              </div>
+            </div>
           </div>
-
-          {upcomingSessions.length === 0 ? (
-            <Card className="py-8 text-center text-sm text-text-secondary">
-              {t.noUpcomingSessions}
-            </Card>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {upcomingSessions.map((session) => (
-                <Card key={session.id}>
-                  <p className="text-xs font-bold text-secondary">{session.courseTitle}</p>
-                  <h3 className="mt-2 font-extrabold text-primary">{session.title}</h3>
-                  <p className="mt-3 text-sm text-text-secondary">
-                    {new Date(session.startsAt).toLocaleString(
-                      isArabic ? "ar-EG" : "en-US",
-                      { dateStyle: "medium", timeStyle: "short" }
-                    )}
-                  </p>
-                  <p className="mt-1 text-xs text-text-secondary">
-                    {session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}
-                  </p>
-                  {session.meetingUrl && (
-                    <a
-                      href={session.meetingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-white transition hover:bg-[#008F8F]"
-                    >
-                      {t.joinSession}
-                    </a>
-                  )}
-                </Card>
-              ))}
-            </div>
-          )}
         </section>
 
-        <section className="dashboard-enter dashboard-delay-5 mt-10">
-          <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-primary">{t.mySubjects}</h2>
-            <p className="mt-1 text-sm text-text-secondary">{t.mySubjectsDescription}</p>
+        <section className="dashboard-enter dashboard-delay-1 mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          {[
+            { label: t.enrolledCourses, value: courses.length, detail: t.enrolledDescription, icon: "📚", tone: "bg-cyan-50 text-cyan-700" },
+            { label: t.lessonsCount, value: totalLessons, detail: t.lessons, icon: "▶️", tone: "bg-violet-50 text-violet-700" },
+            { label: t.subjectsCount, value: subjects.length, detail: t.mySubjects, icon: "📖", tone: "bg-emerald-50 text-emerald-700" },
+            { label: t.sessionsCount, value: upcomingSessions.length, detail: t.upcomingSessions, icon: "🗓️", tone: "bg-orange-50 text-orange-700" },
+          ].map((stat) => (
+            <Card key={stat.label} padding="sm" className="flex min-h-[126px] items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_22px_rgba(20,33,61,0.045)] sm:gap-4 sm:p-5">
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${stat.tone}`}>{stat.icon}</div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-slate-500 sm:text-sm">{stat.label}</p>
+                <p className="mt-1 text-2xl font-black leading-none text-primary sm:text-3xl">{stat.value}</p>
+                <p className="mt-1.5 line-clamp-1 text-[11px] text-slate-400 sm:text-xs">{stat.detail}</p>
+              </div>
+            </Card>
+          ))}
+        </section>
+
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
+          <section className="dashboard-enter dashboard-delay-2 min-w-0 lg:col-span-7">
+            <div className="mb-5 flex items-end justify-between gap-3">
+              <div>
+                <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
+                <h2 className="text-2xl font-black text-primary">{t.myCourses}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t.myCoursesDescription}</p>
+              </div>
+              <Link href="/courses" className="shrink-0 text-sm font-extrabold text-secondary hover:underline">{t.viewAll}</Link>
+            </div>
+
+            {courses.length === 0 ? (
+              <Card className="rounded-2xl border-dashed border-slate-300 py-12 text-center shadow-none">
+                <div className="mb-3 text-4xl">🎯</div>
+                <h3 className="text-lg font-extrabold text-primary">{t.noCoursesTitle}</h3>
+                <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-500">{t.noCoursesDescription}</p>
+                <Link href="/courses" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-secondary px-6 py-3 text-sm font-bold text-white">{t.exploreCourses}</Link>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {courses.map((course) => (
+                  <Card key={course.id} padding="none" className="overflow-hidden rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,33,61,0.09)]">
+                    <div className="flex gap-4 p-4 sm:p-5">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F0F5FA] text-3xl sm:h-16 sm:w-16">{course.subjectIcon}</div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold text-secondary">{isArabic ? course.subjectAr : course.subjectEn}</p>
+                        <h3 className="mt-1 text-base font-black leading-6 text-primary sm:text-lg">{course.title}</h3>
+                        {course.description && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-slate-500">{course.description}</p>}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-5">
+                      <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-500">
+                        <span className="rounded-lg bg-white px-3 py-2">📚 {course.lessonCount} {t.lessons}</span>
+                        <span className="rounded-lg bg-white px-3 py-2">{t.price}: {course.price}</span>
+                      </div>
+                      <p className="text-xs text-slate-500">{t.teacher}: <span className="font-extrabold text-primary">{course.teacherName}</span></p>
+                    </div>
+                    <p className="px-4 pb-4 text-[11px] text-slate-400 sm:px-5">
+                      {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className="dashboard-enter dashboard-delay-3 space-y-8 lg:col-span-5">
+            <section>
+              <div className="mb-5">
+                <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">{t.overview}</p>
+                <h2 className="text-2xl font-black text-primary">{t.upcomingSessions}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t.upcomingDescription}</p>
+              </div>
+              {upcomingSessions.length === 0 ? (
+                <Card className="rounded-2xl border-slate-100 py-8 text-center text-sm text-slate-500">{t.noUpcomingSessions}</Card>
+              ) : (
+                <div className="space-y-3">
+                  {upcomingSessions.map((session) => (
+                    <Card key={session.id} padding="sm" className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
+                      <p className="text-[11px] font-extrabold text-secondary">{session.courseTitle}</p>
+                      <h3 className="mt-1 font-extrabold leading-5 text-primary">{session.title}</h3>
+                      <p className="mt-2 text-xs leading-5 text-slate-500">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+                      <p className="mt-1 text-xs text-slate-400">{session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}</p>
+                      {session.meetingUrl && (
+                        <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-secondary px-4 py-2 text-xs font-extrabold text-white hover:bg-[#008F8F]">{t.joinSession}</a>
+                      )}
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section>
+              <div className="mb-4">
+                <h2 className="text-xl font-black text-primary">{t.academicInfo}</h2>
+                <p className="mt-1 text-sm text-slate-500">{t.account}</p>
+              </div>
+              <Card className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
+                <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEF3F9] text-2xl">🎓</div>
+                  <div className="min-w-0">
+                    <p className="font-extrabold text-primary">{studentName}</p>
+                    <p className="mt-1 text-xs text-slate-500">{stageLabel} · {t.grade}: {gradeLabels[grade - 1] ?? grade}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+                  <InfoItem label={t.stage} value={stageLabel} />
+                  <InfoItem label={t.grade} value={`${gradeLabels[grade - 1] ?? grade}`} />
+                  {stage === "secondary" && <InfoItem label={t.system} value={systemLabel} />}
+                  {stage === "secondary" && <InfoItem label={t.track} value={track ? trackLabels[track] ?? track : t.noTrack} />}
+                  <InfoItem label={t.joinedAt} value={new Date(joinedAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" })} />
+                  {email && <InfoItem label={t.email} value={email} />}
+                  {phone && <InfoItem label={t.phone} value={phone} />}
+                </div>
+              </Card>
+            </section>
+          </aside>
+        </div>
+
+        <section className="dashboard-enter dashboard-delay-4 mt-12">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
+              <h2 className="text-2xl font-black text-primary">{t.mySubjects}</h2>
+              <p className="mt-1 text-sm text-slate-500">{t.mySubjectsDescription}</p>
+            </div>
+            <Link href="/subjects" className="text-sm font-extrabold text-secondary hover:underline">{t.viewAll}</Link>
           </div>
 
           {subjects.length > 0 && (
-            <div className="mb-5 flex flex-wrap gap-3">
+            <div className="mb-5 flex flex-wrap gap-2">
               {([
                 { key: "main", label: t.mainCount },
                 { key: "pass", label: t.passCount },
                 { key: "activity", label: t.activityCount },
               ] as const).map(({ key, label }) => (
-                <div
-                  key={key}
-                  className="rounded-xl border border-border bg-white px-4 py-3"
-                >
-                  <p className="text-xs font-semibold text-text-secondary">{label}</p>
-                  <p className="mt-1 text-xl font-extrabold text-primary">
-                    {subjects.filter((subject) => subject.category === key).length}
-                  </p>
+                <div key={key} className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                  <p className="text-xs font-semibold text-slate-500">{label}</p>
+                  <p className="mt-1 text-xl font-black text-primary">{subjects.filter((subject) => subject.category === key).length}</p>
                 </div>
               ))}
             </div>
           )}
 
           {subjects.length === 0 ? (
-            <Card className="py-8 text-center text-sm text-text-secondary">
-              {t.noSubjects}
-            </Card>
+            <Card className="rounded-2xl py-8 text-center text-sm text-slate-500">{t.noSubjects}</Card>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {subjects.map((subject) => (
                 <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
-                  <Card hover className="h-full">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-secondary text-2xl">
-                        {subject.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="font-extrabold text-primary">
-                          {isArabic ? subject.ar : subject.en}
-                        </h3>
-                        <p className="mt-1 text-xs text-text-secondary">
-                          {categoryLabels[subject.category]}
-                        </p>
-                      </div>
+                  <Card hover className="flex h-full items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_20px_rgba(20,33,61,0.04)] hover:shadow-[0_12px_28px_rgba(20,33,61,0.08)]">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F0F5FA] text-2xl">{subject.icon}</span>
+                    <div className="min-w-0">
+                      <h3 className="font-extrabold text-primary">{isArabic ? subject.ar : subject.en}</h3>
+                      <p className="mt-1 text-xs text-slate-500">{categoryLabels[subject.category]}</p>
                     </div>
                   </Card>
                 </Link>

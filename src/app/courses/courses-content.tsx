@@ -6,6 +6,7 @@ import { useLanguage } from "../language-provider";
 import { useTranslations } from "@/i18n";
 import { Container } from "@/components/layout/Container";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import type { CourseEnrollmentMode } from "@/lib/courses/config";
 
 type SubjectOption = {
   value: string;
@@ -16,30 +17,51 @@ type SubjectOption = {
 type Course = {
   id: string;
   title: { ar: string; en: string };
+  description: string;
+  price: string;
+  stage: string;
+  grade: string;
   subject: string;
   subjectName: { ar: string; en: string };
+  subjectIcon: string;
+  teacherName: string;
+  lessonCount: number;
+  isEnrolled: boolean;
 };
 
 type CoursesPageProps = {
   courses: Course[];
   subjects: SubjectOption[];
+  viewerRole: "STUDENT" | "TEACHER" | "ADMIN";
+  enrollmentMode: CourseEnrollmentMode;
+  studentStage: string | null;
+  studentGrade: string | null;
 };
 
 export default function CoursesPage({
   courses,
   subjects,
+  viewerRole,
+  enrollmentMode,
+  studentStage,
+  studentGrade,
 }: CoursesPageProps) {
-  const subjectOptions = [
-    { value: "all", ar: "كل المواد", en: "All Subjects" },
-    ...subjects,
-  ];
   const { language } = useLanguage();
   const t = useTranslations("courses");
+  const isArabic = language === "ar";
+  const isStudent = viewerRole === "STUDENT";
 
   const [search, setSearch] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("all");
 
-  const isArabic = language === "ar";
+  const subjectOptions = [
+    {
+      value: "all",
+      ar: "كل المواد المقررة",
+      en: "All Curriculum Subjects",
+    },
+    ...subjects,
+  ];
 
   const filteredCourses = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -47,9 +69,15 @@ export default function CoursesPage({
     return courses.filter((course) => {
       const title = course.title[language].toLowerCase();
       const subject = course.subjectName[language].toLowerCase();
+      const teacher = course.teacherName.toLowerCase();
+      const description = course.description.toLowerCase();
 
       return (
-        (!term || title.includes(term) || subject.includes(term)) &&
+        (!term ||
+          title.includes(term) ||
+          subject.includes(term) ||
+          teacher.includes(term) ||
+          description.includes(term)) &&
         (selectedSubject === "all" || course.subject === selectedSubject)
       );
     });
@@ -62,12 +90,23 @@ export default function CoursesPage({
     setSelectedSubject("all");
   };
 
+  const formatPrice = (price: string) =>
+    `${Number(price).toLocaleString(isArabic ? "ar-EG" : "en-US")} ${
+      isArabic ? "جنيه" : "EGP"
+    }`;
+
+  const academicLabel =
+    studentStage && studentGrade
+      ? isArabic
+        ? `${studentStage === "secondary" ? "الثانوي" : "الإعدادي"} - الصف ${studentGrade}`
+        : `${studentStage === "secondary" ? "Secondary" : "Preparatory"} - Grade ${studentGrade}`
+      : null;
+
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
       className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#14213D]"
     >
-      {/* Header */}
       <header className="sticky top-0 z-50 h-[72px] border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-full items-center justify-between">
           <Link
@@ -82,18 +121,20 @@ export default function CoursesPage({
 
           <div className="flex items-center gap-3 sm:gap-5">
             <Link
-              href="/"
+              href={isStudent ? "/student" : "/"}
               className="text-sm font-bold text-slate-600 transition hover:text-[#155EEF]"
             >
-              {t.home}
+              {isStudent
+                ? isArabic
+                  ? "لوحة الطالب"
+                  : "Student Dashboard"
+                : t.home}
             </Link>
-
             <LanguageSwitcher variant="outline" />
           </div>
         </Container>
       </header>
 
-      {/* Hero */}
       <section className="relative isolate flex min-h-[330px] items-center overflow-hidden bg-[#14213D] py-14 text-white sm:min-h-[370px] sm:py-16">
         <div className="pointer-events-none absolute -end-24 -top-32 -z-10 h-80 w-80 rounded-full bg-[#00A6A6]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-40 -start-20 -z-10 h-80 w-80 rounded-full bg-[#155EEF]/20 blur-3xl" />
@@ -109,39 +150,62 @@ export default function CoursesPage({
             </nav>
 
             <p className="mb-4 text-sm font-bold tracking-wide text-[#5EEAD4]">
-              {t.eyebrow}
+              {isStudent
+                ? isArabic
+                  ? "كورسات مناسبة لمنهجك الدراسي"
+                  : "Courses matched to your curriculum"
+                : t.eyebrow}
             </p>
 
             <h1 className="max-w-3xl text-[clamp(2rem,4vw,3.25rem)] font-black leading-[1.35] tracking-tight">
-              {t.title}
+              {isStudent
+                ? isArabic
+                  ? "ابدأ رحلتك التعليمية"
+                  : "Start Your Learning Journey"
+                : t.title}
             </h1>
 
             <p className="mt-5 max-w-2xl text-sm leading-8 text-slate-300 sm:text-base">
-              {t.description}
+              {isStudent
+                ? isArabic
+                  ? "استكشف الكورسات المنشورة في المواد المقررة عليك، واختر الكورس المناسب ليك."
+                  : "Explore published courses from your curriculum and find the right one for you."
+                : t.description}
             </p>
+
+            {academicLabel && (
+              <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-white">
+                <span>🎓</span>
+                {academicLabel}
+              </div>
+            )}
           </div>
         </Container>
       </section>
 
-      {/* Courses Content */}
       <section className="min-h-[460px] py-12 sm:py-14">
         <Container>
-          <div className="mb-7 flex min-h-9 items-center justify-between gap-4">
-            <h2 className="text-xl font-black text-[#14213D] sm:text-2xl">
-              {t.results}
-            </h2>
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-[#14213D] sm:text-2xl">
+                {isArabic ? "الكورسات المتاحة" : "Available Courses"}
+              </h2>
+              <p className="mt-2 text-sm text-slate-500">
+                {isArabic
+                  ? `${filteredCourses.length} كورس متاح`
+                  : `${filteredCourses.length} available courses`}
+              </p>
+            </div>
           </div>
 
-          {/* Search and Filter */}
           <div className="mb-10 grid grid-cols-1 items-end gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:gap-6 sm:p-6">
             <div className="flex min-w-0 flex-col gap-2">
               <label
                 htmlFor="course-search"
-                className="min-h-5 text-sm font-bold text-[#14213D]"
+                className="text-sm font-bold text-[#14213D]"
               >
                 {t.search}
               </label>
-
               <input
                 id="course-search"
                 type="search"
@@ -155,11 +219,10 @@ export default function CoursesPage({
             <div className="flex min-w-0 flex-col gap-2">
               <label
                 htmlFor="course-subject"
-                className="min-h-5 text-sm font-bold text-[#14213D]"
+                className="text-sm font-bold text-[#14213D]"
               >
                 {t.subject}
               </label>
-
               <select
                 id="course-subject"
                 value={selectedSubject}
@@ -175,21 +238,92 @@ export default function CoursesPage({
             </div>
           </div>
 
-          {/* Results */}
           {filteredCourses.length > 0 ? (
             <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCourses.map((course) => (
                 <article
                   key={course.id}
-                  className="flex min-h-[230px] flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
-                  <span className="mb-4 inline-flex w-fit rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
-                    {course.subjectName[language]}
-                  </span>
+                  <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-[#14213D] to-[#1E3A5F] p-6 text-white">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
+                      {course.subjectIcon || "📚"}
+                    </span>
 
-                  <h3 className="text-lg font-black">
-                    {course.title[language]}
-                  </h3>
+                    {isStudent && course.isEnrolled && (
+                      <span className="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-200">
+                        {isArabic ? "مسجل بالفعل" : "Enrolled"}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <span className="mb-3 inline-flex w-fit rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+                      {course.subjectName[language]}
+                    </span>
+
+                    <h3 className="text-lg font-black leading-8 text-[#14213D]">
+                      {course.title[language]}
+                    </h3>
+
+                    <p className="mt-2 line-clamp-3 min-h-[66px] text-sm leading-6 text-slate-500">
+                      {course.description ||
+                        (isArabic
+                          ? "لا يوجد وصف للكورس حاليًا."
+                          : "No course description available.")}
+                    </p>
+
+                    <div className="mt-5 space-y-3 border-t border-slate-100 pt-4 text-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-slate-500">
+                          {isArabic ? "المدرس" : "Teacher"}
+                        </span>
+                        <span className="font-bold text-[#14213D]">
+                          {course.teacherName}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-slate-500">
+                          {isArabic ? "عدد الدروس" : "Lessons"}
+                        </span>
+                        <span className="font-bold text-[#14213D]">
+                          {course.lessonCount}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-slate-500">
+                          {isArabic ? "السعر" : "Price"}
+                        </span>
+                        <span className="font-extrabold text-[#155EEF]">
+                          {formatPrice(course.price)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {isStudent && enrollmentMode === "FREE" && (
+                      <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-800">
+                        {isArabic
+                          ? "التسجيل مجاني حاليًا خلال فترة التجربة."
+                          : "Enrollment is currently free during testing."}
+                      </p>
+                    )}
+
+                    <Link
+                      href={`/courses/${course.id}`}
+                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#155EEF] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+                    >
+                      {course.isEnrolled
+                        ? isArabic
+                          ? "متابعة الكورس"
+                          : "Continue Course"
+                        : isArabic
+                          ? "عرض تفاصيل الكورس"
+                          : "View Course Details"}
+                      <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
+                    </Link>
+                  </div>
                 </article>
               ))}
             </div>
@@ -200,11 +334,23 @@ export default function CoursesPage({
               </span>
 
               <h3 className="text-xl font-black text-[#14213D]">
-                {hasFilters ? t.filteredTitle : t.emptyTitle}
+                {hasFilters
+                  ? t.filteredTitle
+                  : isStudent
+                    ? isArabic
+                      ? "لا توجد كورسات متاحة لمنهجك حاليًا"
+                      : "No courses available for your curriculum yet"
+                    : t.emptyTitle}
               </h3>
 
               <p className="mt-3 max-w-lg text-sm leading-7 text-slate-500">
-                {hasFilters ? t.filteredDescription : t.emptyDescription}
+                {hasFilters
+                  ? t.filteredDescription
+                  : isStudent
+                    ? isArabic
+                      ? "هنعرض هنا الكورسات بمجرد نشر المدرسين لكورسات في مواد صفك الدراسي."
+                      : "Courses will appear here once teachers publish courses for your grade and subjects."
+                    : t.emptyDescription}
               </p>
 
               {hasFilters && (
@@ -221,16 +367,19 @@ export default function CoursesPage({
 
           <div className="mt-10 text-center">
             <Link
-              href="/"
+              href={isStudent ? "/student" : "/"}
               className="text-sm font-bold text-[#155EEF] transition hover:text-[#1049C7]"
             >
-              {t.back}
+              {isStudent
+                ? isArabic
+                  ? "العودة إلى لوحة الطالب"
+                  : "Back to Student Dashboard"
+                : t.back}
             </Link>
           </div>
         </Container>
       </section>
 
-      {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-sm text-slate-500">
         <Container>
           © {new Date().getFullYear()} EduHub. {t.footer}

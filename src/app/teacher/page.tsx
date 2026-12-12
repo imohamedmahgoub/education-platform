@@ -4,6 +4,8 @@ import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import TeacherDashboardContent from "./teacher-dashboard-content";
 
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Teacher Dashboard | EduHub",
 };

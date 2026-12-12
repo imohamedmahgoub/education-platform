@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
 import {
@@ -243,10 +244,106 @@ export default function TeacherDashboardContent(props: Props) {
   const { language } = useLanguage();
   const t = content[language];
   const isArabic = language === "ar";
+  const [activeSection, setActiveSection] = useState("overview");
+  const activeSectionRef = useRef("overview");
+  const pendingSectionRef = useRef<string | null>(null);
+
+  const activateSection = (id: string) => {
+    activeSectionRef.current = id;
+    setActiveSection(id);
+  };
+
+  useEffect(() => {
+    const sectionIds = [
+      "overview",
+      "course-management",
+      "sessions",
+      "students",
+      "profile",
+    ];
+
+    let frame = 0;
+
+    const updateActiveSection = () => {
+      if (frame) return;
+
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+
+        const pendingId = pendingSectionRef.current;
+
+        if (pendingId) {
+          const pendingElement = document.getElementById(pendingId);
+          const reachedPageBottom =
+            window.innerHeight + window.scrollY >=
+            document.documentElement.scrollHeight - 2;
+
+          if (
+            pendingElement &&
+            pendingElement.getBoundingClientRect().top > 150 &&
+            !reachedPageBottom
+          ) {
+            if (activeSectionRef.current !== pendingId) {
+              activeSectionRef.current = pendingId;
+              setActiveSection(pendingId);
+            }
+            return;
+          }
+
+          pendingSectionRef.current = null;
+        }
+
+        const candidates = sectionIds
+          .map((id) => {
+            const element = document.getElementById(id);
+            return element
+              ? { id, top: element.getBoundingClientRect().top }
+              : null;
+          })
+          .filter(
+            (item): item is { id: string; top: number } =>
+              item !== null && item.top <= 150
+          );
+
+        if (candidates.length === 0) {
+          if (activeSectionRef.current !== "overview") {
+            activeSectionRef.current = "overview";
+            setActiveSection("overview");
+          }
+          return;
+        }
+
+        const nearestTop = Math.max(...candidates.map((item) => item.top));
+        const tiedCandidates = candidates.filter(
+          (item) => Math.abs(item.top - nearestTop) < 2
+        );
+
+        const currentCandidate = tiedCandidates.find(
+          (item) => item.id === activeSectionRef.current
+        );
+
+        const nextSection = currentCandidate?.id ?? tiedCandidates[0].id;
+
+        if (activeSectionRef.current !== nextSection) {
+          activeSectionRef.current = nextSection;
+          setActiveSection(nextSection);
+        }
+      });
+    };
+
+    const initialFrame = window.requestAnimationFrame(updateActiveSection);
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActiveSection);
+    };
+  }, []);
 
   const navItems = [
     { label: t.dashboard, href: "#overview", icon: "⌂" },
-    { label: t.courses, href: "#courses", icon: "▤" },
+    { label: t.courses, href: "#course-management", icon: "▤" },
     { label: t.sessions, href: "#sessions", icon: "◷" },
     { label: t.students, href: "#students", icon: "♧" },
     { label: t.profile, href: "#profile", icon: "◎" },
@@ -282,23 +379,33 @@ export default function TeacherDashboardContent(props: Props) {
 
         <div className="teacher-nav-label">{t.menu}</div>
         <nav className="teacher-nav">
-          {navItems.map((item, index) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(event) => {
-                event.preventDefault();
-                const target = document.getElementById(item.href.slice(1));
-                target?.scrollIntoView({ behavior: "smooth", block: "start" });
-                window.history.replaceState(null, "", item.href);
-              }}
-              className={`teacher-nav-item ${index === 0 ? "active" : ""}`}
-            >
-              <span className="teacher-nav-icon">{item.icon}</span>
-              <span>{item.label}</span>
-              {index === 0 && <span className="teacher-nav-indicator" />}
-            </a>
-          ))}
+          {navItems.map((item) => {
+            const sectionId = item.href.slice(1);
+            const isActive = activeSection === sectionId;
+
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "location" : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+
+                  pendingSectionRef.current = sectionId;
+                  activateSection(sectionId);
+
+                  const target = document.getElementById(sectionId);
+                  target?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  window.history.replaceState(null, "", item.href);
+                }}
+                className={`teacher-nav-item ${isActive ? "active" : ""}`}
+              >
+                <span className="teacher-nav-icon">{item.icon}</span>
+                <span>{item.label}</span>
+                {isActive && <span className="teacher-nav-indicator" />}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="teacher-sidebar-bottom">
@@ -343,8 +450,8 @@ export default function TeacherDashboardContent(props: Props) {
           </div>
         </header>
 
-        <div className="teacher-content" id="overview">
-          <section className="teacher-welcome teacher-enter">
+        <div className="teacher-content">
+          <section className="teacher-welcome teacher-enter" id="overview">
             <div className="teacher-welcome-copy">
               <span className="teacher-eyebrow">{t.overview}</span>
               <h1>{t.welcome} <span>{props.name}</span></h1>
@@ -384,10 +491,10 @@ export default function TeacherDashboardContent(props: Props) {
               <h2>{t.quickActions}</h2>
             </div>
             <div className="teacher-action-list">
-              <a href="#courses" className="teacher-action primary">
+              <a href="#course-management" className="teacher-action primary">
                 <span>＋</span>{t.createCourse}
               </a>
-              <a href="#courses" className="teacher-action">
+              <a href="#course-management" className="teacher-action">
                 <span>▤</span>{t.manageCourses}
               </a>
               <a href="#sessions" className="teacher-action">
@@ -521,18 +628,22 @@ export default function TeacherDashboardContent(props: Props) {
                         {course.lessonsList.length === 0 ? <p className="mb-3 text-xs text-slate-500">{t.noLessonsYet}</p> : (
                           <div className="mb-4 grid gap-3">
                             {course.lessonsList.map((lesson, index) => (
-                              <form key={lesson.id} action={updateTeacherLessonAction} className="grid gap-2 rounded-xl bg-slate-50 p-3 md:grid-cols-2">
-                                <input type="hidden" name="courseId" value={course.id} />
-                                <input type="hidden" name="lessonId" value={lesson.id} />
-                                <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
-                                <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                <input name="durationSeconds" type="number" min="1" max="86400" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                <div className="flex flex-wrap gap-2">
-                                  <button type="submit" className="rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
-                                  <button formAction={deleteTeacherLessonAction} formNoValidate type="submit" name="lessonId" value={lesson.id} onClick={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{t.deleteLesson}</button>
-                                </div>
-                              </form>
+                              <div key={lesson.id} className="grid gap-2 rounded-xl bg-slate-50 p-3 md:grid-cols-2">
+                                <form action={updateTeacherLessonAction} className="grid gap-2 md:col-span-2 md:grid-cols-2">
+                                  <input type="hidden" name="courseId" value={course.id} />
+                                  <input type="hidden" name="lessonId" value={lesson.id} />
+                                  <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
+                                  <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="durationSeconds" type="number" min="1" max="86400" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <button type="submit" className="w-fit rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
+                                </form>
+                                <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
+                                  <input type="hidden" name="courseId" value={course.id} />
+                                  <input type="hidden" name="lessonId" value={lesson.id} />
+                                  <button type="submit" className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{t.deleteLesson}</button>
+                                </form>
+                              </div>
                             ))}
                           </div>
                         )}

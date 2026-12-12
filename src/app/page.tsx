@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
@@ -6,6 +7,7 @@ import { logoutAction } from "@/lib/auth/actions";
 import HomeContent from "./home-content";
 import StudentHomeContent from "./student-home-content";
 import AdminHomeContent from "./admin/admin-home-content";
+import TeacherHomeContent from "./teacher/teacher-home-content";
 
 export const instant = false;
 
@@ -78,6 +80,18 @@ async function HomePageContent() {
     );
   }
 
+  if (user?.role === "TEACHER") {
+    const applicationStatus = user.teacherProfile?.applicationStatus;
+
+    if (applicationStatus === "APPROVED") {
+      return <TeacherHomeContent name={user.name} />;
+    }
+
+    if (applicationStatus === "PENDING" || applicationStatus === "REJECTED") {
+      redirect("/teacher/pending");
+    }
+  }
+
   if (!user || user.role !== "STUDENT") {
     return (
       <HomeContent
@@ -132,6 +146,9 @@ async function HomePageContent() {
           stage: profile.stage,
           grade: profile.grade,
           isPublished: true,
+          subject: {
+            slug: { in: subjectSlugs },
+          },
           teacher: {
             applicationStatus: "APPROVED",
             user: { isActive: true },
