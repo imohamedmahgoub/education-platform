@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
+import { updateTeacherProfileAction } from "@/lib/auth/teacher-profile-actions";
 import {
   saveTeacherCourseAction,
   deleteTeacherCourseAction,
@@ -140,6 +141,12 @@ const content = {
     qualification: "المؤهل",
     noQualification: "لم تتم إضافة المؤهل بعد",
     noBio: "أضف نبذة عن خبراتك وتخصصاتك.",
+    profileBio: "نبذة عنك",
+    profileBioPlaceholder: "اكتب نبذة مختصرة عن خبراتك وطريقة تدريسك...",
+    profileQualification: "المؤهل الدراسي",
+    profileExperience: "سنوات الخبرة",
+    saveProfile: "حفظ بيانات الملف الشخصي",
+    profileEditHint: "حدّث بياناتك ليتمكن الطلاب من التعرف على خبراتك بشكل أفضل.",
     today: "اليوم",
     menu: "القائمة الرئيسية",
     emptyProfile: "أكمل بيانات ملفك الشخصي",
@@ -234,6 +241,12 @@ const content = {
     qualification: "Qualification",
     noQualification: "No qualification added yet",
     noBio: "Add a short bio about your experience and subjects.",
+    profileBio: "About You",
+    profileBioPlaceholder: "Write a short introduction about your experience and teaching approach...",
+    profileQualification: "Qualification",
+    profileExperience: "Years of Experience",
+    saveProfile: "Save Profile",
+    profileEditHint: "Keep your profile up to date so students can learn more about your experience.",
     today: "Today",
     menu: "Main Menu",
     emptyProfile: "Complete your profile",
@@ -868,13 +881,47 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="flex-1 min-w-0">
               <span className="teacher-section-kicker">{t.profile}</span>
               <h2>{props.name}</h2>
-              <p>{props.profile.bio || t.noBio}</p>
-              <div className="teacher-profile-details">
-                <span>{t.qualification}: {props.profile.qualification || t.noQualification}</span>
-                {props.profile.experienceYears !== null && (
-                  <span>{t.experience}: {props.profile.experienceYears} {t.years}</span>
-                )}
-              </div>
+              <p className="mb-4">{t.profileEditHint}</p>
+              <form action={updateTeacherProfileAction} className="grid gap-3">
+                <label className="grid gap-1 text-xs font-bold text-slate-600">
+                  {t.profileBio}
+                  <textarea
+                    name="bio"
+                    maxLength={1000}
+                    rows={4}
+                    defaultValue={props.profile.bio ?? ""}
+                    placeholder={t.profileBioPlaceholder}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900"
+                  />
+                </label>
+                <label className="grid gap-1 text-xs font-bold text-slate-600">
+                  {t.profileQualification}
+                  <input
+                    name="qualification"
+                    type="text"
+                    maxLength={160}
+                    defaultValue={props.profile.qualification ?? ""}
+                    placeholder={t.noQualification}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900"
+                  />
+                </label>
+                <label className="grid gap-1 text-xs font-bold text-slate-600">
+                  {t.profileExperience}
+                  <input
+                    name="experienceYears"
+                    type="number"
+                    min="0"
+                    max="60"
+                    step="1"
+                    defaultValue={props.profile.experienceYears ?? ""}
+                    placeholder={t.experience}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900"
+                  />
+                </label>
+                <button type="submit" className="teacher-action primary justify-center w-fit">
+                  {t.saveProfile}
+                </button>
+              </form>
             </div>
           </section>
 
