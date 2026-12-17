@@ -18,6 +18,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
   const [previewUrl, setPreviewUrl] = useState(avatarUrl);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
@@ -79,21 +80,38 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
     try {
       const compressed = await compressImage(file);
       setPreviewUrl(compressed);
-
-      startTransition(async () => {
-        try {
-          await updateTeacherAvatarAction(compressed);
-          setSuccess(true);
-        } catch {
-          setError(isArabic ? "حصلت مشكلة أثناء حفظ الصورة. حاول مرة تانية." : "Could not save the photo. Please try again.");
-          setPreviewUrl(avatarUrl);
-        }
-      });
+      setPendingImage(compressed);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : (isArabic ? "تعذر رفع الصورة." : "Could not upload the image."));
+      setError(cause instanceof Error ? cause.message : (isArabic ? "تعذر تجهيز الصورة." : "Could not prepare the image."));
     } finally {
       event.target.value = "";
     }
+  }
+
+  function savePhoto() {
+    if (!pendingImage) return;
+
+    setError("");
+    setSuccess(false);
+
+    startTransition(async () => {
+      try {
+        await updateTeacherAvatarAction(pendingImage);
+        setPendingImage(null);
+        setSuccess(true);
+      } catch {
+        setError(isArabic ? "حصلت مشكلة أثناء حفظ الصورة. حاول مرة تانية." : "Could not save the photo. Please try again.");
+        setPreviewUrl(avatarUrl);
+        setPendingImage(null);
+      }
+    });
+  }
+
+  function cancelPhoto() {
+    setPreviewUrl(avatarUrl);
+    setPendingImage(null);
+    setError("");
+    setSuccess(false);
   }
 
   return (
@@ -127,6 +145,35 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
           ? (isArabic ? "جاري حفظ الصورة..." : "Saving photo...")
           : (isArabic ? "تغيير الصورة" : "Change photo")}
       </button>
+      {pendingImage ? (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={savePhoto}
+            disabled={isPending}
+            className="rounded-xl bg-[#14213D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#20365f] disabled:opacity-60"
+          >
+            {isPending ? (isArabic ? "جاري الحفظ..." : "Saving...") : (isArabic ? "حفظ الصورة" : "Save photo")}
+          </button>
+          <button
+            type="button"
+            onClick={cancelPhoto}
+            disabled={isPending}
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 disabled:opacity-60"
+          >
+            {isArabic ? "إلغاء" : "Cancel"}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={isPending}
+          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#14213D] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isArabic ? "اختيار صورة" : "Choose photo"}
+        </button>
+      )}
       <p className="text-center text-[11px] text-slate-500">
         {isArabic ? "JPG أو PNG أو WebP · حتى 5 ميجابايت" : "JPG, PNG or WebP · Up to 5 MB"}
       </p>
