@@ -162,12 +162,12 @@ const content = {
     addLesson: "إضافة درس مسجل",
     lessonTitle: "عنوان الدرس المسجل",
     videoLink: "رابط الفيديو HTTPS",
-    duration: "المدة بالدقائق (اختياري)",
+    duration: "مدة الفيديو بالدقائق (اختياري)",
     saveLesson: "حفظ الدرس المسجل",
     deleteLesson: "حذف الدرس المسجل",
     noLessonsYet: "لا توجد دروس مسجلة في هذا الكورس حتى الآن.",
     noSubjects: "لا توجد مواد مرتبطة بحسابك. تواصل مع الإدارة لإضافة المواد إلى ملفك.",
-    videoLinkNote: "أضف رابط فيديو مستضاف مثل YouTube أو Vimeo. رفع ملفات الفيديو غير متاح حاليًا.",
+    videoLinkNote: "أضف رابط YouTube حاليًا. هنحاول نحدد مدة الفيديو تلقائيًا، وتقدر تدخلها يدويًا لو المدة ما ظهرتش. رفع الفيديوهات هيكون متاحًا لاحقًا.",
     publishedLocked: "هذا الكورس منشور. تعديل المحتوى لا يغيّر حالة النشر.",
     deleteConfirm: "هل أنت متأكد من حذف هذا الكورس؟ لا يمكن حذف كورس لديه اشتراكات أو محاضرات مباشرة.",
     lessonDeleteConfirm: "هل تريد حذف هذا الدرس المسجل؟",
@@ -256,12 +256,12 @@ const content = {
     addLesson: "Add recorded lesson",
     lessonTitle: "Recorded lesson title",
     videoLink: "HTTPS video URL",
-    duration: "Duration in minutes (optional)",
+    duration: "Video duration in minutes (optional)",
     saveLesson: "Save recorded lesson",
     deleteLesson: "Delete recorded lesson",
     noLessonsYet: "No recorded lessons in this course yet.",
     noSubjects: "No subjects are assigned to your profile. Contact the administration.",
-    videoLinkNote: "Add a hosted video link such as YouTube or Vimeo. Direct video uploads are not available yet.",
+    videoLinkNote: "Add a YouTube link for now. We will try to detect its duration automatically; you can enter it manually if detection is unavailable. Video uploads will be added later.",
     publishedLocked: "This course is published. Editing its content does not change its publication status.",
     deleteConfirm: "Delete this course? Courses with enrollments or live sessions cannot be deleted.",
     lessonDeleteConfirm: "Delete this recorded lesson?",
@@ -692,9 +692,9 @@ export default function TeacherDashboardContent(props: Props) {
                                   <input type="hidden" name="courseId" value={course.id} />
                                   <input type="hidden" name="lessonId" value={lesson.id} />
                                   <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
-                                  <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="durationMinutes" type="number" min="1" max="1440" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="videoUrl" type="url" inputMode="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <button type="submit" className="w-fit rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
@@ -708,9 +708,9 @@ export default function TeacherDashboardContent(props: Props) {
                         )}
                         <form action={createTeacherLessonAction} className="grid gap-2 rounded-xl border border-dashed border-slate-300 p-3 md:grid-cols-2">
                           <input type="hidden" name="courseId" value={course.id} />
-                          <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                          <input name="videoUrl" type="url" placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                          <input name="durationMinutes" type="number" min="1" max="1440" placeholder={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="videoUrl" type="url" inputMode="url" placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
                           <button type="submit" className="teacher-action primary justify-center">{t.addLesson}</button>
                           <p className="text-[11px] leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
                         </form>

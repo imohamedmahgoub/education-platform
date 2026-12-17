@@ -146,6 +146,82 @@ function validateVideoUrl(value: string) {
   return url.toString();
 }
 
+function getYouTubeVideoId(value: string | null) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return null;
+    const host = url.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    }
+
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      const pathParts = url.pathname.split("/").filter(Boolean);
+      const pathVideoId =
+        ["shorts", "embed", "live"].includes(pathParts[0] ?? "")
+          ? pathParts[1]
+          : null;
+      const id = url.searchParams.get("v") ?? pathVideoId;
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function parseYouTubeDuration(value: string) {
+  const match = value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+  if (!match) return null;
+
+  const seconds =
+    Number(match[1] ?? 0) * 86400 +
+    Number(match[2] ?? 0) * 3600 +
+    Number(match[3] ?? 0) * 60 +
+    Number(match[4] ?? 0);
+
+  return seconds > 0 ? seconds : null;
+}
+
+async function detectYouTubeDuration(videoUrl: string | null) {
+  const apiKey = process.env.YOUTUBE_DATA_API_KEY;
+  const videoId = getYouTubeVideoId(videoUrl ?? "");
+
+  if (!apiKey || !videoId) return null;
+
+  try {
+    const response = await fetch(
+      `https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id=${videoId}&key=${encodeURIComponent(apiKey)}`,
+      { cache: "no-store", signal: AbortSignal.timeout(5000) },
+    );
+
+    if (!response.ok) return null;
+
+    const payload = (await response.json()) as {
+      items?: { contentDetails?: { duration?: string } }[];
+    };
+
+    const duration = payload.items?.[0]?.contentDetails?.duration;
+    return duration ? parseYouTubeDuration(duration) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveLessonDuration(
+  values: ReturnType<typeof validateLesson>,
+) {
+  if (values.durationSeconds !== null) return values;
+
+  const detectedDuration = await detectYouTubeDuration(values.videoUrl);
+  return { ...values, durationSeconds: detectedDuration };
+}
+
 function validateLesson(data: FormData) {
   const title = read(data, "title");
   const videoUrl = validateVideoUrl(read(data, "videoUrl"));
@@ -180,7 +256,7 @@ export async function createTeacherLessonAction(data: FormData) {
   const teacher = await getApprovedTeacher();
   const courseId = read(data, "courseId");
   await getOwnedCourse(courseId, teacher.id);
-  const values = validateLesson(data);
+  const values = await resolveLessonDuration(validateLesson(data));
 
   let created = false;
 
@@ -227,7 +303,7 @@ export async function updateTeacherLessonAction(data: FormData) {
   const courseId = read(data, "courseId");
   const lessonId = read(data, "lessonId");
   await getOwnedCourse(courseId, teacher.id);
-  const values = validateLesson(data);
+  const values = await resolveLessonDuration(validateLesson(data));
 
   const lesson = await prisma.lesson.findFirst({
     where: { id: lessonId, courseId, course: { teacherId: teacher.id } },

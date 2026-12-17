@@ -29,6 +29,14 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## YouTube lesson duration detection
+
+To detect YouTube lesson durations automatically, add a YouTube Data API key to the server environment:
+
+`YOUTUBE_DATA_API_KEY=your_api_key`
+
+The key is used only by server actions and must not use a `NEXT_PUBLIC_` prefix. If the key is not configured, or YouTube does not return a duration, teachers can enter the lesson duration manually. Manual duration always takes priority over automatic detection.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
