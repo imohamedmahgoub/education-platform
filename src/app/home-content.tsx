@@ -24,6 +24,7 @@ export default function Home({
 }) {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [courseSearch, setCourseSearch] = useState("");
   const [scrolled, setScrolled] = useState(false);
 
   const isArabic = language === "ar";
@@ -122,9 +123,7 @@ export default function Home({
     setMenuOpen(false);
   };
 
-const liveHref = isAuthenticated
-  ? "#live"
-  : "/login?redirectTo=%2F%23live";
+const liveHref = isAuthenticated ? "/courses" : "/register";
 
 const navLinks = [
   { label: t.nav[0], href: "/" },
@@ -347,25 +346,29 @@ const navLinks = [
             </div>
 
             {/* Search */}
-            <div className="reveal reveal-delay-3 mt-8 flex w-full max-w-xl flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/60 sm:mt-10 sm:flex-row sm:gap-3 sm:p-3">
+            <form action="/courses" method="get" className="reveal reveal-delay-3 mt-8 flex w-full max-w-xl flex-col gap-2 rounded-2xl border border-slate-100 bg-white p-2 shadow-xl shadow-slate-200/60 sm:mt-10 sm:flex-row sm:gap-3 sm:p-3">
               <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
                 <span className="text-xl text-slate-400">⌕</span>
 
                 <input
                   type="search"
+                  name="search"
                   dir="auto"
+                  value={courseSearch}
+                  onChange={(event) => setCourseSearch(event.target.value)}
                   placeholder={t.searchPlaceholder}
+                  aria-label={t.searchPlaceholder}
                   className="min-w-0 flex-1 bg-transparent py-3 text-sm text-slate-700 outline-none placeholder:text-slate-400"
                 />
               </div>
 
               <button
-                type="button"
+                type="submit"
                 className="interactive-button rounded-xl bg-[#14213D] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#253B63] sm:px-7"
               >
                 {t.search}
               </button>
-            </div>
+            </form>
 
             {/* Benefits */}
             <div className="reveal mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-slate-500 sm:mt-8 sm:gap-x-7 sm:text-sm">
@@ -559,6 +562,12 @@ const navLinks = [
               titleClassName="text-[clamp(1.5rem,4vw,2rem)]"
               descriptionClassName="mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-500 sm:text-base"
             />
+            <Link
+              href="/courses"
+              className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#155EEF] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1049C7]"
+            >
+              {t.exploreCourses} {isArabic ? "←" : "→"}
+            </Link>
           </div>
         </Container>
       </section>
@@ -578,7 +587,7 @@ const navLinks = [
           </p>
 
           <a
-            href={isAuthenticated ? "#live" : liveHref}
+            href={liveHref}
             className="mt-7 inline-flex rounded-xl bg-white px-7 py-3 font-bold text-[#155EEF] transition hover:-translate-y-1"
           >
             {t.start}
