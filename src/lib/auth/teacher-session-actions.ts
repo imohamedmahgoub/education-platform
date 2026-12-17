@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { createNotifications } from "@/lib/notifications";
 
 const SESSION_STATUSES = ["SCHEDULED", "LIVE", "ENDED", "CANCELLED"] as const;
 type SessionStatus = (typeof SESSION_STATUSES)[number];
@@ -111,6 +112,35 @@ function validateSession(data: FormData) {
   };
 }
 
+async function notifyCourseStudents(
+  courseId: string,
+  type: string,
+  titleAr: string,
+  titleEn: string,
+  bodyAr: string,
+  bodyEn: string,
+) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    select: {
+      id: true,
+      enrollments: { select: { studentId: true } },
+    },
+  });
+
+  if (!course?.enrollments.length) return;
+
+  await createNotifications(course.enrollments.map(({ studentId }) => ({
+    userId: studentId,
+    type,
+    titleAr,
+    titleEn,
+    bodyAr,
+    bodyEn,
+    link: `/student`,
+  })));
+}
+
 function refreshTeacherPages() {
   revalidatePath("/teacher");
   revalidatePath("/courses");
@@ -133,6 +163,15 @@ export async function saveTeacherSessionAction(data: FormData) {
   } else {
     await prisma.liveSession.create({ data: values });
   }
+
+  await notifyCourseStudents(
+    values.courseId,
+    "LIVE_SESSION",
+    "تم تحديث موعد محاضرة مباشرة",
+    "A live session was scheduled or updated",
+    `تم تحديد أو تحديث موعد محاضرة "${values.title}".`,
+    `A live session "${values.title}" was scheduled or updated.`,
+  );
   refreshTeacherPages();
 }
 
@@ -148,6 +187,14 @@ export async function updateTeacherSessionStatusAction(data: FormData) {
     where: { id: session.id },
     data: { status: status as SessionStatus },
   });
+  await notifyCourseStudents(
+    sessionId,
+    "LIVE_SESSION",
+    "تم تحديث حالة المحاضرة المباشرة",
+    "Live session status updated",
+    `تم تحديث حالة المحاضرة إلى "${status}".`,
+    `The live session status changed to "${status}".`,
+  );
   refreshTeacherPages();
 }
 
