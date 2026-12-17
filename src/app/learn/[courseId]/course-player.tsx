@@ -29,6 +29,7 @@ type Props = {
 function getVideoSource(url: string) {
   try {
     const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return null;
     const host = parsed.hostname.replace(/^www\./, "");
 
     if (host === "youtu.be") {
@@ -37,7 +38,7 @@ function getVideoSource(url: string) {
 
     if (host === "youtube.com" || host === "m.youtube.com") {
       const videoId = parsed.searchParams.get("v");
-      if (videoId) {
+      if (videoId && /^[A-Za-z0-9_-]+$/.test(videoId)) {
         return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${videoId}` };
       }
     }
