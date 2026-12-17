@@ -66,7 +66,7 @@ export async function updateTeacherAvatarAction(avatarDataUrl: string) {
 
   if (
     typeof avatarDataUrl !== "string" ||
-    !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(avatarDataUrl) ||
+    !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(avatarDataUrl) ||
     avatarDataUrl.length > 350_000
   ) {
     throw new Error("Invalid profile image. Please choose a smaller image.");
