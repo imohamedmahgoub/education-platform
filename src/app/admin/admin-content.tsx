@@ -525,7 +525,7 @@ export default function AdminContent(props: Props) {
 
               <div className={`${panel} dashboard-enter dashboard-delay-3 mt-5 overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
-                  <div><h3 className="font-black">{t("أحدث الإضافات", "Recent additions")}</h3><p className="mt-1 text-xs text-slate-400">{t("أحدث المستخدمين والكورسات والمحاضرات المسجلة", "Latest users, courses and sessions")}</p></div>
+                  <div><h3 className="font-black">{t("أحدث الإضافات", "Recent additions")}</h3><p className="mt-1 text-xs text-slate-400">{t("أحدث المستخدمين والكورسات والمحاضرات المباشرة", "Latest users, courses and live sessions")}</p></div>
                   <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-[11px] font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
                 </div>
                 {recentItems.length === 0 ? <Empty>{t("لا توجد بيانات حتى الآن", "No records yet")}</Empty> : recentItems.map(x => (
@@ -963,25 +963,25 @@ export default function AdminContent(props: Props) {
 
             {tab === "sessions" && <>
               <form action={saveLiveSessionAction} key={editingSession?.id ?? "new-session"} className={`${panel} mb-6 p-5 sm:p-6`}>
-                <div className="mb-5"><h3 className="font-black">{editingSession ? t("تعديل المحاضرة", "Edit live session") : t("جدولة محاضرة مباشرة", "Schedule a live session")}</h3><p className="mt-1 text-xs text-slate-400">{t("حدد الكورس والموعد ورابط الاجتماع", "Set course, schedule and meeting link")}</p></div>
+                <div className="mb-5"><h3 className="font-black">{editingSession ? t("تعديل المحاضرة المباشرة", "Edit live session") : t("جدولة محاضرة مباشرة", "Schedule a live session")}</h3><p className="mt-1 text-xs text-slate-400">{t("حدد الكورس والموعد ورابط الاجتماع", "Set course, schedule and meeting link")}</p></div>
                 <input type="hidden" name="id" value={editingSession?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <input name="title" required placeholder={t("عنوان المحاضرة", "Session title")} defaultValue={editingSession?.title ?? ""} className={input}/>
+                  <input name="title" required placeholder={t("عنوان المحاضرة المباشرة", "Live session title")} defaultValue={editingSession?.title ?? ""} className={input}/>
                   <select name="courseId" required defaultValue={editingSession?.courseId ?? ""} className={input}><option value="">{t("اختر الكورس", "Select course")}</option>{props.courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
                   <input name="startsAt" required type="datetime-local" defaultValue={editingSession ? new Date(editingSession.startsAt).toISOString().slice(0,16) : ""} className={input}/>
                   <input name="durationMinutes" required type="number" min="1" max="1440" placeholder={t("المدة بالدقائق", "Duration in minutes")} defaultValue={editingSession?.durationMinutes ?? 60} className={input}/>
                   <input name="meetingUrl" type="url" placeholder="Meeting URL" defaultValue={editingSession?.meetingUrl ?? ""} className={input}/>
                   <input name="recordingUrl" type="url" placeholder="Recording URL" defaultValue={editingSession?.recordingUrl ?? ""} className={input}/>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المحاضرة", "Save session")}</button>{editingSession && <button type="button" onClick={() => setEditingSession(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
+                <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المحاضرة المباشرة", "Save live session")}</button>{editingSession && <button type="button" onClick={() => setEditingSession(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
               </form>
               <div className={`${panel} overflow-hidden`}>
-                <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("جدول المحاضرات", "Session schedule")}</h3><p className="mt-1 text-xs text-slate-400">{filteredSessions.length} {t("محاضرة", "sessions")}</p></div>
+                <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("جدول المحاضرات المباشرة", "Live session schedule")}</h3><p className="mt-1 text-xs text-slate-400">{filteredSessions.length} {t("محاضرة مباشرة", "live sessions")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredSessions.map(s => <article key={s.id} className="flex flex-wrap items-center justify-between gap-4 p-5 hover:bg-slate-50/70">
                   <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">◉</div><div className="min-w-0"><h4 className="truncate font-black">{s.title}</h4><p className="mt-1 text-xs text-slate-500">{s.course.title}</p><p className="mt-1 text-[11px] text-slate-400">{new Date(s.startsAt).toLocaleString(ar ? "ar-EG" : "en-US")} · {s.durationMinutes} {t("دقيقة", "min")}</p></div></div>
                   <div className="flex flex-wrap items-center gap-2"><Status value={s.status} ar={ar}/><button onClick={() => { setEditingSession(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button>
                     <form action={updateLiveSessionStatusAction} className="flex gap-1"><input type="hidden" name="id" value={s.id}/><select name="status" defaultValue={s.status} className="max-w-32 rounded-lg border border-slate-200 bg-white p-2 text-xs"><option value="SCHEDULED">{t("مجدولة", "Scheduled")}</option><option value="LIVE">{t("مباشرة", "Live")}</option><option value="ENDED">{t("انتهت", "Ended")}</option><option value="CANCELLED">{t("ملغاة", "Cancelled")}</option></select><button className={primary}>{t("تحديث", "Update")}</button></form>
-                    <form action={deleteLiveSessionAction} onSubmit={e => { if (!window.confirm(t("حذف المحاضرة؟", "Delete this session?"))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></form>
+                    <form action={deleteLiveSessionAction} onSubmit={e => { if (!window.confirm(t("حذف المحاضرة المباشرة؟", "Delete this live session?"))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></form>
                   </div>
                 </article>)}</div>
                 {filteredSessions.length === 0 && <Empty>{t("لا توجد محاضرات مطابقة", "No matching sessions")}</Empty>}
