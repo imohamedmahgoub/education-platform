@@ -155,9 +155,14 @@ export default function CoursePlayer({ course, progress }: Props) {
   }
 
   function handleVideoProgress(lesson: Lesson, currentTime: number) {
+    const now = Date.now();
     const lastSaved = lastSavedAt.current[lesson.id] ?? 0;
-    if (Date.now() - lastSaved < 10000) return;
-    void saveProgress(lesson, currentTime).catch(() => undefined);
+    if (now - lastSaved < 10000) return;
+
+    lastSavedAt.current[lesson.id] = now;
+    void saveProgress(lesson, currentTime).catch(() => {
+      lastSavedAt.current[lesson.id] = 0;
+    });
   }
 
   const activeProgress = activeLesson ? lessonProgress[activeLesson.id] : undefined;
