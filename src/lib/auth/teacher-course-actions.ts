@@ -152,7 +152,7 @@ function getYouTubeVideoId(value: string | null) {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:") return null;
-    const host = url.hostname.replace(/^www\\./, "");
+    const host = url.hostname.replace(/^www\./, "");
 
     if (host === "youtu.be") {
       const id = url.pathname.split("/").filter(Boolean)[0];
@@ -172,7 +172,7 @@ function getYouTubeVideoId(value: string | null) {
 }
 
 function parseYouTubeDuration(value: string) {
-  const match = value.match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/);
+  const match = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   if (!match) return null;
 
   const seconds =
