@@ -292,7 +292,7 @@ export default function CourseDetailsContent({
                   href={`/learn/${course.id}`}
                   className="mt-7 flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-700"
                 >
-                  {isArabic ? "ابدأ التعلم" : "Start Learning"}
+                  {isArabic ? "استكمال التعلم" : "Continue Learning"}
                 </Link>
               ) : isStudent ? (
                 <form action={enrollInCourseAction} className="mt-7">
