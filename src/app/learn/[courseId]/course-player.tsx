@@ -153,9 +153,11 @@ export default function CoursePlayer({ course }: Props) {
               <div className="mt-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
                 <p className="text-xs font-extrabold text-secondary">{labels.lesson} {activeIndex + 1} / {course.lessons.length}</p>
                 <h2 className="mt-2 text-xl font-black sm:text-2xl">{activeLesson.title}</h2>
-                {formatDuration(activeLesson.durationSeconds) !== null && (
-                  <p className="mt-2 text-xs font-semibold text-slate-500">{formatDuration(activeLesson.durationSeconds)} {labels.duration}</p>
-                )}
+                <p className="mt-2 text-xs font-semibold text-slate-500">
+                  {formatDuration(activeLesson.durationSeconds) !== null
+                    ? `${formatDuration(activeLesson.durationSeconds)} ${labels.duration}`
+                    : (isArabic ? "مدة الفيديو غير متاحة" : "Video duration unavailable")}
+                </p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                   <button type="button" disabled={activeIndex === 0} onClick={() => setActiveIndex((index) => Math.max(0, index - 1))} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-secondary hover:text-secondary disabled:cursor-not-allowed disabled:opacity-40">{labels.previous}</button>
                   <button type="button" disabled={activeIndex >= course.lessons.length - 1} onClick={() => setActiveIndex((index) => Math.min(course.lessons.length - 1, index + 1))} className="rounded-xl bg-secondary px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#008F8F] disabled:cursor-not-allowed disabled:opacity-40">{labels.next}</button>
@@ -180,7 +182,7 @@ export default function CoursePlayer({ course }: Props) {
                       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${activeIndex === index ? "bg-secondary text-white" : "bg-slate-100 text-slate-500"}`}>{index + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className={`block text-sm font-extrabold leading-6 ${activeIndex === index ? "text-secondary" : "text-primary"}`}>{lesson.title}</span>
-                        <span className="mt-1 block text-[11px] text-slate-400">{formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "فيديو مسجل" : "Recorded lesson")}</span>
+                        <span className="mt-1 block text-[11px] text-slate-400">{formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "المدة غير متاحة" : "Duration unavailable")}</span>
                       </span>
                       <span className="pt-1 text-slate-400" aria-hidden="true">{activeIndex === index ? "▶" : "○"}</span>
                     </button>
