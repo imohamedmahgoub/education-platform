@@ -11,6 +11,11 @@ import {
   updateTeacherLessonAction,
   deleteTeacherLessonAction,
 } from "@/lib/auth/teacher-course-actions";
+import {
+  saveTeacherSessionAction,
+  updateTeacherSessionStatusAction,
+  deleteTeacherSessionAction,
+} from "@/lib/auth/teacher-session-actions";
 
 type Props = {
   name: string;
@@ -55,9 +60,13 @@ type Props = {
   }[];
   sessions: {
     id: string;
+    courseId: string;
     title: string;
     startsAt: string;
     durationMinutes: number;
+    status: "SCHEDULED" | "LIVE" | "ENDED" | "CANCELLED";
+    meetingUrl: string | null;
+    recordingUrl: string | null;
     courseTitle: string;
   }[];
   enrollments: {
@@ -97,7 +106,24 @@ const content = {
     active: "منشور",
     draft: "مسودة",
     upcomingSessions: "المحاضرات القادمة",
-    noSessions: "مفيش محاضرات قادمة حاليًا.",
+    noSessions: "مفيش محاضرات مضافة لحد دلوقتي.",
+    createSession: "إضافة محاضرة جديدة",
+    editSession: "تعديل المحاضرة",
+    saveSession: "حفظ المحاضرة",
+    sessionTitle: "عنوان المحاضرة",
+    chooseCourse: "اختر الكورس",
+    sessionDate: "موعد المحاضرة",
+    meetingUrl: "رابط المحاضرة HTTPS (اختياري)",
+    recordingUrl: "رابط التسجيل HTTPS (اختياري)",
+    sessionStatus: "حالة المحاضرة",
+    scheduled: "مجدولة",
+    liveStatus: "مباشرة",
+    ended: "انتهت",
+    cancelled: "ملغاة",
+    updateStatus: "تحديث الحالة",
+    deleteSession: "حذف المحاضرة",
+    deleteSessionConfirm: "هل أنت متأكد من حذف المحاضرة؟",
+    noCoursesForSession: "أنشئ كورسًا أولًا قبل إضافة محاضرة.",
     recentStudents: "أحدث الاشتراكات",
     noStudents: "لسه مفيش اشتراكات في كورساتك.",
     student: "الطالب",
@@ -173,7 +199,24 @@ const content = {
     active: "Published",
     draft: "Draft",
     upcomingSessions: "Upcoming Sessions",
-    noSessions: "No upcoming sessions at the moment.",
+    noSessions: "No sessions have been added yet.",
+    createSession: "Add a new session",
+    editSession: "Edit session",
+    saveSession: "Save session",
+    sessionTitle: "Session title",
+    chooseCourse: "Choose course",
+    sessionDate: "Session date and time",
+    meetingUrl: "Meeting HTTPS URL (optional)",
+    recordingUrl: "Recording HTTPS URL (optional)",
+    sessionStatus: "Session status",
+    scheduled: "Scheduled",
+    liveStatus: "Live",
+    ended: "Ended",
+    cancelled: "Cancelled",
+    updateStatus: "Update status",
+    deleteSession: "Delete session",
+    deleteSessionConfirm: "Are you sure you want to delete this session?",
+    noCoursesForSession: "Create a course before adding a session.",
     recentStudents: "Recent Enrollments",
     noStudents: "No enrollments in your courses yet.",
     student: "Student",
@@ -238,6 +281,12 @@ function formatDateTime(value: string, language: "ar" | "en") {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(value));
+}
+
+function toDateTimeLocal(value: string) {
+  const date = new Date(value);
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+  return localDate.toISOString().slice(0, 16);
 }
 
 export default function TeacherDashboardContent(props: Props) {
@@ -668,25 +717,102 @@ export default function TeacherDashboardContent(props: Props) {
               <div className="teacher-panel-heading">
                 <div>
                   <span className="teacher-section-kicker">{t.workspace}</span>
-                  <h2>{t.upcomingSessions}</h2>
+                  <h2>{t.manageSessions}</h2>
                 </div>
                 <span className="teacher-count">{props.sessions.length}</span>
               </div>
+
+              {props.courses.length === 0 ? (
+                <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
+                  {t.noCoursesForSession}
+                </p>
+              ) : (
+                <form action={saveTeacherSessionAction} className="mb-5 grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
+                  <h3 className="md:col-span-2 text-sm font-extrabold">{t.createSession}</h3>
+                  <input name="title" required minLength={1} maxLength={160} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <select name="courseId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                    <option value="" disabled>{t.chooseCourse}</option>
+                    {props.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+                  </select>
+                  <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                    {t.sessionDate}
+                    <input name="startsAt" type="datetime-local" required className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                  </label>
+                  <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                    {t.duration}
+                    <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue="60" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                  </label>
+                  <input name="meetingUrl" type="url" placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <input name="recordingUrl" type="url" placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
+                </form>
+              )}
+
               {props.sessions.length === 0 ? (
                 <div className="teacher-empty compact">
                   <span>◷</span>
                   <strong>{t.noSessions}</strong>
                 </div>
               ) : (
-                <div className="teacher-simple-list">
+                <div className="grid gap-3">
                   {props.sessions.map((session) => (
-                    <article key={session.id} className="teacher-simple-row">
-                      <span className="teacher-list-icon session-icon">◷</span>
-                      <div className="min-w-0 flex-1">
-                        <strong>{session.title}</strong>
-                        <small>{session.courseTitle}</small>
-                        <small>{formatDateTime(session.startsAt, language)} · {session.durationMinutes} min</small>
+                    <article key={session.id} className="rounded-2xl border border-slate-200 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
+                          <span className="teacher-list-icon session-icon">◷</span>
+                          <div className="min-w-0">
+                            <strong className="block">{session.title}</strong>
+                            <small className="block text-slate-500">{session.courseTitle}</small>
+                            <small className="block text-slate-500">{formatDateTime(session.startsAt, language)} · {session.durationMinutes} min</small>
+                            <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
+                              {session.status === "SCHEDULED" ? t.scheduled : session.status === "LIVE" ? t.liveStatus : session.status === "ENDED" ? t.ended : t.cancelled}
+                            </span>
+                          </div>
+                        </div>
+                        <form action={updateTeacherSessionStatusAction} className="flex flex-wrap items-center gap-2">
+                          <input type="hidden" name="sessionId" value={session.id} />
+                          <select name="status" defaultValue={session.status} aria-label={t.sessionStatus} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                            <option value="SCHEDULED">{t.scheduled}</option>
+                            <option value="LIVE">{t.liveStatus}</option>
+                            <option value="ENDED">{t.ended}</option>
+                            <option value="CANCELLED">{t.cancelled}</option>
+                          </select>
+                          <button type="submit" className="rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
+                        </form>
                       </div>
+
+                      {(session.meetingUrl || session.recordingUrl) && (
+                        <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                          {session.meetingUrl && <a href={session.meetingUrl} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 underline">{t.meetingUrl}</a>}
+                          {session.recordingUrl && <a href={session.recordingUrl} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 underline">{t.recordingUrl}</a>}
+                        </div>
+                      )}
+
+                      <details className="mt-4 border-t border-slate-100 pt-3">
+                        <summary className="cursor-pointer text-xs font-bold text-slate-700">{t.editSession}</summary>
+                        <form action={saveTeacherSessionAction} className="mt-3 grid gap-3 md:grid-cols-2">
+                          <input type="hidden" name="id" value={session.id} />
+                          <input name="title" required minLength={1} maxLength={160} defaultValue={session.title} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <select name="courseId" required defaultValue={session.courseId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                            {props.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
+                          </select>
+                          <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                            {t.sessionDate}
+                            <input name="startsAt" type="datetime-local" required defaultValue={toDateTimeLocal(session.startsAt)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                          </label>
+                          <label className="grid gap-1 text-xs font-semibold text-slate-600">
+                            {t.duration}
+                            <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue={session.durationMinutes} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                          </label>
+                          <input name="meetingUrl" type="url" defaultValue={session.meetingUrl ?? ""} placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <input name="recordingUrl" type="url" defaultValue={session.recordingUrl ?? ""} placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
+                        </form>
+                        <form action={deleteTeacherSessionAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteSessionConfirm)) event.preventDefault(); }}>
+                          <input type="hidden" name="sessionId" value={session.id} />
+                          <button type="submit" className="rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">{t.deleteSession}</button>
+                        </form>
+                      </details>
                     </article>
                   ))}
                 </div>
