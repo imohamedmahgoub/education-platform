@@ -45,6 +45,15 @@ export async function updateTeacherApplicationAction(data: FormData) {
     throw new Error("Invalid application status");
   }
 
+  const profile = await prisma.teacherProfile.findUnique({
+    where: { id: profileId },
+    select: { id: true, user: { select: { isActive: true } } },
+  });
+  if (!profile) throw new Error("Teacher application not found.");
+  if (status === "APPROVED" && !profile.user.isActive) {
+    throw new Error("Activate the teacher account before approving the application.");
+  }
+
   await prisma.teacherProfile.update({
     where: { id: profileId },
     data: { applicationStatus: status as "APPROVED" | "REJECTED" | "PENDING" },
@@ -53,6 +62,9 @@ export async function updateTeacherApplicationAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, "TEACHER_APPLICATION_UPDATED", "TEACHER", profileId, `Teacher application status changed to ${status}`);
   revalidatePath("/teacher/pending");
+  revalidatePath("/teachers");
+  revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/");
   revalidatePath("/subjects");
   redirect("/admin?tab=teachers");
@@ -80,6 +92,8 @@ export async function saveSubjectAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "SUBJECT_UPDATED" : "SUBJECT_CREATED", "SUBJECT", id || null, `Subject ${nameEn} saved`);
   revalidatePath("/subjects");
+  revalidatePath("/courses");
+  revalidatePath("/student");
   revalidatePath("/");
   redirect("/admin?tab=subjects");
 }
@@ -106,6 +120,9 @@ export async function deleteSubjectAction(data: FormData) {
   await logAdminAction(admin, "SUBJECT_DELETED", "SUBJECT", id, "Subject deleted");
   revalidatePath("/admin");
   revalidatePath("/subjects");
+  revalidatePath("/courses");
+  revalidatePath("/student");
+  revalidatePath("/");
   redirect("/admin?tab=subjects");
 }
 
@@ -120,7 +137,11 @@ export async function saveCourseAction(data: FormData) {
   const grade = Number(required(data, "grade"));
   const teacherId = required(data, "teacherId");
   const subjectId = required(data, "subjectId");
-  const isPublished = value(data, "isPublished") === "true";
+  const publicationValue = value(data, "isPublished");
+  if (!["true", "false"].includes(publicationValue)) {
+    throw new Error("Invalid publication status.");
+  }
+  const isPublished = publicationValue === "true";
 
   if (!Number.isFinite(price) || price < 0 || !Number.isInteger(grade) || grade < 1 || grade > 3) {
     throw new Error("Invalid course price or grade.");
@@ -130,7 +151,11 @@ export async function saveCourseAction(data: FormData) {
   }
 
   const teacher = await prisma.teacherProfile.findFirst({
-    where: { id: teacherId, applicationStatus: "APPROVED" },
+    where: {
+      id: teacherId,
+      applicationStatus: "APPROVED",
+      user: { isActive: true },
+    },
     select: { id: true },
   });
   if (!teacher) throw new Error("Course teacher must be approved.");
@@ -155,6 +180,7 @@ export async function saveCourseAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "COURSE_UPDATED" : "COURSE_CREATED", "COURSE", id || null, `Course ${title} saved`);
   revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/");
   redirect("/admin?tab=courses");
 }
@@ -172,11 +198,23 @@ export async function toggleCoursePublicationAction(data: FormData) {
 
   const course = await prisma.course.findUnique({
     where: { id: courseId },
-    select: { id: true, title: true },
+    select: {
+      id: true,
+      title: true,
+      teacher: {
+        select: {
+          applicationStatus: true,
+          user: { select: { isActive: true } },
+        },
+      },
+    },
   });
 
   if (!course) {
     throw new Error("Course not found.");
+  }
+  if (isPublished && (course.teacher.applicationStatus !== "APPROVED" || !course.teacher.user.isActive)) {
+    throw new Error("Only courses from active, approved teachers can be published.");
   }
 
   await prisma.course.update({
@@ -206,6 +244,10 @@ export async function deleteCourseAction(data: FormData) {
   await logAdminAction(admin, "COURSE_DELETED", "COURSE", courseId, "Course deleted");
   revalidatePath("/admin");
   revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
+  revalidatePath("/");
+  revalidatePath("/student");
+  revalidatePath("/teacher");
   redirect("/admin?tab=courses");
 }
 
@@ -242,6 +284,7 @@ export async function saveLiveSessionAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "LIVE_SESSION_UPDATED" : "LIVE_SESSION_CREATED", "LIVE_SESSION", id || null, `Live session ${title} saved`);
   revalidatePath("/");
+  revalidatePath("/teacher");
   redirect("/admin?tab=sessions");
 }
 
@@ -262,6 +305,7 @@ export async function updateLiveSessionStatusAction(data: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/teacher");
   redirect("/admin?tab=sessions");
 }
 
@@ -271,6 +315,8 @@ export async function deleteLiveSessionAction(data: FormData) {
   await prisma.liveSession.delete({ where: { id: sessionId } });
   await logAdminAction(admin, "LIVE_SESSION_DELETED", "LIVE_SESSION", sessionId, "Live session deleted");
   revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath("/teacher");
   redirect("/admin?tab=sessions");
 }
 
@@ -305,7 +351,11 @@ export async function deleteStudentAction(data: FormData) {
 export async function updateUserActiveStatusAction(data: FormData) {
   const admin = await requireRole("ADMIN");
   const id = required(data, "id");
-  const active = required(data, "isActive") === "true";
+  const activeValue = required(data, "isActive");
+  if (!["true", "false"].includes(activeValue)) {
+    throw new Error("Invalid account status.");
+  }
+  const active = activeValue === "true";
 
   if (id === admin.id) {
     throw new Error("You cannot deactivate your own account.");
@@ -339,6 +389,13 @@ export async function updateUserActiveStatusAction(data: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/student");
+  if (target.role === "TEACHER") {
+    revalidatePath("/teacher");
+    revalidatePath("/teachers");
+    revalidatePath("/courses");
+    revalidatePath("/courses/[id]", "page");
+  }
   redirect("/admin?tab=users");
 }
 

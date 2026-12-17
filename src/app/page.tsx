@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
@@ -87,9 +86,6 @@ async function HomePageContent() {
       return <TeacherHomeContent name={user.name} />;
     }
 
-    if (applicationStatus === "PENDING" || applicationStatus === "REJECTED") {
-      redirect("/teacher/pending");
-    }
   }
 
   if (!user || user.role !== "STUDENT") {
