@@ -58,17 +58,40 @@ function validateSession(data: FormData) {
   const courseId = read(data, "courseId");
   const title = read(data, "title");
   const startsAtValue = read(data, "startsAt");
-  const timezoneOffset = Number(read(data, "timezoneOffset"));
-  const parsedStartsAt = new Date(startsAtValue);
-  const startsAt = new Date(parsedStartsAt.getTime() + timezoneOffset * 60_000);
+  const timezoneOffsetValue = read(data, "timezoneOffset");
+  const timezoneOffset = Number(timezoneOffsetValue);
+  const dateTimeMatch = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(startsAtValue);
   const durationMinutes = Number(read(data, "durationMinutes"));
+
+  let startsAt = new Date(Number.NaN);
+  if (dateTimeMatch) {
+    const [, year, month, day, hour, minute] = dateTimeMatch;
+    const localTimestamp = Date.UTC(
+      Number(year),
+      Number(month) - 1,
+      Number(day),
+      Number(hour),
+      Number(minute),
+    );
+    const localDate = new Date(localTimestamp);
+    const isValidDateTime =
+      localDate.getUTCFullYear() === Number(year) &&
+      localDate.getUTCMonth() === Number(month) - 1 &&
+      localDate.getUTCDate() === Number(day) &&
+      Number(hour) <= 23 &&
+      Number(minute) <= 59;
+
+    if (isValidDateTime) {
+      startsAt = new Date(localTimestamp + timezoneOffset * 60_000);
+    }
+  }
 
   if (!title || title.length > 160) {
     throw new Error("Session title is required and must be at most 160 characters.");
   }
   if (
-    !startsAtValue ||
-    Number.isNaN(parsedStartsAt.getTime()) ||
+    Number.isNaN(startsAt.getTime()) ||
+    !timezoneOffsetValue ||
     !Number.isInteger(timezoneOffset) ||
     Math.abs(timezoneOffset) > 840 ||
     !Number.isInteger(durationMinutes) ||
