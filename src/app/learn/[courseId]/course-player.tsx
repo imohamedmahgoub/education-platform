@@ -1,16 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
+import { saveLessonProgressAction } from "@/lib/auth/student-learning-actions";
 
 type Lesson = {
   id: string;
   title: string;
   videoUrl: string | null;
   durationSeconds: number | null;
+};
+
+type LessonProgress = {
+  lessonId: string;
+  positionSeconds: number;
+  completed: boolean;
 };
 
 type Props = {
@@ -24,6 +31,11 @@ type Props = {
     teacherName: string;
     lessons: Lesson[];
   };
+  progress: {
+    records: LessonProgress[];
+    resumeLessonId: string | null;
+    resumePositionSeconds: number;
+  };
 };
 
 function getVideoSource(url: string) {
@@ -33,7 +45,10 @@ function getVideoSource(url: string) {
     const host = parsed.hostname.replace(/^www\./, "");
 
     if (host === "youtu.be") {
-      return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${parsed.pathname.slice(1)}` };
+      const videoId = parsed.pathname.split("/").filter(Boolean)[0];
+      if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+        return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${videoId}` };
+      }
     }
 
     if (host === "youtube.com" || host === "m.youtube.com") {
@@ -65,15 +80,30 @@ function getVideoSource(url: string) {
   }
 }
 
-export default function CoursePlayer({ course }: Props) {
+export default function CoursePlayer({ course, progress }: Props) {
   const { language } = useLanguage();
   const isArabic = language === "ar";
-  const [activeIndex, setActiveIndex] = useState(0);
+  const initialIndex = Math.max(
+    0,
+    course.lessons.findIndex((lesson) => lesson.id === progress.resumeLessonId),
+  );
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
+  const [lessonProgress, setLessonProgress] = useState<Record<string, LessonProgress>>(
+    Object.fromEntries(progress.records.map((record) => [record.lessonId, record])),
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const lastSavedAt = useRef<Record<string, number>>({});
   const activeLesson = course.lessons[activeIndex] ?? null;
   const video = useMemo(
     () => activeLesson?.videoUrl ? getVideoSource(activeLesson.videoUrl) : null,
     [activeLesson],
   );
+  const completedCount = course.lessons.filter(
+    (lesson) => lessonProgress[lesson.id]?.completed,
+  ).length;
+  const progressPercentage = course.lessons.length
+    ? Math.round((completedCount / course.lessons.length) * 100)
+    : 0;
 
   const labels = {
     back: isArabic ? "العودة إلى لوحة الطالب" : "Back to Student Dashboard",
@@ -88,12 +118,53 @@ export default function CoursePlayer({ course }: Props) {
     teacher: isArabic ? "المدرس" : "Teacher",
     duration: isArabic ? "دقيقة" : "min",
     course: isArabic ? "الكورس" : "Course",
+    completed: isArabic ? "مكتمل" : "Completed",
+    markComplete: isArabic ? "تحديد كمكتمل" : "Mark as completed",
+    progress: isArabic ? "تقدمك في الكورس" : "Your course progress",
+    of: isArabic ? "من" : "of",
+    saving: isArabic ? "جاري الحفظ..." : "Saving...",
+    saved: isArabic ? "تم حفظ تقدمك" : "Progress saved",
   };
 
   const formatDuration = (seconds: number | null) => {
     if (!seconds || seconds <= 0) return null;
     return Math.max(1, Math.round(seconds / 60));
   };
+
+  async function saveProgress(lesson: Lesson, positionSeconds: number, completed = false) {
+    setIsSaving(true);
+    try {
+      await saveLessonProgressAction({
+        courseId: course.id,
+        lessonId: lesson.id,
+        positionSeconds: Math.max(0, Math.floor(positionSeconds)),
+        completed,
+      });
+      setLessonProgress((current) => ({
+        ...current,
+        [lesson.id]: {
+          lessonId: lesson.id,
+          positionSeconds: Math.max(0, Math.floor(positionSeconds)),
+          completed: completed || Boolean(current[lesson.id]?.completed),
+        },
+      }));
+      lastSavedAt.current[lesson.id] = Date.now();
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  function handleVideoProgress(lesson: Lesson, currentTime: number) {
+    const lastSaved = lastSavedAt.current[lesson.id] ?? 0;
+    if (Date.now() - lastSaved < 10000) return;
+    void saveProgress(lesson, currentTime).catch(() => undefined);
+  }
+
+  const activeProgress = activeLesson ? lessonProgress[activeLesson.id] : undefined;
+  const resumePosition =
+    activeLesson?.id === progress.resumeLessonId
+      ? progress.resumePositionSeconds
+      : activeProgress?.positionSeconds ?? 0;
 
   return (
     <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F5F7FB] text-[#14213D]">
@@ -119,6 +190,24 @@ export default function CoursePlayer({ course }: Props) {
           <Link href="/student" className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-secondary hover:text-secondary sm:hidden">{labels.back}</Link>
         </div>
 
+        <section className="mb-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <p className="text-sm font-extrabold text-primary">{labels.progress}</p>
+            <p className="text-sm font-black text-secondary">{progressPercentage}%</p>
+          </div>
+          <div
+            className="h-2.5 overflow-hidden rounded-full bg-slate-100"
+            role="progressbar"
+            aria-label={labels.progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPercentage}
+          >
+            <div className="h-full rounded-full bg-secondary transition-all" style={{ width: `${progressPercentage}%` }} />
+          </div>
+          <p className="mt-2 text-xs text-slate-500">{completedCount} {labels.of} {course.lessons.length} {labels.lesson}</p>
+        </section>
+
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
           <section className="min-w-0">
             <div className="overflow-hidden rounded-3xl bg-[#101B31] shadow-xl shadow-slate-900/10">
@@ -141,7 +230,29 @@ export default function CoursePlayer({ course }: Props) {
                     referrerPolicy="strict-origin-when-cross-origin"
                   />
                 ) : video.type === "file" ? (
-                  <video key={activeLesson.id} className="h-full w-full" controls playsInline preload="metadata">
+                  <video
+                    key={activeLesson.id}
+                    className="h-full w-full"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(event) => {
+                      const element = event.currentTarget;
+                      if (resumePosition > 0 && !activeProgress?.completed) {
+                        element.currentTime = Math.min(
+                          resumePosition,
+                          Number.isFinite(element.duration) ? element.duration : resumePosition,
+                        );
+                      }
+                    }}
+                    onTimeUpdate={(event) => handleVideoProgress(activeLesson, event.currentTarget.currentTime)}
+                    onPause={(event) => {
+                      void saveProgress(activeLesson, event.currentTarget.currentTime).catch(() => undefined);
+                    }}
+                    onEnded={(event) => {
+                      void saveProgress(activeLesson, event.currentTarget.currentTime, true).catch(() => undefined);
+                    }}
+                  >
                     <source src={video.url} />
                   </video>
                 ) : (
@@ -156,7 +267,12 @@ export default function CoursePlayer({ course }: Props) {
 
             {activeLesson && (
               <div className="mt-5 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-7">
-                <p className="text-xs font-extrabold text-secondary">{labels.lesson} {activeIndex + 1} / {course.lessons.length}</p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs font-extrabold text-secondary">{labels.lesson} {activeIndex + 1} / {course.lessons.length}</p>
+                  {activeProgress?.completed && (
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-700">✓ {labels.completed}</span>
+                  )}
+                </div>
                 <h2 className="mt-2 text-xl font-black sm:text-2xl">{activeLesson.title}</h2>
                 <p className="mt-2 text-xs font-semibold text-slate-500">
                   {formatDuration(activeLesson.durationSeconds) !== null
@@ -165,8 +281,19 @@ export default function CoursePlayer({ course }: Props) {
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                   <button type="button" disabled={activeIndex === 0} onClick={() => setActiveIndex((index) => Math.max(0, index - 1))} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-secondary hover:text-secondary disabled:cursor-not-allowed disabled:opacity-40">{labels.previous}</button>
-                  <button type="button" disabled={activeIndex >= course.lessons.length - 1} onClick={() => setActiveIndex((index) => Math.min(course.lessons.length - 1, index + 1))} className="rounded-xl bg-secondary px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#008F8F] disabled:cursor-not-allowed disabled:opacity-40">{labels.next}</button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={Boolean(activeProgress?.completed) || isSaving}
+                      onClick={() => void saveProgress(activeLesson, activeProgress?.positionSeconds ?? 0, true).catch(() => undefined)}
+                      className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-700 transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {activeProgress?.completed ? `✓ ${labels.completed}` : labels.markComplete}
+                    </button>
+                    <button type="button" disabled={activeIndex >= course.lessons.length - 1} onClick={() => setActiveIndex((index) => Math.min(course.lessons.length - 1, index + 1))} className="rounded-xl bg-secondary px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#008F8F] disabled:cursor-not-allowed disabled:opacity-40">{labels.next}</button>
+                  </div>
                 </div>
+                <p className="mt-3 min-h-4 text-end text-xs text-slate-400" aria-live="polite">{isSaving ? labels.saving : labels.saved}</p>
               </div>
             )}
           </section>
@@ -175,24 +302,27 @@ export default function CoursePlayer({ course }: Props) {
             <div className="border-b border-slate-100 p-5">
               <p className="text-xs font-extrabold text-secondary">{labels.course}</p>
               <h2 className="mt-1 text-lg font-black">{labels.lessons}</h2>
-              <p className="mt-1 text-xs text-slate-500">{course.lessons.length} {labels.lesson}</p>
+              <p className="mt-1 text-xs text-slate-500">{completedCount} / {course.lessons.length} {labels.completed}</p>
             </div>
             {course.lessons.length === 0 ? (
               <p className="p-6 text-sm leading-7 text-slate-500">{labels.noLessons}</p>
             ) : (
               <ol className="max-h-[620px] divide-y divide-slate-100 overflow-y-auto">
-                {course.lessons.map((lesson, index) => (
-                  <li key={lesson.id}>
-                    <button type="button" onClick={() => setActiveIndex(index)} aria-current={activeIndex === index ? "step" : undefined} className={`flex w-full items-start gap-3 px-5 py-4 text-start transition hover:bg-slate-50 ${activeIndex === index ? "bg-blue-50/80" : "bg-white"}`}>
-                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${activeIndex === index ? "bg-secondary text-white" : "bg-slate-100 text-slate-500"}`}>{index + 1}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className={`block text-sm font-extrabold leading-6 ${activeIndex === index ? "text-secondary" : "text-primary"}`}>{lesson.title}</span>
-                        <span className="mt-1 block text-[11px] text-slate-400">{formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "المدة غير متاحة" : "Duration unavailable")}</span>
-                      </span>
-                      <span className="pt-1 text-slate-400" aria-hidden="true">{activeIndex === index ? "▶" : "○"}</span>
-                    </button>
-                  </li>
-                ))}
+                {course.lessons.map((lesson, index) => {
+                  const isCompleted = Boolean(lessonProgress[lesson.id]?.completed);
+                  return (
+                    <li key={lesson.id}>
+                      <button type="button" onClick={() => setActiveIndex(index)} aria-current={activeIndex === index ? "step" : undefined} className={`flex w-full items-start gap-3 px-5 py-4 text-start transition hover:bg-slate-50 ${activeIndex === index ? "bg-blue-50/80" : "bg-white"}`}>
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${isCompleted ? "bg-emerald-100 text-emerald-700" : activeIndex === index ? "bg-secondary text-white" : "bg-slate-100 text-slate-500"}`}>{isCompleted ? "✓" : index + 1}</span>
+                        <span className="min-w-0 flex-1">
+                          <span className={`block text-sm font-extrabold leading-6 ${activeIndex === index ? "text-secondary" : "text-primary"}`}>{lesson.title}</span>
+                          <span className="mt-1 block text-[11px] text-slate-400">{isCompleted ? labels.completed : formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "المدة غير متاحة" : "Duration unavailable")}</span>
+                        </span>
+                        <span className="pt-1 text-slate-400" aria-hidden="true">{activeIndex === index ? "▶" : isCompleted ? "✓" : "○"}</span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </aside>
