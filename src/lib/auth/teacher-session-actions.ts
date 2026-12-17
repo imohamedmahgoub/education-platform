@@ -38,7 +38,7 @@ async function getOwnedSession(sessionId: string, teacherId: string) {
   if (!sessionId) throw new Error("Session ID is required.");
   const session = await prisma.liveSession.findFirst({
     where: { id: sessionId, course: { teacherId } },
-    select: { id: true },
+    select: { id: true, courseId: true },
   });
   if (!session) throw new Error("Session not found or access denied.");
   return session;
@@ -188,7 +188,7 @@ export async function updateTeacherSessionStatusAction(data: FormData) {
     data: { status: status as SessionStatus },
   });
   await notifyCourseStudents(
-    sessionId,
+    session.courseId,
     "LIVE_SESSION",
     "تم تحديث حالة المحاضرة المباشرة",
     "Live session status updated",
