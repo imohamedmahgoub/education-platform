@@ -92,6 +92,7 @@ const content = {
     noTrack: "غير محدد",
     myCourses: "الكورسات المسجل فيها",
     myCoursesDescription: "كمل رحلتك التعليمية مع الكورسات اللي اشتركت فيها.",
+    continueLearning: "ابدأ التعلم",
     noCoursesTitle: "لسه مفيش كورسات عندك",
     noCoursesDescription: "اكتشف الكورسات المتاحة واختار اللي يناسب صفك واحتياجاتك.",
     exploreCourses: "اكتشف الكورسات",
@@ -147,6 +148,7 @@ const content = {
     noTrack: "Not specified",
     myCourses: "My Enrolled Courses",
     myCoursesDescription: "Continue learning with the courses you have joined.",
+    continueLearning: "Continue Learning",
     noCoursesTitle: "No courses yet",
     noCoursesDescription: "Explore available courses and find the ones that match your grade and needs.",
     exploreCourses: "Explore Courses",
@@ -315,6 +317,11 @@ export default function StudentDashboardContent({
                     <p className="px-4 pb-4 text-[11px] text-slate-400 sm:px-5">
                       {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
                     </p>
+                    <div className="px-4 pb-4 sm:px-5">
+                      <Link href={`/learn/${course.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#008F8F]">
+                        {t.continueLearning}
+                      </Link>
+                    </div>
                   </Card>
                 ))}
               </div>
