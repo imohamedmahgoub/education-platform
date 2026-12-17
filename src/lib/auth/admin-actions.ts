@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "./guards";
+import { createNotifications } from "@/lib/notifications";
 
 
 async function logAdminAction(
@@ -47,7 +48,7 @@ export async function updateTeacherApplicationAction(data: FormData) {
 
   const profile = await prisma.teacherProfile.findUnique({
     where: { id: profileId },
-    select: { id: true, user: { select: { isActive: true } } },
+    select: { id: true, userId: true, user: { select: { isActive: true } } },
   });
   if (!profile) throw new Error("Teacher application not found.");
   if (status === "APPROVED" && !profile.user.isActive) {
@@ -58,6 +59,18 @@ export async function updateTeacherApplicationAction(data: FormData) {
     where: { id: profileId },
     data: { applicationStatus: status as "APPROVED" | "REJECTED" | "PENDING" },
   });
+
+  if (status === "APPROVED" || status === "REJECTED") {
+    await createNotifications([{
+      userId: profile.userId,
+      type: "TEACHER_APPLICATION",
+      titleAr: status === "APPROVED" ? "تم قبول طلب انضمامك" : "تم تحديث طلب انضمامك",
+      titleEn: status === "APPROVED" ? "Your teacher application was approved" : "Your teacher application was declined",
+      bodyAr: status === "APPROVED" ? "مبروك! تم اعتماد حسابك كمدرس ويمكنك الآن إدارة الكورسات." : "تم رفض طلب انضمامك كمدرس. يمكنك التواصل مع إدارة المنصة لمزيد من التفاصيل.",
+      bodyEn: status === "APPROVED" ? "Congratulations! Your teacher account is approved and you can now manage your courses." : "Your teacher application was declined. Please contact the platform team for more information.",
+      link: status === "APPROVED" ? "/teacher" : "/teacher/pending",
+    }]);
+  }
 
   revalidatePath("/admin");
   await logAdminAction(admin, "TEACHER_APPLICATION_UPDATED", "TEACHER", profileId, `Teacher application status changed to ${status}`);
