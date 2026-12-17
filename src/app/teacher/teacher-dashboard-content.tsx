@@ -737,6 +737,7 @@ export default function TeacherDashboardContent(props: Props) {
                   <label className="grid gap-1 text-xs font-semibold text-slate-600">
                     {t.sessionDate}
                     <input name="startsAt" type="datetime-local" required className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                    <input type="hidden" name="timezoneOffset" value={String(new Date().getTimezoneOffset())} />
                   </label>
                   <label className="grid gap-1 text-xs font-semibold text-slate-600">
                     {t.duration}
@@ -799,6 +800,7 @@ export default function TeacherDashboardContent(props: Props) {
                           <label className="grid gap-1 text-xs font-semibold text-slate-600">
                             {t.sessionDate}
                             <input name="startsAt" type="datetime-local" required defaultValue={toDateTimeLocal(session.startsAt)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                            <input type="hidden" name="timezoneOffset" value={String(new Date().getTimezoneOffset())} />
                           </label>
                           <label className="grid gap-1 text-xs font-semibold text-slate-600">
                             {t.duration}
