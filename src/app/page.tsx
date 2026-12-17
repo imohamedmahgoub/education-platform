@@ -228,6 +228,7 @@ async function HomePageContent() {
         include: {
           course: {
             select: {
+              id: true,
               title: true,
               teacher: {
                 include: {
@@ -277,6 +278,7 @@ async function HomePageContent() {
       sessions={liveSessions.map((session) => ({
         id: session.id,
         title: session.title,
+        courseId: session.course.id,
         courseTitle: session.course.title,
         teacherName: session.course.teacher.user.name,
         startsAt: session.startsAt.toISOString(),
