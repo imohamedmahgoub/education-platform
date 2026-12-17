@@ -36,6 +36,7 @@ type Teacher = {
 type Session = {
   id: string;
   title: string;
+  courseId: string;
   courseTitle: string;
   teacherName: string;
   startsAt: string;
@@ -303,7 +304,7 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {courses.map((course) => (
-                <article key={course.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                <Link key={course.id} href={`/courses/${course.id}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">
                   <div className="flex items-start gap-4">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl">
                       {course.subjectIcon}
@@ -324,7 +325,7 @@ export default function StudentHomeContent({
                     <span>📚 {course.lessonCount} {t.lessons}</span>
                     <span>{t.teacher}: <strong className="text-[#14213D]">{course.teacherName}</strong></span>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           )}
@@ -354,7 +355,7 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {teachers.map((teacher) => (
-                <article key={teacher.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+                <Link key={teacher.id} href="/teachers" aria-label={isArabic ? `عرض المدرسين - ${teacher.name}` : `Browse teachers - ${teacher.name}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">
                   <div className="flex items-center gap-4">
                     {teacher.avatarUrl ? (
                       <Image
@@ -386,7 +387,7 @@ export default function StudentHomeContent({
                       {teacher.bio}
                     </p>
                   )}
-                </article>
+                </Link>
               ))}
             </div>
           )}
@@ -414,7 +415,7 @@ export default function StudentHomeContent({
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-2 font-extrabold text-[#14213D]">{session.title}</h3>
+                  <h3 className="mt-2 font-extrabold text-[#14213D]"><Link href={`/courses/${session.courseId}`} className="rounded-sm transition hover:text-[#155EEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">{session.title}</Link></h3>
                   <p className="mt-2 text-xs text-slate-500">
                     {t.teacher}: <strong className="text-[#14213D]">{session.teacherName}</strong>
                   </p>
