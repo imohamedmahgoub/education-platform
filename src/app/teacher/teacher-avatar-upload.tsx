@@ -142,10 +142,12 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
         className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#14213D] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending
-          ? (isArabic ? "جاري حفظ الصورة..." : "Saving photo...")
-          : (isArabic ? "تغيير الصورة" : "Change photo")}
+          ? (isArabic ? "جاري الحفظ..." : "Saving...")
+          : (pendingImage
+              ? (isArabic ? "اختيار صورة أخرى" : "Choose another photo")
+              : (isArabic ? "اختيار صورة" : "Choose photo"))}
       </button>
-      {pendingImage ? (
+      {pendingImage && (
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -164,15 +166,6 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
             {isArabic ? "إلغاء" : "Cancel"}
           </button>
         </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          disabled={isPending}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#14213D] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isArabic ? "اختيار صورة" : "Choose photo"}
-        </button>
       )}
       <p className="text-center text-[11px] text-slate-500">
         {isArabic ? "JPG أو PNG أو WebP · حتى 5 ميجابايت" : "JPG, PNG or WebP · Up to 5 MB"}
