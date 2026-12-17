@@ -149,17 +149,18 @@ function validateVideoUrl(value: string) {
 function validateLesson(data: FormData) {
   const title = read(data, "title");
   const videoUrl = validateVideoUrl(read(data, "videoUrl"));
-  const durationValue = read(data, "durationSeconds");
-  const durationSeconds = durationValue ? Number(durationValue) : null;
+  const durationValue = read(data, "durationMinutes");
+  const durationMinutes = durationValue ? Number(durationValue) : null;
+  const durationSeconds = durationMinutes === null ? null : durationMinutes * 60;
 
   if (title.length < 2 || title.length > 160) {
     throw new Error("Lesson title must be between 2 and 160 characters.");
   }
   if (
-    durationSeconds !== null &&
-    (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 86400)
+    durationMinutes !== null &&
+    (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 1440)
   ) {
-    throw new Error("Lesson duration must be between 1 and 86400 seconds.");
+    throw new Error("Lesson duration must be between 1 and 1440 minutes.");
   }
 
   return { title, videoUrl, durationSeconds };
