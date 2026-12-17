@@ -37,8 +37,13 @@ function getVideoSource(url: string) {
     }
 
     if (host === "youtube.com" || host === "m.youtube.com") {
-      const videoId = parsed.searchParams.get("v");
-      if (videoId && /^[A-Za-z0-9_-]+$/.test(videoId)) {
+      const pathParts = parsed.pathname.split("/").filter(Boolean);
+      const pathVideoId =
+        ["shorts", "embed", "live"].includes(pathParts[0] ?? "")
+          ? pathParts[1]
+          : null;
+      const videoId = parsed.searchParams.get("v") ?? pathVideoId;
+      if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
         return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${videoId}` };
       }
     }
