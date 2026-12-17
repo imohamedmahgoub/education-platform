@@ -120,6 +120,9 @@ export async function deleteSubjectAction(data: FormData) {
   await logAdminAction(admin, "SUBJECT_DELETED", "SUBJECT", id, "Subject deleted");
   revalidatePath("/admin");
   revalidatePath("/subjects");
+  revalidatePath("/courses");
+  revalidatePath("/student");
+  revalidatePath("/");
   redirect("/admin?tab=subjects");
 }
 
