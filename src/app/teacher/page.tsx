@@ -107,18 +107,17 @@ export default async function TeacherDashboardPage() {
       },
     }),
     prisma.liveSession.findMany({
-      where: {
-        course: { teacherId: profile.id },
-        startsAt: { gte: now },
-        status: "SCHEDULED",
-      },
+      where: { course: { teacherId: profile.id } },
       orderBy: { startsAt: "asc" },
-      take: 5,
       select: {
         id: true,
+        courseId: true,
         title: true,
         startsAt: true,
         durationMinutes: true,
+        status: true,
+        meetingUrl: true,
+        recordingUrl: true,
         course: { select: { title: true } },
       },
     }),
@@ -173,9 +172,13 @@ export default async function TeacherDashboardPage() {
       }))}
       sessions={upcomingSessions.map((session) => ({
         id: session.id,
+        courseId: session.courseId,
         title: session.title,
         startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes,
+        status: session.status,
+        meetingUrl: session.meetingUrl,
+        recordingUrl: session.recordingUrl,
         courseTitle: session.course.title,
       }))}
       enrollments={recentEnrollments.map((enrollment) => ({
