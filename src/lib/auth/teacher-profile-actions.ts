@@ -8,7 +8,7 @@ function read(data: FormData, key: string) {
   return String(data.get(key) ?? "").trim();
 }
 
-export async function updateTeacherProfileAction(data: FormData) {
+async function getApprovedTeacherProfile() {
   const user = await requireRole("TEACHER", "/");
   const profile = await prisma.teacherProfile.findUnique({
     where: { userId: user.id },
@@ -18,6 +18,18 @@ export async function updateTeacherProfileAction(data: FormData) {
   if (!profile || profile.applicationStatus !== "APPROVED") {
     throw new Error("Approved teacher account required.");
   }
+
+  return profile;
+}
+
+function revalidateTeacherProfile() {
+  revalidatePath("/teacher");
+  revalidatePath("/teachers");
+  revalidatePath("/");
+}
+
+export async function updateTeacherProfileAction(data: FormData) {
+  const profile = await getApprovedTeacherProfile();
 
   const bio = read(data, "bio");
   const qualification = read(data, "qualification");
@@ -46,7 +58,24 @@ export async function updateTeacherProfileAction(data: FormData) {
     },
   });
 
-  revalidatePath("/teacher");
-  revalidatePath("/teachers");
-  revalidatePath("/");
+  revalidateTeacherProfile();
+}
+
+export async function updateTeacherAvatarAction(avatarDataUrl: string) {
+  const profile = await getApprovedTeacherProfile();
+
+  if (
+    typeof avatarDataUrl !== "string" ||
+    !/^data:image\\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(avatarDataUrl) ||
+    avatarDataUrl.length > 350_000
+  ) {
+    throw new Error("Invalid profile image. Please choose a smaller image.");
+  }
+
+  await prisma.teacherProfile.update({
+    where: { id: profile.id },
+    data: { avatarUrl: avatarDataUrl },
+  });
+
+  revalidateTeacherProfile();
 }
