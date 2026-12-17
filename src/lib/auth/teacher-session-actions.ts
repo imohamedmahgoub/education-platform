@@ -58,7 +58,9 @@ function validateSession(data: FormData) {
   const courseId = read(data, "courseId");
   const title = read(data, "title");
   const startsAtValue = read(data, "startsAt");
-  const startsAt = new Date(startsAtValue);
+  const timezoneOffset = Number(read(data, "timezoneOffset"));
+  const parsedStartsAt = new Date(startsAtValue);
+  const startsAt = new Date(parsedStartsAt.getTime() + timezoneOffset * 60_000);
   const durationMinutes = Number(read(data, "durationMinutes"));
 
   if (!title || title.length > 160) {
@@ -66,7 +68,9 @@ function validateSession(data: FormData) {
   }
   if (
     !startsAtValue ||
-    Number.isNaN(startsAt.getTime()) ||
+    Number.isNaN(parsedStartsAt.getTime()) ||
+    !Number.isInteger(timezoneOffset) ||
+    Math.abs(timezoneOffset) > 840 ||
     !Number.isInteger(durationMinutes) ||
     durationMinutes < 1 ||
     durationMinutes > 1440
