@@ -53,6 +53,9 @@ export async function updateTeacherApplicationAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, "TEACHER_APPLICATION_UPDATED", "TEACHER", profileId, `Teacher application status changed to ${status}`);
   revalidatePath("/teacher/pending");
+  revalidatePath("/teachers");
+  revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/");
   revalidatePath("/subjects");
   redirect("/admin?tab=teachers");
@@ -80,6 +83,8 @@ export async function saveSubjectAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "SUBJECT_UPDATED" : "SUBJECT_CREATED", "SUBJECT", id || null, `Subject ${nameEn} saved`);
   revalidatePath("/subjects");
+  revalidatePath("/courses");
+  revalidatePath("/student");
   revalidatePath("/");
   redirect("/admin?tab=subjects");
 }
@@ -155,6 +160,7 @@ export async function saveCourseAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "COURSE_UPDATED" : "COURSE_CREATED", "COURSE", id || null, `Course ${title} saved`);
   revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/");
   redirect("/admin?tab=courses");
 }
@@ -242,6 +248,7 @@ export async function saveLiveSessionAction(data: FormData) {
   revalidatePath("/admin");
   await logAdminAction(admin, id ? "LIVE_SESSION_UPDATED" : "LIVE_SESSION_CREATED", "LIVE_SESSION", id || null, `Live session ${title} saved`);
   revalidatePath("/");
+  revalidatePath("/teacher");
   redirect("/admin?tab=sessions");
 }
 
@@ -262,6 +269,7 @@ export async function updateLiveSessionStatusAction(data: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/teacher");
   redirect("/admin?tab=sessions");
 }
 
@@ -339,6 +347,13 @@ export async function updateUserActiveStatusAction(data: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/");
+  revalidatePath("/student");
+  if (target.role === "TEACHER") {
+    revalidatePath("/teacher");
+    revalidatePath("/teachers");
+    revalidatePath("/courses");
+    revalidatePath("/courses/[id]", "page");
+  }
   redirect("/admin?tab=users");
 }
 
