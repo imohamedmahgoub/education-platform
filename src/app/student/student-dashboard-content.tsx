@@ -92,7 +92,7 @@ const content = {
     noTrack: "غير محدد",
     myCourses: "الكورسات المسجل فيها",
     myCoursesDescription: "كمل رحلتك التعليمية مع الكورسات اللي اشتركت فيها.",
-    continueLearning: "ابدأ التعلم",
+    continueLearning: "استكمال التعلم",
     noCoursesTitle: "لسه مفيش كورسات عندك",
     noCoursesDescription: "اكتشف الكورسات المتاحة واختار اللي يناسب صفك واحتياجاتك.",
     exploreCourses: "اكتشف الكورسات",
