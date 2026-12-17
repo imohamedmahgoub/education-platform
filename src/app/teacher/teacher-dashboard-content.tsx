@@ -80,6 +80,7 @@ type Props = {
 const content = {
   ar: {
     dashboard: "لوحة التحكم",
+    switchLanguage: "English",
     courses: "كورساتي",
     sessions: "المحاضرات المباشرة",
     students: "الطلاب",
@@ -161,7 +162,7 @@ const content = {
     addLesson: "إضافة درس مسجل",
     lessonTitle: "عنوان الدرس المسجل",
     videoLink: "رابط الفيديو HTTPS",
-    duration: "المدة بالثواني (اختياري)",
+    duration: "المدة بالدقائق (اختياري)",
     saveLesson: "حفظ الدرس المسجل",
     deleteLesson: "حذف الدرس المسجل",
     noLessonsYet: "لا توجد دروس مسجلة في هذا الكورس حتى الآن.",
@@ -173,6 +174,7 @@ const content = {
   },
   en: {
     dashboard: "Dashboard",
+    switchLanguage: "العربية",
     courses: "My Courses",
     sessions: "Live Sessions",
     students: "Students",
@@ -254,7 +256,7 @@ const content = {
     addLesson: "Add recorded lesson",
     lessonTitle: "Recorded lesson title",
     videoLink: "HTTPS video URL",
-    duration: "Duration in seconds (optional)",
+    duration: "Duration in minutes (optional)",
     saveLesson: "Save recorded lesson",
     deleteLesson: "Delete recorded lesson",
     noLessonsYet: "No recorded lessons in this course yet.",
@@ -290,7 +292,7 @@ function toDateTimeLocal(value: string) {
 }
 
 export default function TeacherDashboardContent(props: Props) {
-  const { language } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const t = content[language];
   const isArabic = language === "ar";
   const [activeSection, setActiveSection] = useState("overview");
@@ -478,6 +480,14 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="teacher-topbar-title">{t.dashboard}</div>
           </div>
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#14213D] transition hover:bg-slate-50"
+              aria-label={t.switchLanguage}
+            >
+              {t.switchLanguage}
+            </button>
             <div className="teacher-date">
               <span>◷</span>
               {formatDate(new Date().toISOString(), language)}
@@ -684,7 +694,7 @@ export default function TeacherDashboardContent(props: Props) {
                                   <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
                                   <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="durationSeconds" type="number" min="1" max="86400" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="durationMinutes" type="number" min="1" max="1440" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <button type="submit" className="w-fit rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
@@ -700,7 +710,7 @@ export default function TeacherDashboardContent(props: Props) {
                           <input type="hidden" name="courseId" value={course.id} />
                           <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
                           <input name="videoUrl" type="url" placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                          <input name="durationSeconds" type="number" min="1" max="86400" placeholder={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <input name="durationMinutes" type="number" min="1" max="1440" placeholder={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
                           <button type="submit" className="teacher-action primary justify-center">{t.addLesson}</button>
                           <p className="text-[11px] leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
                         </form>
