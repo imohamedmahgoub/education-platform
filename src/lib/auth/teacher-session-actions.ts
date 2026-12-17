@@ -60,7 +60,7 @@ function validateSession(data: FormData) {
   const startsAtValue = read(data, "startsAt");
   const timezoneOffsetValue = read(data, "timezoneOffset");
   const timezoneOffset = Number(timezoneOffsetValue);
-  const dateTimeMatch = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(startsAtValue);
+  const dateTimeMatch = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(startsAtValue);
   const durationMinutes = Number(read(data, "durationMinutes"));
 
   let startsAt = new Date(Number.NaN);
