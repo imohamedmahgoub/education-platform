@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
 import { updateTeacherProfileAction } from "@/lib/auth/teacher-profile-actions";
+import TeacherAvatarUpload from "./teacher-avatar-upload";
 import {
   saveTeacherCourseAction,
   deleteTeacherCourseAction,
@@ -877,7 +878,7 @@ export default function TeacherDashboardContent(props: Props) {
           </div>
 
           <section className="teacher-panel teacher-profile-panel" id="profile">
-            <div className="teacher-profile-symbol">◎</div>
+            <TeacherAvatarUpload avatarUrl={props.profile.avatarUrl} name={props.name} language={language} />
             <div className="flex-1 min-w-0">
               <span className="teacher-section-kicker">{t.profile}</span>
               <h2>{props.name}</h2>
