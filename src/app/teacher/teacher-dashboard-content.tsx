@@ -694,7 +694,7 @@ export default function TeacherDashboardContent(props: Props) {
                                   <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
                                   <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="videoUrl" type="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="durationMinutes" type="number" min="1" max="1440" defaultValue={lesson.durationSeconds ?? ""} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <input name="durationMinutes" type="number" min="1" max="1440" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <button type="submit" className="w-fit rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
