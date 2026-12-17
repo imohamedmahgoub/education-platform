@@ -185,7 +185,7 @@ export default function CourseDetailsContent({
                     {course.lessonCount}
                   </p>
                   <p className="mt-1 text-xs font-semibold text-slate-500">
-                    {isArabic ? "درس" : "Lessons"}
+                    {isArabic ? "درس مسجل" : "Recorded lessons"}
                   </p>
                 </div>
 
@@ -275,7 +275,7 @@ export default function CourseDetailsContent({
               <div className="mt-6 space-y-3 border-t border-slate-100 pt-5 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-slate-500">
-                    {isArabic ? "عدد الدروس" : "Lessons"}
+                    {isArabic ? "عدد الدروس المسجلة" : "Recorded lessons"}
                   </span>
                   <strong>{course.lessonCount}</strong>
                 </div>
