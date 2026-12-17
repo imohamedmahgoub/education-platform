@@ -124,7 +124,6 @@ export default async function TeacherDashboardPage() {
     prisma.enrollment.findMany({
       where: { course: { teacherId: profile.id } },
       orderBy: { enrolledAt: "desc" },
-      take: 5,
       select: {
         id: true,
         enrolledAt: true,
