@@ -123,7 +123,8 @@ export default function Home({
     setMenuOpen(false);
   };
 
-const liveHref = isAuthenticated ? "/courses" : "/register";
+const liveHref = "#live";
+const startHref = isAuthenticated ? "/courses" : "/register";
 
 const navLinks = [
   { label: t.nav[0], href: "/" },
@@ -587,7 +588,7 @@ const navLinks = [
           </p>
 
           <a
-            href={liveHref}
+            href={startHref}
             className="mt-7 inline-flex rounded-xl bg-white px-7 py-3 font-bold text-[#155EEF] transition hover:-translate-y-1"
           >
             {t.start}
