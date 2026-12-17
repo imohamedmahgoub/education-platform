@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import type { ChangeEvent } from "react";
 import { updateTeacherAvatarAction } from "@/lib/auth/teacher-profile-actions";
 
 type Props = {
@@ -70,7 +71,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
     }
   }
 
-  async function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
 
