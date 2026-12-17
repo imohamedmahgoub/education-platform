@@ -57,8 +57,34 @@ export default async function CoursePlayerPage({ params }: Props) {
 
   if (!enrollment) notFound();
 
+  const progressRecords = await prisma.lessonProgress.findMany({
+    where: {
+      studentId: user.id,
+      lesson: { courseId },
+    },
+    orderBy: { lastAccessedAt: "desc" },
+    select: {
+      lessonId: true,
+      positionSeconds: true,
+      completedAt: true,
+      lastAccessedAt: true,
+    },
+  });
+
+  const resumeRecord =
+    progressRecords.find((record) => !record.completedAt) ?? progressRecords[0] ?? null;
+
   return (
     <CoursePlayer
+      progress={{
+        records: progressRecords.map((record) => ({
+          lessonId: record.lessonId,
+          positionSeconds: record.positionSeconds,
+          completed: Boolean(record.completedAt),
+        })),
+        resumeLessonId: resumeRecord?.lessonId ?? null,
+        resumePositionSeconds: resumeRecord?.positionSeconds ?? 0,
+      }}
       course={{
         id: enrollment.course.id,
         title: enrollment.course.title,

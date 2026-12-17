@@ -80,10 +80,32 @@ async function StudentDashboard() {
     return matchesStage && matchesGrade && matchesSystem && matchesTrack;
   });
 
-  const courses = student.enrollments.map(({ course }) => ({
+  const courseIds = student.enrollments.map(({ course }) => course.id);
+  const progressRecords = courseIds.length
+    ? await prisma.lessonProgress.findMany({
+        where: {
+          studentId: user.id,
+          lesson: { courseId: { in: courseIds } },
+        },
+        select: {
+          completedAt: true,
+          lesson: { select: { courseId: true } },
+        },
+      })
+    : [];
+
+  const completedByCourse = new Map<string, number>();
+  for (const record of progressRecords) {
+    if (record.completedAt) {
+      const courseId = record.lesson.courseId;
+      completedByCourse.set(courseId, (completedByCourse.get(courseId) ?? 0) + 1);
+    }
+  }
+
+  const courses = student.enrollments.map(({ course, enrolledAt }) => ({
     id: course.id,
     title: course.title,
-    enrolledAt: student.enrollments.find((enrollment) => enrollment.courseId === course.id)!.enrolledAt.toISOString(),
+    enrolledAt: enrolledAt.toISOString(),
     description: course.description ?? "",
     subjectAr: course.subject.nameAr,
     subjectEn: course.subject.nameEn,
@@ -91,6 +113,10 @@ async function StudentDashboard() {
     teacherName: course.teacher.user.name,
     price: course.price.toString(),
     lessonCount: course._count.lessons,
+    completedLessonCount: completedByCourse.get(course.id) ?? 0,
+    progressPercentage: course._count.lessons
+      ? Math.round(((completedByCourse.get(course.id) ?? 0) / course._count.lessons) * 100)
+      : 0,
   }));
 
   const upcomingSessions = student.enrollments.flatMap(({ course }) =>

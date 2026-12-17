@@ -17,6 +17,8 @@ type Course = {
   teacherName: string;
   price: string;
   lessonCount: number;
+  completedLessonCount: number;
+  progressPercentage: number;
 };
 
 type UpcomingSession = {
@@ -93,6 +95,8 @@ const content = {
     myCourses: "الكورسات المسجل فيها",
     myCoursesDescription: "كمل رحلتك التعليمية مع الكورسات اللي اشتركت فيها.",
     continueLearning: "استكمال التعلم",
+    courseProgress: "تقدمك في الكورس",
+    completedLessons: "محاضرات مكتملة",
     noCoursesTitle: "لسه مفيش كورسات عندك",
     noCoursesDescription: "اكتشف الكورسات المتاحة واختار اللي يناسب صفك واحتياجاتك.",
     exploreCourses: "اكتشف الكورسات",
@@ -149,6 +153,8 @@ const content = {
     myCourses: "My Enrolled Courses",
     myCoursesDescription: "Continue learning with the courses you have joined.",
     continueLearning: "Continue Learning",
+    courseProgress: "Course progress",
+    completedLessons: "lessons completed",
     noCoursesTitle: "No courses yet",
     noCoursesDescription: "Explore available courses and find the ones that match your grade and needs.",
     exploreCourses: "Explore Courses",
@@ -318,6 +324,23 @@ export default function StudentDashboardContent({
                       {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
                     </p>
                     <div className="px-4 pb-4 sm:px-5">
+                      <div className="mb-3">
+                        <div className="mb-2 flex items-center justify-between gap-3 text-xs">
+                          <span className="font-bold text-slate-500">{t.courseProgress}</span>
+                          <span className="font-extrabold text-secondary">{course.progressPercentage}%</span>
+                        </div>
+                        <div
+                          className="h-2 overflow-hidden rounded-full bg-slate-100"
+                          role="progressbar"
+                          aria-label={t.courseProgress}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={course.progressPercentage}
+                        >
+                          <div className="h-full rounded-full bg-secondary transition-all" style={{ width: `${course.progressPercentage}%` }} />
+                        </div>
+                        <p className="mt-1.5 text-[11px] text-slate-400">{course.completedLessonCount} {t.completedLessons} / {course.lessonCount}</p>
+                      </div>
                       <Link href={`/learn/${course.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#008F8F]">
                         {t.continueLearning}
                       </Link>
