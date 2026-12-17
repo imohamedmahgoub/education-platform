@@ -7,7 +7,12 @@ import CoursesContent from "./courses-content";
 
 export const instant = false;
 
-export default async function CoursesPage() {
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ search?: string }>;
+}) {
+  const { search = "" } = await searchParams;
   const user = await getCurrentUser();
 
   if (!user) {
@@ -158,6 +163,7 @@ export default async function CoursesPage() {
       enrollmentMode={COURSE_ENROLLMENT_MODE}
       studentStage={studentStage?.toLowerCase() ?? null}
       studentGrade={studentGrade === null ? null : String(studentGrade)}
+      initialSearch={search}
     />
   );
 }
