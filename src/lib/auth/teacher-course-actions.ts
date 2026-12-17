@@ -160,8 +160,12 @@ function getYouTubeVideoId(value: string | null) {
     }
 
     if (host === "youtube.com" || host === "m.youtube.com") {
-      const id = url.searchParams.get("v") ??
-        (url.pathname.startsWith("/shorts/") ? url.pathname.split("/")[2] : null);
+      const pathParts = url.pathname.split("/").filter(Boolean);
+      const pathVideoId =
+        ["shorts", "embed", "live"].includes(pathParts[0] ?? "")
+          ? pathParts[1]
+          : null;
+      const id = url.searchParams.get("v") ?? pathVideoId;
       return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
     }
   } catch {
@@ -172,13 +176,14 @@ function getYouTubeVideoId(value: string | null) {
 }
 
 function parseYouTubeDuration(value: string) {
-  const match = value.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  const match = value.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
   if (!match) return null;
 
   const seconds =
-    Number(match[1] ?? 0) * 3600 +
-    Number(match[2] ?? 0) * 60 +
-    Number(match[3] ?? 0);
+    Number(match[1] ?? 0) * 86400 +
+    Number(match[2] ?? 0) * 3600 +
+    Number(match[3] ?? 0) * 60 +
+    Number(match[4] ?? 0);
 
   return seconds > 0 ? seconds : null;
 }
