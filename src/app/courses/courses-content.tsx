@@ -36,6 +36,7 @@ type CoursesPageProps = {
   enrollmentMode: CourseEnrollmentMode;
   studentStage: string | null;
   studentGrade: string | null;
+  initialSearch: string;
 };
 
 export default function CoursesPage({
@@ -45,13 +46,14 @@ export default function CoursesPage({
   enrollmentMode,
   studentStage,
   studentGrade,
+  initialSearch,
 }: CoursesPageProps) {
   const { language } = useLanguage();
   const t = useTranslations("courses");
   const isArabic = language === "ar";
   const isStudent = viewerRole === "STUDENT";
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [selectedSubject, setSelectedSubject] = useState("all");
 
   const subjectOptions = [
