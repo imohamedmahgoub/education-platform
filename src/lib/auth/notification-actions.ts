@@ -29,4 +29,6 @@ export async function markAllNotificationsReadAction() {
   });
 
   revalidatePath("/notifications");
+  revalidatePath("/student");
+  revalidatePath("/teacher");
 }
