@@ -47,8 +47,8 @@ export default function StudentProfileEditor({
   }
 
   function submit(formData: FormData) {
-    startTransition(() => {
-      void handleSubmit(formData);
+    startTransition(async () => {
+      await handleSubmit(formData);
     });
   }
 
