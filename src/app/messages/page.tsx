@@ -7,6 +7,7 @@ export const metadata = { title: "Messages | EduHub" };
 export default async function MessagesPage() {
   const user = await requireAuth("/login?redirectTo=%2Fmessages");
   if (user.role === "ADMIN") redirect("/admin");
+  if (user.role === "TEACHER" && user.teacherProfile?.applicationStatus !== "APPROVED") redirect("/teacher/pending");
   const conversations = await prisma.conversation.findMany({
     where: user.role === "STUDENT" ? { studentId: user.id } : { teacher: { userId: user.id } },
     orderBy: { updatedAt: "desc" },
