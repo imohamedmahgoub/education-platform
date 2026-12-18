@@ -226,17 +226,13 @@ function RegisterFormFields({
         </label>
 
         <label className={labelClass}>
-          {t.identifier}
-          <input
-            name="identifier"
-            type="text"
-            dir="ltr"
-            autoComplete="username"
-            required
-            placeholder={t.identifierHint}
-            defaultValue={state.values?.identifier}
-            className={inputClass}
-          />
+          {t.email}
+          <input name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} className={inputClass} />
+        </label>
+
+        <label className={labelClass}>
+          {t.phone}
+          <input name="phone" type="tel" dir="ltr" autoComplete="tel" required placeholder={t.phoneHint} defaultValue={state.values?.phone} className={inputClass} />
         </label>
 
         <label className={labelClass}>
@@ -371,7 +367,8 @@ const teacherText = {
     submit: "إرسال طلب الانضمام",
     errors: {
       name: "اكتب اسمك بشكل صحيح.",
-      identifier: "اكتب بريدًا إلكترونيًا أو رقم موبايل مصري صحيحًا.",
+      email: "اكتب بريدًا إلكترونيًا صحيحًا.",
+      phone: "اكتب رقم موبايل مصري صحيحًا.",
       password: "كلمة المرور يجب أن تكون من 8 إلى 128 حرفًا.",
       qualification: "اكتب مؤهلك العلمي.",
       experience: "سنوات الخبرة يجب أن تكون رقمًا من 0 إلى 60.",
@@ -390,7 +387,8 @@ const teacherText = {
     submit: "Submit application",
     errors: {
       name: "Enter a valid name.",
-      identifier: "Enter a valid email or Egyptian mobile number.",
+      email: "Enter a valid email address.",
+      phone: "Enter a valid Egyptian mobile number.",
       password: "Password must be 8 to 128 characters.",
       qualification: "Enter your academic qualification.",
       experience: "Experience must be a number from 0 to 60.",
@@ -440,16 +438,13 @@ export function TeacherRegisterForm({
         </label>
 
         <label className={labelClass}>
-          {authText[language].identifier}
-          <input
-            name="identifier"
-            type="text"
-            dir="ltr"
-            autoComplete="username"
-            required
-            placeholder={authText[language].identifierHint}
-            className={inputClass}
-          />
+          {authText[language].email}
+          <input name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254} className={inputClass} />
+        </label>
+
+        <label className={labelClass}>
+          {authText[language].phone}
+          <input name="phone" type="tel" dir="ltr" autoComplete="tel" required placeholder={authText[language].phoneHint} className={inputClass} />
         </label>
 
         <label className={labelClass}>
