@@ -16,15 +16,19 @@ const MAX_IMAGE_DIMENSION = 512;
 export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props) {
   const isArabic = language === "ar";
   const inputRef = useRef<HTMLInputElement>(null);
-  const [previewUrl, setPreviewUrl] = useState(avatarUrl);
+  const [previewState, setPreviewState] = useState({
+    avatarUrl,
+    previewUrl: avatarUrl,
+  });
+  const previewUrl = previewState.previewUrl;
+
+  if (previewState.avatarUrl !== avatarUrl) {
+    setPreviewState({ avatarUrl, previewUrl: avatarUrl });
+  }
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
-  useEffect(() => {
-    setPreviewUrl(avatarUrl);
-  }, [avatarUrl]);
 
   async function compressImage(file: File): Promise<string> {
     if (!file.type.startsWith("image/")) {
@@ -80,7 +84,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
 
     try {
       const compressed = await compressImage(file);
-      setPreviewUrl(compressed);
+      setPreviewState((current) => ({ ...current, previewUrl: compressed }));
       setPendingImage(compressed);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : (isArabic ? "تعذر تجهيز الصورة." : "Could not prepare the image."));
@@ -102,7 +106,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
         setSuccess(true);
       } catch {
         setError(isArabic ? "حصلت مشكلة أثناء حفظ الصورة. حاول مرة تانية." : "Could not save the photo. Please try again.");
-        setPreviewUrl(avatarUrl);
+        setPreviewState((current) => ({ ...current, previewUrl: avatarUrl }));
         setPendingImage(null);
       }
     });
