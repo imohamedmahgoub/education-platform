@@ -190,6 +190,5 @@ export default async function TeacherDashboardPage() {
         enrolledAt: enrollment.enrolledAt.toISOString(),
       }))}
     />
-    </>
   );
 }
