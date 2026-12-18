@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/guards";
+import { getCurriculum } from "@/lib/curriculum";
+import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
 import SubjectDetailsContent from "./subject-details-content";
 
 export const instant = false;
@@ -40,78 +42,55 @@ async function ResolvedSubjectDetails({ params }: PageProps) {
   if (!student?.studentProfile) redirect("/");
 
   const profile = student.studentProfile;
-
-  const effectiveTrack =
-    profile.track ??
-    (profile.system === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE");
-
-  const subject = await prisma.subject.findUnique({
-    where: { slug: id },
-    include: {
-      curriculum: {
-        where: {
-          stage: profile.stage,
-          grade: profile.grade,
-          AND: [
-            {
-              OR: [
-                { system: "ALL" },
-                { system: profile.system },
-              ],
-            },
-            {
-              OR: [
-                { track: "ALL" },
-                { track: effectiveTrack },
-              ],
-            },
-          ],
-        },
-        select: { id: true },
-        take: 1,
-      },
-      teachers: {
-        where: {
-          applicationStatus: "APPROVED",
-          user: { isActive: true },
-        },
-        select: {
-          id: true,
-          bio: true,
-          avatarUrl: true,
-          user: {
-            select: { name: true },
-          },
-        },
-      },
-      courses: {
-        where: {
-          isPublished: true,
-          stage: profile.stage,
-          grade: profile.grade,
-          teacher: {
+  const [curriculum, subject] = await Promise.all([
+    getCurriculum(),
+    prisma.subject.findUnique({
+      where: { slug: id },
+      include: {
+        teachers: {
+          where: {
             applicationStatus: "APPROVED",
             user: { isActive: true },
           },
-        },
-        include: {
-          teacher: {
-            include: {
-              user: {
-                select: { name: true },
-              },
+          select: {
+            id: true,
+            bio: true,
+            avatarUrl: true,
+            user: {
+              select: { name: true },
             },
           },
-          _count: {
-            select: { lessons: true },
-          },
         },
-        orderBy: { createdAt: "desc" },
+        courses: {
+          where: {
+            isPublished: true,
+            stage: profile.stage,
+            grade: profile.grade,
+            teacher: {
+              applicationStatus: "APPROVED",
+              user: { isActive: true },
+            },
+          },
+          include: {
+            teacher: {
+              include: {
+                user: {
+                  select: { name: true },
+                },
+              },
+            },
+            _count: {
+              select: { lessons: true },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        },
       },
-    },
-  });
+    }),
+  ]);
 
-  const isAvailableForStudent = Boolean(subject?.curriculum.length);
+  const eligibleSubjectSlugs = getEligibleSubjectSlugs(profile, curriculum);
+  const isAvailableForStudent = eligibleSubjectSlugs.includes(id);
 
   return (
     <SubjectDetailsContent
