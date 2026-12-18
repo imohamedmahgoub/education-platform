@@ -64,7 +64,7 @@ export function SavedCoursesContent({ courses }: { courses: SavedCourse[] }) {
                   <Link href={`/courses/${course.id}`} className="rounded-xl bg-[#4338CA] px-4 py-3 text-center text-sm font-bold text-white hover:bg-indigo-700">
                     {isArabic ? "عرض الكورس" : "View Course"}
                   </Link>
-                  <SavedCourseButton courseId={course.id} isSaved returnTo="/saved-courses" />
+                  <SavedCourseButton courseId={course.id} isSaved returnTo="/saved-courses" isArabic={isArabic} />
                 </div>
               </article>
             ))}
