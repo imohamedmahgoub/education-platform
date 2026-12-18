@@ -789,7 +789,7 @@ export default function TeacherDashboardContent(props: Props) {
                         <div className="flex min-w-0 items-start gap-3">
                           <span className="teacher-list-icon session-icon">◷</span>
                           <div className="min-w-0">
-                            <strong className="block">{session.title}</strong>
+                            <strong className="block"><Link href={`#course-management-${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></strong>
                             <small className="block text-slate-500">{session.courseTitle}</small>
                             <small className="block text-slate-500">{formatDateTime(session.startsAt, language)} · {session.durationMinutes} min</small>
                             <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
