@@ -6,6 +6,7 @@ import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
 import { COURSE_ENROLLMENT_MODE } from "@/lib/courses/config";
+import { createNotifications } from "@/lib/notifications";
 
 function read(data: FormData, key: string) {
   return String(data.get(key) ?? "").trim();
@@ -90,7 +91,7 @@ export async function enrollInCourseAction(data: FormData) {
         user: { isActive: true },
       },
     },
-    select: { id: true },
+    select: { id: true, title: true, teacher: { select: { userId: true } } },
   });
 
   if (!course) {
@@ -116,6 +117,29 @@ export async function enrollInCourseAction(data: FormData) {
     } else {
       throw error;
     }
+  }
+
+  if (!alreadyEnrolled) {
+    await createNotifications([
+      {
+        userId: user.id,
+        type: "ENROLLMENT",
+        titleAr: "تم تسجيلك في كورس جديد",
+        titleEn: "You joined a new course",
+        bodyAr: `تم تسجيلك بنجاح في كورس "${course.title}".`,
+        bodyEn: `You have successfully enrolled in "${course.title}".`,
+        link: `/learn/${course.id}`,
+      },
+      {
+        userId: course.teacher.userId,
+        type: "ENROLLMENT",
+        titleAr: "طالب جديد انضم إلى كورسك",
+        titleEn: "A new student joined your course",
+        bodyAr: `قام طالب بالتسجيل في كورس "${course.title}".`,
+        bodyEn: `A student has enrolled in "${course.title}".`,
+        link: "/teacher#students",
+      },
+    ]);
   }
 
   revalidatePath("/student");
