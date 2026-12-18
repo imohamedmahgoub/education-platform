@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
 import CourseDetailsContent from "./course-details-content";
 
 export const instant = false;
@@ -39,36 +40,9 @@ export default async function CourseDetailsPage({
     if (!studentProfile) redirect("/");
   }
 
-  let eligibleSubjectSlugs: string[] = [];
-
-  if (studentProfile) {
-    const effectiveTrack =
-      studentProfile.track ??
-      (studentProfile.stage === "SECONDARY" && studentProfile.grade >= 2
-        ? studentProfile.system === "BACCALAUREATE"
-          ? "MEDICINE"
-          : "SCIENCE"
-        : null);
-
-    const curriculum = await getCurriculum();
-
-    eligibleSubjectSlugs = curriculum
-      .filter((item) => {
-        const matchesStage =
-          item.stage === studentProfile.stage.toLowerCase();
-        const matchesGrade = item.grade === String(studentProfile.grade);
-        const matchesSystem =
-          item.system === "all" ||
-          item.system === studentProfile.system.toLowerCase();
-        const matchesTrack =
-          item.track === "all" ||
-          (effectiveTrack !== null &&
-            item.track === effectiveTrack.toLowerCase());
-
-        return matchesStage && matchesGrade && matchesSystem && matchesTrack;
-      })
-      .map((item) => item.slug);
-  }
+  const eligibleSubjectSlugs = studentProfile
+    ? getEligibleSubjectSlugs(studentProfile, await getCurriculum())
+    : [];
 
   const course = await prisma.course.findFirst({
     where: {
