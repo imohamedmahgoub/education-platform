@@ -122,16 +122,14 @@ export async function requestPasswordResetAction(
   );
   const user = await prisma.user.findUnique({
     where: { email: parsedEmail.value },
-    select: { id: true, name: true, email: true },
+    select: { id: true, name: true, email: true, phone: true, role: true },
   });
 
   // Keep the response identical for existing and unknown accounts.
-  if (!user?.email || !deliveryConfigured) {
-    return { success: true, deliveryConfigured };
-  }
+  if (!user?.email) return { success: true, deliveryConfigured };
 
   const now = new Date();
-  const recentRequests = await prisma.passwordResetToken.count({
+  const recentRequests = await prisma.passwordResetRequest.count({
     where: {
       userId: user.id,
       createdAt: { gte: new Date(now.getTime() - 60 * 60 * 1000) },
@@ -139,8 +137,16 @@ export async function requestPasswordResetAction(
   });
 
   if (recentRequests >= MAX_RESET_REQUESTS_PER_HOUR) {
-    return { success: true };
+    return { success: true, deliveryConfigured };
   }
+
+  await prisma.passwordResetRequest.create({
+    data: { userId: user.id },
+    select: { id: true },
+  });
+
+  // Requests are visible to admins even while outbound email is not configured.
+  if (!deliveryConfigured) return { success: true, deliveryConfigured: false };
 
   // A new request invalidates any earlier active reset link.
   await prisma.passwordResetToken.updateMany({
