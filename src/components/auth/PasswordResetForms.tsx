@@ -52,8 +52,8 @@ export function PasswordResetRequestForm() {
     <AuthShell title={isArabic ? "نسيت كلمة المرور؟" : "Forgot your password?"}>
       <p className="mb-6 text-sm leading-6 text-slate-500">
         {isArabic
-          ? "اكتب البريد الإلكتروني المرتبط بحسابك، وهنبعتلك رابط آمن لإعادة تعيين كلمة المرور لو الحساب موجود."
-          : "Enter the email address associated with your account. If it exists, we’ll send you a secure password reset link."}
+          ? "اكتب البريد الإلكتروني المرتبط بحسابك. لو الحساب موجود، هنسجل طلب الاستعادة وتقدر الإدارة تتابعه."
+          : "Enter the email address associated with your account. If it exists, your reset request will be recorded for the admin team."}
       </p>
       {state.error === "email" && (
         <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
@@ -64,8 +64,8 @@ export function PasswordResetRequestForm() {
         <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
           {state.deliveryConfigured === false
             ? (isArabic
-                ? "الفلو جاهز، لكن إرسال الإيميلات هيتفعّل بعد ربط دومين EduHub وإعداد Resend."
-                : "The reset flow is ready. Email delivery will be enabled after EduHub’s domain and Resend are configured.")
+                ? "تم تسجيل طلبك بنجاح. فريق الإدارة هيقدر يشوف بيانات التواصل ويتابع الطلب. إرسال رابط التغيير بالبريد هيتفعّل بعد إعداد خدمة البريد."
+                : "Your request has been recorded. The admin team can review your contact details. Email reset links will be enabled after email delivery is configured.")
             : (isArabic
                 ? "لو البريد مرتبط بحساب، هيوصلك رابط إعادة التعيين. راجع صندوق الوارد والرسائل غير المرغوب فيها."
                 : "If an account is associated with that email, a reset link will arrive shortly. Check your inbox and spam folder.")}
