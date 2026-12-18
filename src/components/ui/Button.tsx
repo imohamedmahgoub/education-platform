@@ -9,7 +9,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-white hover:bg-primary-light",
-  secondary: "bg-secondary text-white hover:bg-[#008F8F]",
+  secondary: "bg-secondary text-white hover:bg-secondary/90",
   outline: "border border-border bg-white text-primary hover:border-secondary",
   ghost: "bg-transparent text-primary hover:bg-surface-secondary",
 };
