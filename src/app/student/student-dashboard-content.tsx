@@ -51,6 +51,7 @@ type Props = {
   track: string | null;
   courses: Course[];
   subjects: Subject[];
+  unreadNotificationsCount: number;
   onLogout: () => Promise<void>;
 };
 
@@ -112,6 +113,7 @@ const content = {
     email: "البريد الإلكتروني",
     phone: "رقم الهاتف",
     welcomeBack: "نورت EduHub",
+    notifications: "الإشعارات",
   },
   en: {
     home: "Home",
@@ -170,6 +172,7 @@ const content = {
     email: "Email",
     phone: "Phone",
     welcomeBack: "Welcome to EduHub",
+    notifications: "Notifications",
   },
 };
 
@@ -186,6 +189,7 @@ export default function StudentDashboardContent({
   track,
   courses,
   subjects,
+  unreadNotificationsCount,
   onLogout,
 }: Props) {
   const { language } = useLanguage();
@@ -227,6 +231,10 @@ export default function StudentDashboardContent({
           </nav>
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
+            <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#14213D] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <span aria-hidden="true">♧</span>
+              {unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}</span>}
+            </Link>
             <form action={onLogout}>
               <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4">
                 {t.logout}
