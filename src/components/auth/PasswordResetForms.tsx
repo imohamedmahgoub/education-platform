@@ -91,8 +91,8 @@ export function PasswordResetRequestForm() {
           className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
         >
           {pending
-            ? (isArabic ? "جارٍ الإرسال..." : "Sending...")
-            : (isArabic ? "إرسال رابط إعادة التعيين" : "Send reset link")}
+            ? (isArabic ? "جارٍ إرسال الطلب..." : "Submitting...")
+            : (isArabic ? "إرسال طلب استعادة كلمة المرور" : "Submit password reset request")}
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-slate-500">
