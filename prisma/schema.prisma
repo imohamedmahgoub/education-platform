@@ -47,6 +47,11 @@ enum SubjectCategory {
   ACTIVITY
 }
 
+enum PasswordResetRequestStatus {
+  PENDING
+  REVIEWED
+}
+
 enum LiveSessionStatus {
   SCHEDULED
   LIVE
@@ -74,6 +79,7 @@ model User {
   lessonProgress     LessonProgress[]
   notifications      Notification[]
   passwordResetTokens PasswordResetToken[]
+  passwordResetRequests PasswordResetRequest[]
 }
 
 model StudentProfile {
@@ -251,6 +257,18 @@ model PasswordResetToken {
 
   @@index([userId, createdAt])
   @@index([expiresAt])
+}
+
+model PasswordResetRequest {
+  id        String                      @id @default(cuid())
+  userId    String
+  user      User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    PasswordResetRequestStatus  @default(PENDING)
+  createdAt DateTime                    @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model AdminAuditLog {
