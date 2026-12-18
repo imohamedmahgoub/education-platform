@@ -19,6 +19,7 @@ import {
   deleteLiveSessionAction,
   deleteStudentAction,
   updateUserActiveStatusAction,
+  markPasswordResetRequestReviewedAction,
 } from "@/lib/auth/admin-actions";
 
 type Stats = {
@@ -96,12 +97,20 @@ type AuditLog = {
   action: string; entityType: string; entityId: string | null;
   description: string; createdAt: string;
 };
+type PasswordResetRequest = {
+  id: string;
+  status: string;
+  createdAt: string;
+  reviewedAt: string | null;
+  user: { name: string; email: string | null; phone: string | null; role: string };
+};
 type Props = {
   initialTab: string;
   auditLogs: AuditLog[];
   stats: Stats; applications: Application[]; teachers: Teacher[];
   users: User[]; subjects: Subject[]; curriculumEntries: CurriculumEntry[]; courses: Course[];
   liveSessions: LiveSession[];
+  passwordResetRequests: PasswordResetRequest[];
 };
 
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10";
@@ -307,6 +316,7 @@ export default function AdminContent(props: Props) {
     { key: "curriculum", label: t("إدارة المنهج", "Curriculum"), icon: "▦" },
     { key: "courses", label: t("الكورسات", "Courses"), icon: "▣" },
     { key: "sessions", label: t("المحاضرات المباشرة", "Live sessions"), icon: "◉" },
+    { key: "password-resets", label: t("طلبات استعادة كلمة المرور", "Password reset requests"), icon: "↻" },
     { key: "reports", label: t("التقارير والتصدير", "Reports & export"), icon: "▥" },
     { key: "activity", label: t("سجل النشاط", "Activity log"), icon: "◷" },
   ];
@@ -649,6 +659,55 @@ export default function AdminContent(props: Props) {
                 </article>)}
               </div>
               <p className="mt-4 text-xs text-slate-400">{t("ملاحظة: تقرير المستخدمين يعرض أحدث 300 حساب محمّل في لوحة الإدارة.", "Note: The users report contains the latest 300 accounts loaded in the admin dashboard.")}</p>
+            </>}
+
+            {tab === "password-resets" && <>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-black">{t("طلبات استعادة كلمة المرور", "Password reset requests")}</h2>
+                  <p className="mt-1 text-xs text-slate-400">{t("بيانات الطالب ووقت الطلب لمتابعة الحالات من لوحة الإدارة.", "Student contact details and request time for admin follow-up.")}</p>
+                </div>
+                <span className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{props.passwordResetRequests.filter(request => request.status === "PENDING").length} {t("طلب مفتوح", "open requests")}</span>
+              </div>
+              <div className={`${panel} overflow-hidden`}>
+                {props.passwordResetRequests.length === 0 ? (
+                  <Empty>{t("لا توجد طلبات استعادة كلمة مرور حتى الآن.", "There are no password reset requests yet.")}</Empty>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[760px] text-start">
+                      <thead className={tableHead}><tr>
+                        <th className={cell}>{t("الطالب", "User")}</th>
+                        <th className={cell}>{t("البريد الإلكتروني", "Email")}</th>
+                        <th className={cell}>{t("رقم الهاتف", "Phone")}</th>
+                        <th className={cell}>{t("نوع الحساب", "Role")}</th>
+                        <th className={cell}>{t("وقت الطلب", "Requested at")}</th>
+                        <th className={cell}>{t("الحالة", "Status")}</th>
+                        <th className={cell}>{t("إجراء", "Action")}</th>
+                      </tr></thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {props.passwordResetRequests.map(request => (
+                          <tr key={request.id} className="hover:bg-slate-50/70">
+                            <td className={cell}><span className="font-bold text-slate-800">{request.user.name}</span></td>
+                            <td className={cell} dir="ltr">{request.user.email ?? "—"}</td>
+                            <td className={cell} dir="ltr">{request.user.phone ?? "—"}</td>
+                            <td className={cell}>{request.user.role === "TEACHER" ? t("مدرس", "Teacher") : t("طالب", "Student")}</td>
+                            <td className={cell}>{new Date(request.createdAt).toLocaleString(ar ? "ar-EG" : "en-US")}</td>
+                            <td className={cell}><Status value={request.status} ar={ar} /></td>
+                            <td className={cell}>
+                              {request.status === "PENDING" ? (
+                                <form action={markPasswordResetRequestReviewedAction}>
+                                  <input type="hidden" name="requestId" value={request.id} />
+                                  <button className={primary}>{t("تمت المراجعة", "Mark reviewed")}</button>
+                                </form>
+                              ) : <span className="text-xs font-semibold text-slate-400">{t("تمت المراجعة", "Reviewed")}</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </>}
 
             {tab === "activity" && <>
