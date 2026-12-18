@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
@@ -142,10 +141,6 @@ async function StudentDashboard() {
   );
 
   return (
-    <>
-    <div className="mx-auto flex w-full max-w-7xl justify-end px-4 pt-4 sm:px-6">
-      <Link href="/notifications" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700">🔔 الإشعارات / Notifications</Link>
-    </div>
     <StudentDashboardContent
       studentName={student.name}
       email={student.email ?? ""}
@@ -168,7 +163,6 @@ async function StudentDashboard() {
       }))}
       onLogout={logoutAction}
     />
-    </>
   );
 }
 
