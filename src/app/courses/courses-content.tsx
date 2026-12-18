@@ -39,7 +39,6 @@ type CoursesPageProps = {
   studentStage: string | null;
   studentGrade: string | null;
   initialSearch: string;
-  savedCourseIds: string[];
 };
 
 export default function CoursesPage({
