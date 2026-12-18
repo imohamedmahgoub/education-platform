@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { getEffectiveStudentTrack, getEligibleCurriculumItems } from "@/lib/student-curriculum";
 import { logoutAction } from "@/lib/auth/actions";
 import StudentDashboardContent from "./student-dashboard-content";
 
@@ -62,26 +63,8 @@ async function StudentDashboard() {
 
   const stage = profile.stage.toLowerCase();
   const system = profile.system.toLowerCase();
-
-  const effectiveTrack =
-    profile.track ??
-    (profile.stage === "SECONDARY" && profile.grade >= 2
-      ? profile.system === "BACCALAUREATE"
-        ? "MEDICINE"
-        : "SCIENCE"
-      : null);
-
-  const track = effectiveTrack?.toLowerCase() ?? null;
-
-  const subjects = curriculum.filter((item) => {
-    const matchesStage = item.stage === stage;
-    const matchesGrade = item.grade === String(profile.grade);
-    const matchesSystem = item.system === "all" || item.system === system;
-    const matchesTrack =
-      item.track === "all" || (track !== null && item.track === track);
-
-    return matchesStage && matchesGrade && matchesSystem && matchesTrack;
-  });
+  const track = getEffectiveStudentTrack(profile)?.toLowerCase() ?? null;
+  const subjects = getEligibleCurriculumItems(profile, curriculum);
 
   const courseIds = student.enrollments.map(({ course }) => course.id);
   const progressRecords = courseIds.length
