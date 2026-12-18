@@ -44,6 +44,14 @@ export default async function CoursesPage({
     eligibleSubjectSlugs = getEligibleSubjectSlugs(profile, await getCurriculum());
   }
 
+  const savedRecords = user.role === "STUDENT"
+    ? await prisma.savedCourse.findMany({
+        where: { studentId: user.id },
+        select: { courseId: true },
+      })
+    : [];
+  const savedCourseIds = new Set(savedRecords.map((item) => item.courseId));
+
   const courseRecords = await prisma.course.findMany({
     where: {
       isPublished: true,
@@ -131,6 +139,7 @@ export default async function CoursesPage({
           user.role === "STUDENT" && "enrollments" in course
             ? course.enrollments.length > 0
             : false,
+        isSaved: savedCourseIds.has(course.id),
       }))}
       subjects={Array.from(subjectsBySlug.values()).sort((a, b) =>
         a.ar.localeCompare(b.ar, "ar"),
@@ -140,6 +149,7 @@ export default async function CoursesPage({
       studentStage={studentStage?.toLowerCase() ?? null}
       studentGrade={studentGrade === null ? null : String(studentGrade)}
       initialSearch={search}
+      savedCourseIds={Array.from(savedCourseIds)}
     />
   );
 }
