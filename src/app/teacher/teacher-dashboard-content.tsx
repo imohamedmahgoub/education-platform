@@ -495,6 +495,8 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="teacher-topbar-title">{t.dashboard}</div>
           </div>
 <div className="flex items-center gap-3">
+            <Link href="/messages" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-indigo-700">{isArabic ? "الرسائل" : "Messages"}</Link>
+            <Link href="/teacher/reviews" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-indigo-700">{isArabic ? "التقييمات" : "Reviews"}</Link>
             <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <span aria-hidden="true">🔔</span>
               {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
