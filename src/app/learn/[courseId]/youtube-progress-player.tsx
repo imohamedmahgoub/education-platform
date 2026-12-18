@@ -61,6 +61,7 @@ export default function YouTubeProgressPlayer({
 }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const callbacksRef = useRef({ onProgress, onComplete });
+  const initialPlaybackRef = useRef({ resumePosition, completed });
 
   callbacksRef.current = { onProgress, onComplete };
 
@@ -97,8 +98,9 @@ export default function YouTubeProgressPlayer({
         },
         events: {
           onReady: (event) => {
-            if (resumePosition > 0 && !completed) {
-              event.target.seekTo(resumePosition, true);
+            const initialPlayback = initialPlaybackRef.current;
+            if (initialPlayback.resumePosition > 0 && !initialPlayback.completed) {
+              event.target.seekTo(initialPlayback.resumePosition, true);
             }
           },
           onStateChange: (event) => {
@@ -151,7 +153,7 @@ export default function YouTubeProgressPlayer({
       clearProgressInterval();
       player?.destroy();
     };
-  }, [videoId, resumePosition, completed]);
+  }, [videoId]);
 
   return (
     <div
