@@ -30,7 +30,7 @@ function hashToken(token: string) {
 
 function getAppUrl() {
   const configuredUrl = process.env.APP_URL?.trim();
-  if (configuredUrl) return configuredUrl.replace(/\\/+$/, "");
+  if (configuredUrl) return configuredUrl.replace(/\/+$/, "");
 
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
 
@@ -80,24 +80,28 @@ async function sendPasswordResetEmail({
     ? `أهلاً ${name}، لإعادة تعيين كلمة المرور افتح الرابط التالي خلال 30 دقيقة: ${resetUrl} إذا لم تطلب ذلك فتجاهل الرسالة.`
     : `Hello ${name}, reset your password within 30 minutes using this link: ${resetUrl}. If you did not request this, ignore this email.`;
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": idempotencyKey,
-    },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject,
-      html,
-      text,
-    }),
-    cache: "no-store",
-  });
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        subject,
+        html,
+        text,
+      }),
+      cache: "no-store",
+    });
 
-  return response.ok;
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function requestPasswordResetAction(
