@@ -73,6 +73,9 @@ model User {
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
   notifications Notification[]
+  courseReviews CourseReview[]
+  sentMessages Message[]
+  studentConversations Conversation[] @relation("ConversationStudent")
 }
 
 model StudentProfile {
@@ -97,6 +100,7 @@ model TeacherProfile {
 
   subjects Subject[]
   courses  Course[]
+  conversations Conversation[] @relation("ConversationTeacher")
 }
 
 model Subject {
@@ -149,6 +153,8 @@ model Course {
   lessons      Lesson[]
   liveSessions LiveSession[]
   enrollments  Enrollment[]
+  reviews      CourseReview[]
+  conversations Conversation[]
 
   @@index([teacherId])
   @@index([subjectId])
@@ -207,6 +213,8 @@ model Enrollment {
   course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   enrolledAt DateTime @default(now())
 
+  review CourseReview?
+
   @@unique([studentId, courseId])
 }
 
@@ -253,4 +261,54 @@ model AdminAuditLog {
   @@index([createdAt])
   @@index([actorId])
   @@index([entityType, entityId])
+}
+
+
+model CourseReview {
+  id           String     @id @default(cuid())
+  courseId     String
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId    String
+  student      User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrollmentId String     @unique
+  enrollment   Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  rating       Int
+  comment      String?
+  isVisible    Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([studentId, courseId])
+  @@index([courseId, isVisible, createdAt])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId String
+  student   User     @relation("ConversationStudent", fields: [studentId], references: [id], onDelete: Cascade)
+  teacherId String
+  teacher   TeacherProfile @relation("ConversationTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  messages  Message[]
+
+  @@unique([courseId, studentId, teacherId])
+  @@index([studentId, updatedAt])
+  @@index([teacherId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content        String
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId, readAt])
 }
