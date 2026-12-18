@@ -158,6 +158,7 @@ async function StudentDashboard() {
       system={system}
       track={track}
       courses={courses}
+      unreadNotificationsCount={unreadNotificationsCount}
       subjects={subjects.map((subject) => ({
         slug: subject.slug,
         ar: subject.ar,
