@@ -16,6 +16,7 @@ const MAX_RESET_REQUESTS_PER_HOUR = 3;
 
 export type PasswordResetRequestState = {
   success?: boolean;
+  deliveryConfigured?: boolean;
   error?: "email";
 };
 
@@ -116,17 +117,17 @@ export async function requestPasswordResetAction(
     return { error: "email" };
   }
 
+  const deliveryConfigured = Boolean(
+    process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL
+  );
   const user = await prisma.user.findUnique({
     where: { email: parsedEmail.value },
     select: { id: true, name: true, email: true },
   });
 
-  // Always return the same result whether the account exists or not.
-  if (!user?.email) return { success: true };
-
-  // Do not create unusable reset tokens while email delivery is not configured.
-  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
-    return { success: true };
+  // Keep the response identical for existing and unknown accounts.
+  if (!user?.email || !deliveryConfigured) {
+    return { success: true, deliveryConfigured };
   }
 
   const now = new Date();
@@ -140,6 +141,12 @@ export async function requestPasswordResetAction(
   if (recentRequests >= MAX_RESET_REQUESTS_PER_HOUR) {
     return { success: true };
   }
+
+  // A new request invalidates any earlier active reset link.
+  await prisma.passwordResetToken.updateMany({
+    where: { userId: user.id, usedAt: null },
+    data: { usedAt: now },
+  });
 
   const token = randomBytes(32).toString("base64url");
   const tokenRecord = await prisma.passwordResetToken.create({
@@ -163,10 +170,13 @@ export async function requestPasswordResetAction(
   });
 
   if (!sent) {
-    await prisma.passwordResetToken.delete({ where: { id: tokenRecord.id } });
+    await prisma.passwordResetToken.update({
+      where: { id: tokenRecord.id },
+      data: { usedAt: new Date() },
+    });
   }
 
-  return { success: true };
+  return { success: true, deliveryConfigured: true };
 }
 
 export async function resetPasswordAction(
