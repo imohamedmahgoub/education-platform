@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "../../language-provider";
 import { submitCourseReviewAction } from "@/lib/auth/course-review-actions";
 
@@ -8,6 +9,7 @@ type Review = { id: string; rating: number; comment: string | null; studentName:
 export default function CourseReviewSection({ courseId, reviews, average, count, canReview, existingRating }: {
   courseId: string; reviews: Review[]; average: number; count: number; canReview: boolean; existingRating: number | null;
 }) {
+  const router = useRouter();
   const [rating, setRating] = useState(existingRating ?? 5);
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState("");
@@ -19,6 +21,7 @@ export default function CourseReviewSection({ courseId, reviews, average, count,
     const result = await submitCourseReviewAction({ courseId, rating, comment });
     setBusy(false);
     setStatus(result.success ? (ar ? "تم حفظ تقييمك." : "Your review has been saved.") : (ar ? "تعذر حفظ التقييم. تأكد من تسجيلك في الكورس." : "Could not save the review. Make sure you are enrolled."));
+    if (result.success) router.refresh();
   }
   return <section className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm sm:p-8">
     <div className="flex flex-wrap items-center justify-between gap-3">
