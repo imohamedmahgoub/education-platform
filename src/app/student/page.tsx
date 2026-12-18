@@ -21,6 +21,15 @@ async function StudentDashboard() {
     include: {
       studentProfile: true,
       enrollments: {
+        where: {
+          course: {
+            isPublished: true,
+            teacher: {
+              applicationStatus: "APPROVED",
+              user: { isActive: true },
+            },
+          },
+        },
         orderBy: { enrolledAt: "desc" },
         include: {
           course: {
