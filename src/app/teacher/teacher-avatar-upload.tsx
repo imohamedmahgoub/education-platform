@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import type { ChangeEvent } from "react";
 import { updateTeacherAvatarAction } from "@/lib/auth/teacher-profile-actions";
 
@@ -113,7 +113,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
   }
 
   function cancelPhoto() {
-    setPreviewUrl(avatarUrl);
+    setPreviewState((current) => ({ ...current, previewUrl: avatarUrl }));
     setPendingImage(null);
     setError("");
     setSuccess(false);
