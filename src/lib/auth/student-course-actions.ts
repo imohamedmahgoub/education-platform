@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
 import { COURSE_ENROLLMENT_MODE } from "@/lib/courses/config";
 import { createNotifications } from "@/lib/notifications";
 
@@ -51,31 +52,10 @@ export async function enrollInCourseAction(data: FormData) {
     redirect("/");
   }
 
-  const effectiveTrack =
-    student.track ??
-    (student.stage === "SECONDARY" && student.grade >= 2
-      ? student.system === "BACCALAUREATE"
-        ? "MEDICINE"
-        : "SCIENCE"
-      : null);
-
-  const curriculum = await getCurriculum();
-
-  const eligibleSubjectSlugs = curriculum
-    .filter((item) => {
-      const matchesStage = item.stage === student.stage.toLowerCase();
-      const matchesGrade = item.grade === String(student.grade);
-      const matchesSystem =
-        item.system === "all" ||
-        item.system === student.system.toLowerCase();
-      const matchesTrack =
-        item.track === "all" ||
-        (effectiveTrack !== null &&
-          item.track === effectiveTrack.toLowerCase());
-
-      return matchesStage && matchesGrade && matchesSystem && matchesTrack;
-    })
-    .map((item) => item.slug);
+  const eligibleSubjectSlugs = getEligibleSubjectSlugs(
+    student,
+    await getCurriculum(),
+  );
 
   const course = await prisma.course.findFirst({
     where: {
@@ -147,8 +127,6 @@ export async function enrollInCourseAction(data: FormData) {
   revalidatePath(`/courses/${courseId}`);
 
   redirect(
-    `/courses/${courseId}?enrollment=${
-      alreadyEnrolled ? "already" : "success"
-    }`,
+    `/courses/${courseId}?enrollment=${alreadyEnrolled ? "already" : "success"}`,
   );
 }

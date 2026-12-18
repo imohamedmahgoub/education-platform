@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
@@ -23,6 +24,7 @@ type Course = {
 
 type UpcomingSession = {
   id: string;
+  courseId: string;
   title: string;
   courseTitle: string;
   startsAt: string;
@@ -193,6 +195,7 @@ export default function StudentDashboardContent({
   onLogout,
 }: Props) {
   const { language } = useLanguage();
+  const router = useRouter();
   const t = content[language];
   const isArabic = language === "ar";
 
@@ -280,19 +283,19 @@ export default function StudentDashboardContent({
             { label: t.subjectsCount, value: subjects.length, detail: t.mySubjects, icon: "📖", tone: "bg-emerald-50 text-emerald-700" },
             { label: t.sessionsCount, value: upcomingSessions.length, detail: t.upcomingSessions, icon: "🗓️", tone: "bg-orange-50 text-orange-700" },
           ].map((stat) => (
-            <Card key={stat.label} padding="sm" className="flex min-h-[126px] items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_22px_rgba(20,33,61,0.045)] sm:gap-4 sm:p-5">
+            <Link key={stat.label} href={stat.label === t.enrolledCourses || stat.label === t.lessonsCount ? "#my-courses" : stat.label === t.subjectsCount ? "#my-subjects" : "#upcoming-sessions"} className="block rounded-2xl outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><Card padding="sm" className="flex min-h-[126px] h-full items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_22px_rgba(20,33,61,0.045)] transition-shadow hover:shadow-[0_12px_28px_rgba(20,33,61,0.09)] sm:gap-4 sm:p-5">
               <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${stat.tone}`}>{stat.icon}</div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-slate-500 sm:text-sm">{stat.label}</p>
                 <p className="mt-1 text-2xl font-black leading-none text-primary sm:text-3xl">{stat.value}</p>
                 <p className="mt-1.5 line-clamp-1 text-[11px] text-slate-400 sm:text-xs">{stat.detail}</p>
               </div>
-            </Card>
+            </Card></Link>
           ))}
         </section>
 
         <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-          <section className="dashboard-enter dashboard-delay-2 min-w-0 lg:col-span-7">
+          <section id="my-courses" className="dashboard-enter dashboard-delay-2 min-w-0 scroll-mt-24 lg:col-span-7">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div>
                 <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
@@ -312,7 +315,7 @@ export default function StudentDashboardContent({
             ) : (
               <div className="space-y-4">
                 {courses.map((course) => (
-                  <Card key={course.id} padding="none" className="overflow-hidden rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,33,61,0.09)]">
+                  <Link key={course.id} href={`/learn/${course.id}`} className="block rounded-2xl outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><Card padding="none" className="overflow-hidden rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] transition hover:shadow-[0_14px_34px_rgba(20,33,61,0.09)]">
                     <div className="flex gap-4 p-4 sm:p-5">
                       <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#F0F5FA] text-3xl sm:h-16 sm:w-16">{course.subjectIcon}</div>
                       <div className="min-w-0 flex-1">
@@ -349,18 +352,18 @@ export default function StudentDashboardContent({
                         </div>
                         <p className="mt-1.5 text-[11px] text-slate-400">{course.completedLessonCount} {t.completedLessons} / {course.lessonCount}</p>
                       </div>
-                      <Link href={`/learn/${course.id}`} className="inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#0D9488]">
+                      <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-5 py-2.5 text-sm font-extrabold text-white">
                         {t.continueLearning}
-                      </Link>
+                      </span>
                     </div>
-                  </Card>
+                  </Card></Link>
                 ))}
               </div>
             )}
           </section>
 
           <aside className="dashboard-enter dashboard-delay-3 space-y-8 lg:col-span-5">
-            <section>
+            <section id="upcoming-sessions" className="scroll-mt-24">
               <div className="mb-5">
                 <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">{t.overview}</p>
                 <h2 className="text-2xl font-black text-primary">{t.upcomingSessions}</h2>
@@ -371,9 +374,9 @@ export default function StudentDashboardContent({
               ) : (
                 <div className="space-y-3">
                   {upcomingSessions.map((session) => (
-                    <Card key={session.id} padding="sm" className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
+                    <Card key={session.id} padding="sm" role="link" tabIndex={0} aria-label={session.title} onClick={(event) => { if ((event.target as HTMLElement).closest("a")) return; router.push(`/learn/${session.courseId}`); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/learn/${session.courseId}`); } }} className="cursor-pointer rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] outline-none transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-secondary">
                       <p className="text-[11px] font-extrabold text-secondary">{session.courseTitle}</p>
-                      <h3 className="mt-1 font-extrabold leading-5 text-primary">{session.title}</h3>
+                      <h3 className="mt-1 font-extrabold leading-5 text-primary"><Link href={`/learn/${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></h3>
                       <p className="mt-2 text-xs leading-5 text-slate-500">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
                       <p className="mt-1 text-xs text-slate-400">{session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}</p>
                       {session.meetingUrl && (
@@ -412,7 +415,7 @@ export default function StudentDashboardContent({
           </aside>
         </div>
 
-        <section className="dashboard-enter dashboard-delay-4 mt-12">
+        <section id="my-subjects" className="dashboard-enter dashboard-delay-4 mt-12 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>

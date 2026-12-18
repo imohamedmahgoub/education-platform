@@ -302,7 +302,7 @@ export default function AdminContent(props: Props) {
   const tabs = [
     { key: "overview", label: t("نظرة عامة", "Overview"), icon: "⌂" },
     { key: "teachers", label: t("المدرسون", "Teachers"), icon: "♙" },
-    { key: "users", label: t("المستخدمون", "Users"), icon: "♧" },
+    { key: "users", label: t("الطلاب", "Students"), icon: "♧" },
     { key: "subjects", label: t("المواد الدراسية", "Subjects"), icon: "▤" },
     { key: "curriculum", label: t("إدارة المنهج", "Curriculum"), icon: "▦" },
     { key: "courses", label: t("الكورسات", "Courses"), icon: "▣" },
@@ -375,9 +375,9 @@ export default function AdminContent(props: Props) {
   const maxContent = Math.max(props.stats.subjects, props.stats.courses, props.stats.sessions, 1);
 
   const recentItems = [
-    ...props.users.slice(0, 4).map(x => ({ id: `u-${x.id}`, title: x.name, detail: t("مستخدم جديد", "New user"), date: x.createdAt, icon: "♙" })),
-    ...props.courses.slice(0, 4).map(x => ({ id: `c-${x.id}`, title: x.title, detail: t("كورس مضاف", "Course added"), date: x.createdAt, icon: "▤" })),
-    ...props.liveSessions.slice(0, 4).map(x => ({ id: `s-${x.id}`, title: x.title, detail: t("محاضرة", "Live session"), date: x.startsAt, icon: "◉" })),
+    ...props.users.slice(0, 4).map(x => ({ id: `u-${x.id}`, title: x.name, detail: t("مستخدم جديد", "New user"), date: x.createdAt, icon: "♙", tab: "users" })),
+    ...props.courses.slice(0, 4).map(x => ({ id: `c-${x.id}`, title: x.title, detail: t("كورس مضاف", "Course added"), date: x.createdAt, icon: "▤", tab: "courses" })),
+    ...props.liveSessions.slice(0, 4).map(x => ({ id: `s-${x.id}`, title: x.title, detail: t("محاضرة", "Live session"), date: x.startsAt, icon: "◉", tab: "sessions" })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 6);
 
   function changeTab(key: string) {
@@ -475,7 +475,7 @@ export default function AdminContent(props: Props) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {stats.map((item, index) => (
-                  <div key={item.label} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-lg`}>
+                  <button type="button" key={item.label} onClick={() => changeTab(["users", "users", "teachers", "teachers", "courses", "courses"][index])} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2`}>
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="text-xs font-bold text-slate-500">{item.label}</p>
@@ -485,7 +485,7 @@ export default function AdminContent(props: Props) {
                       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black ${item.tone}`}>{item.icon}</div>
                     </div>
                     <div className={`absolute bottom-0 h-[3px] w-0 bg-[#0FBAA6] transition-all duration-300 group-hover:w-full ${index % 2 ? "right-0" : "left-0"}`} />
-                  </div>
+                  </button>
                 ))}
               </div>
 
@@ -530,11 +530,11 @@ export default function AdminContent(props: Props) {
                   <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-[11px] font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
                 </div>
                 {recentItems.length === 0 ? <Empty>{t("لا توجد بيانات حتى الآن", "No records yet")}</Empty> : recentItems.map(x => (
-                  <div key={x.id} className="flex items-center gap-3 border-b border-slate-50 px-5 py-3.5 last:border-0 sm:px-6">
+                  <button type="button" key={x.id} onClick={() => changeTab(x.tab)} className="flex w-full items-center gap-3 border-b border-slate-50 px-5 py-3.5 text-start transition hover:bg-slate-50 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary sm:px-6">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-600">{x.icon}</div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{x.title}</p><p className="mt-0.5 text-xs text-slate-400">{x.detail}</p></div>
                     <time className="shrink-0 text-[11px] text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG" : "en-US")}</time>
-                  </div>
+                  </button>
                 ))}
               </div>
             </>}

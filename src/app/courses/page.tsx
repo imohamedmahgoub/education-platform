@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
 import { COURSE_ENROLLMENT_MODE } from "@/lib/courses/config";
 import CoursesContent from "./courses-content";
 
@@ -40,32 +41,7 @@ export default async function CoursesPage({
 
     studentStage = profile.stage;
     studentGrade = profile.grade;
-
-    const effectiveTrack =
-      profile.track ??
-      (profile.stage === "SECONDARY" && profile.grade >= 2
-        ? profile.system === "BACCALAUREATE"
-          ? "MEDICINE"
-          : "SCIENCE"
-        : null);
-
-    const curriculum = await getCurriculum();
-
-    eligibleSubjectSlugs = curriculum
-      .filter((item) => {
-        const matchesStage = item.stage === profile.stage.toLowerCase();
-        const matchesGrade = item.grade === String(profile.grade);
-        const matchesSystem =
-          item.system === "all" ||
-          item.system === profile.system.toLowerCase();
-        const matchesTrack =
-          item.track === "all" ||
-          (effectiveTrack !== null &&
-            item.track === effectiveTrack.toLowerCase());
-
-        return matchesStage && matchesGrade && matchesSystem && matchesTrack;
-      })
-      .map((item) => item.slug);
+    eligibleSubjectSlugs = getEligibleSubjectSlugs(profile, await getCurriculum());
   }
 
   const courseRecords = await prisma.course.findMany({
