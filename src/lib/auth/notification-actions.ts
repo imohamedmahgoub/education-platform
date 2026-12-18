@@ -16,6 +16,8 @@ export async function markNotificationReadAction(data: FormData) {
   });
 
   revalidatePath("/notifications");
+  revalidatePath("/student");
+  revalidatePath("/teacher");
 }
 
 export async function markAllNotificationsReadAction() {
