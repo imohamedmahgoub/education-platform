@@ -6,6 +6,7 @@ import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
 import { saveLessonProgressAction } from "@/lib/auth/student-learning-actions";
+import YouTubeProgressPlayer from "./youtube-progress-player";
 
 type Lesson = {
   id: string;
@@ -47,7 +48,7 @@ function getVideoSource(url: string) {
     if (host === "youtu.be") {
       const videoId = parsed.pathname.split("/").filter(Boolean)[0];
       if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-        return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${videoId}` };
+        return { type: "youtube" as const, videoId };
       }
     }
 
@@ -224,6 +225,18 @@ export default function CoursePlayer({ course, progress }: Props) {
                     <span className="text-5xl">🎬</span>
                     <p className="text-sm font-semibold">{labels.noVideo}</p>
                   </div>
+                ) : video.type === "youtube" ? (
+                  <YouTubeProgressPlayer
+                    key={activeLesson.id}
+                    videoId={video.videoId}
+                    title={activeLesson.title}
+                    resumePosition={resumePosition}
+                    completed={Boolean(activeProgress?.completed)}
+                    onProgress={(seconds) => handleVideoProgress(activeLesson, seconds)}
+                    onComplete={(seconds) => {
+                      void saveProgress(activeLesson, seconds, true).catch(() => undefined);
+                    }}
+                  />
                 ) : video.type === "embed" ? (
                   <iframe
                     key={activeLesson.id}
