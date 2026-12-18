@@ -4,6 +4,20 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 
+type StudentTrack =
+  | "SCIENCE"
+  | "MATH"
+  | "LITERATURE"
+  | "MEDICINE"
+  | "ENGINEERING"
+  | "BUSINESS"
+  | "ARTS";
+
+const isAllowedTrack = (
+  value: string,
+  allowedTracks: readonly StudentTrack[]
+): value is StudentTrack => allowedTracks.includes(value as StudentTrack);
+
 export type StudentProfileState = {
   error?: "name" | "stage" | "grade" | "system" | "track";
   success?: boolean;
@@ -26,31 +40,23 @@ export async function updateStudentProfileAction(
   if (![1, 2, 3].includes(grade)) return { error: "grade" };
 
   let system: "GENERAL" | "BACCALAUREATE" = "GENERAL";
-  let track:
-    | "SCIENCE"
-    | "MATH"
-    | "LITERATURE"
-    | "MEDICINE"
-    | "ENGINEERING"
-    | "BUSINESS"
-    | "ARTS"
-    | null = null;
+  let track: StudentTrack | null = null;
 
   if (stage === "SECONDARY" && grade === 2) {
     if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") {
       return { error: "system" };
     }
     system = systemValue;
-    const allowedTracks =
+    const allowedTracks: readonly StudentTrack[] =
       system === "GENERAL"
         ? ["SCIENCE", "LITERATURE"]
         : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
-    if (!allowedTracks.includes(trackValue)) return { error: "track" };
-    track = trackValue as typeof track;
+    if (!isAllowedTrack(trackValue, allowedTracks)) return { error: "track" };
+    track = trackValue;
   } else if (stage === "SECONDARY" && grade === 3) {
-    const allowedTracks = ["SCIENCE", "MATH", "LITERATURE"];
-    if (!allowedTracks.includes(trackValue)) return { error: "track" };
-    track = trackValue as typeof track;
+    const allowedTracks: readonly StudentTrack[] = ["SCIENCE", "MATH", "LITERATURE"];
+    if (!isAllowedTrack(trackValue, allowedTracks)) return { error: "track" };
+    track = trackValue;
   }
 
   await prisma.$transaction([
