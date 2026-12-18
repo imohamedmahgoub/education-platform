@@ -120,3 +120,25 @@ export async function replyToConversationAction(input: {
   revalidatePath(`/messages/${conversationId}`);
   return { success: true };
 }
+
+export async function startCourseConversationAction(courseId: string) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "STUDENT") return { error: "unauthorized" };
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { studentId_courseId: { studentId: user.id, courseId } },
+    select: { id: true },
+  });
+  if (!enrollment) return { error: "not_enrolled" };
+  const course = await prisma.course.findFirst({
+    where: { id: courseId, isPublished: true, teacher: { applicationStatus: "APPROVED", user: { isActive: true } } },
+    select: { id: true, teacherId: true },
+  });
+  if (!course) return { error: "course_not_found" };
+  const conversation = await prisma.conversation.upsert({
+    where: { courseId_studentId_teacherId: { courseId, studentId: user.id, teacherId: course.teacherId } },
+    create: { courseId, studentId: user.id, teacherId: course.teacherId },
+    update: {},
+  });
+  revalidatePath("/messages");
+  return { conversationId: conversation.id };
+}
