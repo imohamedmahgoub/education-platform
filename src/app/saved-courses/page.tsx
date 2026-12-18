@@ -1,5 +1,7 @@
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { getCurriculum } from "@/lib/curriculum";
+import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
 import { SavedCoursesContent } from "./saved-courses-content";
 
 export const metadata = { title: "Saved Courses | EduHub" };
@@ -7,11 +9,21 @@ export const instant = false;
 
 export default async function SavedCoursesPage() {
   const user = await requireRole("STUDENT", "/", "/login?redirectTo=%2Fsaved-courses");
+  const profile = await prisma.studentProfile.findUnique({
+    where: { userId: user.id },
+    select: { stage: true, grade: true, system: true, track: true },
+  });
+  if (!profile) return <SavedCoursesContent courses={[]} />;
+  const eligibleSubjectSlugs = getEligibleSubjectSlugs(profile, await getCurriculum());
+
   const saved = await prisma.savedCourse.findMany({
     where: {
       studentId: user.id,
       course: {
         isPublished: true,
+        stage: profile.stage,
+        grade: profile.grade,
+        subject: { slug: { in: eligibleSubjectSlugs } },
         teacher: {
           applicationStatus: "APPROVED",
           user: { isActive: true },
