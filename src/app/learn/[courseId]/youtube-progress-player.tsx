@@ -63,7 +63,9 @@ export default function YouTubeProgressPlayer({
   const callbacksRef = useRef({ onProgress, onComplete });
   const initialPlaybackRef = useRef({ resumePosition, completed });
 
-  callbacksRef.current = { onProgress, onComplete };
+  useEffect(() => {
+    callbacksRef.current = { onProgress, onComplete };
+  }, [onProgress, onComplete]);
 
   useEffect(() => {
     let player: YouTubePlayer | null = null;
