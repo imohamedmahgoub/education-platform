@@ -5,6 +5,7 @@ type Props = {
   isSaved: boolean;
   returnTo?: string;
   compact?: boolean;
+  isArabic?: boolean;
 };
 
 export function SavedCourseButton({
@@ -12,6 +13,7 @@ export function SavedCourseButton({
   isSaved,
   returnTo = "/courses",
   compact = false,
+  isArabic = true,
 }: Props) {
   return (
     <form action={toggleSavedCourseAction} className={compact ? "inline-flex" : "w-full"}>
@@ -25,7 +27,9 @@ export function SavedCourseButton({
           : "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#172554] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"}
       >
         {isSaved ? "♥" : "♡"}{" "}
-        {isSaved ? "إزالة من المحفوظات" : "حفظ الكورس"}
+        {isArabic
+          ? isSaved ? "إزالة من المحفوظات" : "حفظ الكورس"
+          : isSaved ? "Remove from saved" : "Save course"}
       </button>
     </form>
   );
