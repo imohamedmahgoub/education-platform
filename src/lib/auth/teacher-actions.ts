@@ -11,7 +11,7 @@ import {
 import { createSession } from "./session";
 
 export type TeacherRegisterState = {
-  error?: "name" | "identifier" | "password" | "bio" | "qualification" | "experience" | "subjects" | "taken";
+  error?: "name" | "email" | "phone" | "password" | "bio" | "qualification" | "experience" | "subjects" | "taken";
 };
 
 function isUniqueViolation(error: unknown) {
@@ -28,7 +28,8 @@ export async function teacherRegisterAction(
   formData: FormData
 ): Promise<TeacherRegisterState> {
   const name = String(formData.get("name") ?? "").trim();
-  const rawIdentifier = String(formData.get("identifier") ?? "");
+  const rawEmail = String(formData.get("email") ?? "");
+  const rawPhone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const bio = String(formData.get("bio") ?? "").trim();
   const qualification = String(formData.get("qualification") ?? "").trim();
@@ -38,8 +39,11 @@ export async function teacherRegisterAction(
 
   if (name.length < 2 || name.length > 80) return { error: "name" };
 
-  const identifier = parseIdentifier(rawIdentifier);
-  if (!identifier) return { error: "identifier" };
+  const parsedEmail = parseIdentifier(rawEmail);
+  if (!parsedEmail || parsedEmail.kind !== "email") return { error: "email" };
+
+  const parsedPhone = parseIdentifier(rawPhone);
+  if (!parsedPhone || parsedPhone.kind !== "phone") return { error: "phone" };
 
   if (
     password.length < PASSWORD_MIN_LENGTH ||
@@ -81,9 +85,8 @@ export async function teacherRegisterAction(
         name,
         passwordHash,
         role: "TEACHER",
-        ...(identifier.kind === "email"
-          ? { email: identifier.value }
-          : { phone: identifier.value }),
+        email: parsedEmail.value,
+        phone: parsedPhone.value,
         teacherProfile: {
           create: {
             bio,

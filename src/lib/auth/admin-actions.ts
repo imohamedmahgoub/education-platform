@@ -656,3 +656,32 @@ export async function deleteCurriculumEntryAction(data: FormData) {
   revalidatePath("/student");
   redirect("/admin?tab=curriculum");
 }
+
+export async function markPasswordResetRequestReviewedAction(data: FormData) {
+  const admin = await requireRole("ADMIN");
+  const requestId = required(data, "requestId");
+
+  const request = await prisma.passwordResetRequest.findUnique({
+    where: { id: requestId },
+    select: { id: true, status: true, user: { select: { name: true, email: true } } },
+  });
+
+  if (!request) throw new Error("Password reset request not found.");
+
+  if (request.status === "PENDING") {
+    await prisma.passwordResetRequest.update({
+      where: { id: request.id },
+      data: { status: "REVIEWED", reviewedAt: new Date() },
+    });
+    await logAdminAction(
+      admin,
+      "PASSWORD_RESET_REQUEST_REVIEWED",
+      "PASSWORD_RESET_REQUEST",
+      request.id,
+      `Reviewed password reset request for ${request.user.name} (${request.user.email ?? "no email"})`
+    );
+  }
+
+  revalidatePath("/admin");
+  redirect("/admin?tab=password-resets");
+}

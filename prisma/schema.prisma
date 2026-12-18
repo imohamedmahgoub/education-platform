@@ -47,6 +47,11 @@ enum SubjectCategory {
   ACTIVITY
 }
 
+enum PasswordResetRequestStatus {
+  PENDING
+  REVIEWED
+}
+
 enum LiveSessionStatus {
   SCHEDULED
   LIVE
@@ -67,12 +72,14 @@ model User {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  studentProfile StudentProfile?
-  teacherProfile TeacherProfile?
-  sessions       Session[]
-  enrollments    Enrollment[]
-  lessonProgress LessonProgress[]
-  notifications Notification[]
+  studentProfile     StudentProfile?
+  teacherProfile     TeacherProfile?
+  sessions           Session[]
+  enrollments        Enrollment[]
+  lessonProgress     LessonProgress[]
+  notifications      Notification[]
+  passwordResetTokens PasswordResetToken[]
+  passwordResetRequests PasswordResetRequest[]
 }
 
 model StudentProfile {
@@ -188,7 +195,7 @@ model LessonProgress {
 model LiveSession {
   id              String            @id @default(cuid())
   courseId        String
-  course          Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course          Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
   title           String
   startsAt        DateTime
   durationMinutes Int
@@ -237,6 +244,31 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}
+
+model PasswordResetRequest {
+  id        String                      @id @default(cuid())
+  userId    String
+  user      User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    PasswordResetRequestStatus  @default(PENDING)
+  createdAt DateTime                    @default(now())
+  reviewedAt DateTime?
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
 
 model AdminAuditLog {

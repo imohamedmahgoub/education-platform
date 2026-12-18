@@ -6,6 +6,7 @@ import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
 import { Card } from "@/components/ui/Card";
+import StudentProfileEditor from "./student-profile-editor";
 
 type Course = {
   id: string;
@@ -411,6 +412,13 @@ export default function StudentDashboardContent({
                   {phone && <InfoItem label={t.phone} value={phone} />}
                 </div>
               </Card>
+              <StudentProfileEditor
+                studentName={studentName}
+                stage={stage}
+                grade={grade}
+                system={system}
+                track={track}
+              />
             </section>
           </aside>
         </div>
