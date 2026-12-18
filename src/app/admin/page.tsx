@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import AdminContent from "./admin-content";
@@ -133,6 +134,8 @@ export default async function AdminPage({
   ]);
 
   return (
+    <>
+    <div className="border-b bg-white px-6 py-3 text-right"><Link href="/admin/reviews" className="text-sm font-bold text-indigo-700">Course review moderation →</Link></div>
     <AdminContent
       initialTab={initialTab}
       stats={{
@@ -159,5 +162,6 @@ export default async function AdminPage({
       }))}
       auditLogs={auditLogs.map((x) => ({ ...x, createdAt: x.createdAt.toISOString() }))}
     />
+    </>
   );
 }
