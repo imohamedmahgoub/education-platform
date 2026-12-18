@@ -1,0 +1,145 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import {
+  getEffectiveStudentTrack,
+  getEligibleCurriculumItems,
+  getEligibleSubjectSlugs,
+  type StudentAcademicProfile,
+} from "./student-curriculum";
+import type { CurriculumItem } from "./curriculum";
+
+function makeProfile(
+  overrides: Partial<StudentAcademicProfile> = {},
+): StudentAcademicProfile {
+  return {
+    stage: "SECONDARY",
+    grade: 2,
+    system: "GENERAL",
+    track: null,
+    ...overrides,
+  };
+}
+
+function makeCurriculumItem(
+  overrides: Partial<CurriculumItem> = {},
+): CurriculumItem {
+  return {
+    slug: "mathematics",
+    ar: "الرياضيات",
+    en: "Mathematics",
+    icon: "calculator",
+    category: "main",
+    stage: "secondary",
+    grade: "2",
+    system: "general",
+    track: "science",
+    position: 1,
+    ...overrides,
+  };
+}
+
+describe("getEffectiveStudentTrack", () => {
+  it("prefers the student's explicitly selected track", () => {
+    assert.equal(
+      getEffectiveStudentTrack(
+        makeProfile({ track: "LITERARY", system: "BACCALAUREATE" }),
+      ),
+      "LITERARY",
+    );
+  });
+
+  it("defaults second- and third-year baccalaureate students to medicine", () => {
+    assert.equal(
+      getEffectiveStudentTrack(makeProfile({ system: "BACCALAUREATE" })),
+      "MEDICINE",
+    );
+    assert.equal(
+      getEffectiveStudentTrack(
+        makeProfile({ grade: 3, system: "BACCALAUREATE" }),
+      ),
+      "MEDICINE",
+    );
+  });
+
+  it("defaults second- and third-year general students to science", () => {
+    assert.equal(getEffectiveStudentTrack(makeProfile()), "SCIENCE");
+    assert.equal(
+      getEffectiveStudentTrack(makeProfile({ grade: 3 })),
+      "SCIENCE",
+    );
+  });
+
+  it("does not infer a track for first-year or preparatory students", () => {
+    assert.equal(getEffectiveStudentTrack(makeProfile({ grade: 1 })), null);
+    assert.equal(
+      getEffectiveStudentTrack(makeProfile({ stage: "PREPARATORY" })),
+      null,
+    );
+  });
+});
+
+describe("getEligibleCurriculumItems", () => {
+  it("matches stage, grade, system, and track while supporting all-system and all-track entries", () => {
+    const profile = makeProfile();
+    const curriculum = [
+      makeCurriculumItem({ slug: "exact-match" }),
+      makeCurriculumItem({
+        slug: "wildcard-match",
+        system: "all",
+        track: "all",
+      }),
+      makeCurriculumItem({ slug: "wrong-stage", stage: "preparatory" }),
+      makeCurriculumItem({ slug: "wrong-grade", grade: "3" }),
+      makeCurriculumItem({
+        slug: "wrong-system",
+        system: "baccalaureate",
+      }),
+      makeCurriculumItem({ slug: "wrong-track", track: "literary" }),
+    ];
+
+    assert.deepEqual(
+      getEligibleCurriculumItems(profile, curriculum).map((item) => item.slug),
+      ["exact-match", "wildcard-match"],
+    );
+  });
+
+  it("only includes all-track entries when the student has no effective track", () => {
+    const profile = makeProfile({ grade: 1 });
+    const curriculum = [
+      makeCurriculumItem({ slug: "science-only" }),
+      makeCurriculumItem({
+        slug: "all-tracks",
+        track: "all",
+      }),
+    ];
+
+    assert.deepEqual(
+      getEligibleCurriculumItems(profile, curriculum).map((item) => item.slug),
+      ["all-tracks"],
+    );
+  });
+});
+
+describe("getEligibleSubjectSlugs", () => {
+  it("returns eligible subject slugs in curriculum order", () => {
+    const curriculum = [
+      makeCurriculumItem({ slug: "mathematics", position: 1 }),
+      makeCurriculumItem({
+        slug: "physics",
+        position: 2,
+        track: "all",
+      }),
+      makeCurriculumItem({
+        slug: "history",
+        position: 3,
+        track: "literary",
+      }),
+    ];
+
+    assert.deepEqual(getEligibleSubjectSlugs(makeProfile(), curriculum), [
+      "mathematics",
+      "physics",
+    ]);
+  });
+});
