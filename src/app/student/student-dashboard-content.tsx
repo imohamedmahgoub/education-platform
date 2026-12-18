@@ -23,6 +23,7 @@ type Course = {
 
 type UpcomingSession = {
   id: string;
+  courseId: string;
   title: string;
   courseTitle: string;
   startsAt: string;
@@ -373,7 +374,7 @@ export default function StudentDashboardContent({
                   {upcomingSessions.map((session) => (
                     <Card key={session.id} padding="sm" className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
                       <p className="text-[11px] font-extrabold text-secondary">{session.courseTitle}</p>
-                      <h3 className="mt-1 font-extrabold leading-5 text-primary">{session.title}</h3>
+                      <h3 className="mt-1 font-extrabold leading-5 text-primary"><Link href={`/learn/${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></h3>
                       <p className="mt-2 text-xs leading-5 text-slate-500">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
                       <p className="mt-1 text-xs text-slate-400">{session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}</p>
                       {session.meetingUrl && (
