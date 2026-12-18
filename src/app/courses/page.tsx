@@ -149,7 +149,6 @@ export default async function CoursesPage({
       studentStage={studentStage?.toLowerCase() ?? null}
       studentGrade={studentGrade === null ? null : String(studentGrade)}
       initialSearch={search}
-      savedCourseIds={Array.from(savedCourseIds)}
     />
   );
 }
