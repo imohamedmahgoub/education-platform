@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLanguage } from "../../language-provider";
 import { submitCourseReviewAction } from "@/lib/auth/course-review-actions";
 
 type Review = { id: string; rating: number; comment: string | null; studentName: string; createdAt: string };
@@ -11,7 +12,7 @@ export default function CourseReviewSection({ courseId, reviews, average, count,
   const [comment, setComment] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [language] = useState(typeof document !== "undefined" && document.documentElement.lang === "ar" ? "ar" : "en");
+  const { language } = useLanguage();
   const ar = language === "ar";
   async function submit() {
     setBusy(true); setStatus("");
