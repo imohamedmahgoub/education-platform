@@ -7,6 +7,7 @@ import ConversationThread from "./conversation-thread";
 export default async function ConversationPage({params}:{params:Promise<{id:string}>}) {
   const user = await requireAuth("/login");
   if (user.role==="ADMIN") redirect("/admin");
+  if (user.role==="TEACHER" && user.teacherProfile?.applicationStatus!=="APPROVED") redirect("/teacher/pending");
   const {id}=await params;
   const conversation=await prisma.conversation.findFirst({
     where:{id,OR:[{studentId:user.id},{teacher:{userId:user.id}}]},
