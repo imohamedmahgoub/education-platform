@@ -72,6 +72,7 @@ model User {
   sessions       Session[]
   enrollments    Enrollment[]
   lessonProgress LessonProgress[]
+  notifications Notification[]
 }
 
 model StudentProfile {
@@ -209,6 +210,23 @@ model Enrollment {
   @@unique([studentId, courseId])
 }
 
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  titleAr   String
+  titleEn   String
+  bodyAr    String
+  bodyEn    String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
 model Session {
   id        String   @id @default(cuid())
   userId    String
@@ -220,7 +238,6 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
 }
-
 
 model AdminAuditLog {
   id          String   @id @default(cuid())
