@@ -375,9 +375,9 @@ export default function AdminContent(props: Props) {
   const maxContent = Math.max(props.stats.subjects, props.stats.courses, props.stats.sessions, 1);
 
   const recentItems = [
-    ...props.users.slice(0, 4).map(x => ({ id: `u-${x.id}`, title: x.name, detail: t("مستخدم جديد", "New user"), date: x.createdAt, icon: "♙" })),
-    ...props.courses.slice(0, 4).map(x => ({ id: `c-${x.id}`, title: x.title, detail: t("كورس مضاف", "Course added"), date: x.createdAt, icon: "▤" })),
-    ...props.liveSessions.slice(0, 4).map(x => ({ id: `s-${x.id}`, title: x.title, detail: t("محاضرة", "Live session"), date: x.startsAt, icon: "◉" })),
+    ...props.users.slice(0, 4).map(x => ({ id: `u-${x.id}`, title: x.name, detail: t("مستخدم جديد", "New user"), date: x.createdAt, icon: "♙", tab: "users" })),
+    ...props.courses.slice(0, 4).map(x => ({ id: `c-${x.id}`, title: x.title, detail: t("كورس مضاف", "Course added"), date: x.createdAt, icon: "▤", tab: "courses" })),
+    ...props.liveSessions.slice(0, 4).map(x => ({ id: `s-${x.id}`, title: x.title, detail: t("محاضرة", "Live session"), date: x.startsAt, icon: "◉", tab: "sessions" })),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 6);
 
   function changeTab(key: string) {
@@ -530,11 +530,11 @@ export default function AdminContent(props: Props) {
                   <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-[11px] font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
                 </div>
                 {recentItems.length === 0 ? <Empty>{t("لا توجد بيانات حتى الآن", "No records yet")}</Empty> : recentItems.map(x => (
-                  <div key={x.id} className="flex items-center gap-3 border-b border-slate-50 px-5 py-3.5 last:border-0 sm:px-6">
+                  <button type="button" key={x.id} onClick={() => changeTab(x.tab)} className="flex w-full items-center gap-3 border-b border-slate-50 px-5 py-3.5 text-start transition hover:bg-slate-50 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary sm:px-6">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-600">{x.icon}</div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{x.title}</p><p className="mt-0.5 text-xs text-slate-400">{x.detail}</p></div>
                     <time className="shrink-0 text-[11px] text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG" : "en-US")}</time>
-                  </div>
+                  </button>
                 ))}
               </div>
             </>}
