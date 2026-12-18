@@ -534,7 +534,7 @@ export default function TeacherDashboardContent(props: Props) {
               <span className="teacher-eyebrow">{t.overview}</span>
               <h1>{t.welcome} <span>{props.name}</span></h1>
               <p>{t.subtitle}</p>
-              <div className="teacher-welcome-note">
+              <div className="teacher-welcome-note role-visual-highlight">
                 <span>✦</span> {t.greeting}
               </div>
             </div>
