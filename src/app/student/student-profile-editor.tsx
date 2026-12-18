@@ -1,12 +1,9 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
-import {
-  updateStudentProfileAction,
-  type StudentProfileState,
-} from "@/lib/auth/student-profile-actions";
+import { updateStudentProfileAction } from "@/lib/auth/student-profile-actions";
 
 const inputClass =
   "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-indigo-100";
@@ -33,24 +30,27 @@ export default function StudentProfileEditor({
   const [grade, setGrade] = useState(String(initialGrade));
   const [system, setSystem] = useState(initialSystem.toUpperCase() as "GENERAL" | "BACCALAUREATE");
   const [track, setTrack] = useState((initialTrack ?? "").toUpperCase());
-  const [state, action, pending] = useActionState<StudentProfileState, FormData>(
-    updateStudentProfileAction,
-    {}
-  );
+  const [error, setError] = useState<string | undefined>();
+  const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    if (state.success) {
+  async function handleSubmit(formData: FormData) {
+    setError(undefined);
+    const result = await updateStudentProfileAction({}, formData);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    if (result.success) {
       setEditing(false);
       router.refresh();
     }
-  }, [state.success, router]);
+  }
 
-  useEffect(() => {
-    setStage(initialStage.toUpperCase() as "PREPARATORY" | "SECONDARY");
-    setGrade(String(initialGrade));
-    setSystem(initialSystem.toUpperCase() as "GENERAL" | "BACCALAUREATE");
-    setTrack((initialTrack ?? "").toUpperCase());
-  }, [initialStage, initialGrade, initialSystem, initialTrack]);
+  function submit(formData: FormData) {
+    startTransition(() => {
+      void handleSubmit(formData);
+    });
+  }
 
   const isGradeTwo = stage === "SECONDARY" && grade === "2";
   const isGradeThree = stage === "SECONDARY" && grade === "3";
@@ -100,8 +100,8 @@ export default function StudentProfileEditor({
       </button>
 
       {editing && (
-        <form action={action} className="mt-4 space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-          {state.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{errors[state.error]}</p>}
+        <form action={submit} className="mt-4 space-y-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+          {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{errors[error as keyof typeof errors]}</p>}
           <label className={labelClass}>
             {isArabic ? "الاسم الكامل" : "Full name"}
             <input name="name" type="text" required minLength={2} maxLength={80} defaultValue={studentName} className={inputClass} />
