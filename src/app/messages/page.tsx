@@ -17,7 +17,6 @@ export default async function MessagesPage() {
       messages: { orderBy: { createdAt: "desc" }, take: 1, select: { content: true, createdAt: true, senderId: true } },
     },
   });
-  const ar = false;
   return <main className="min-h-screen bg-slate-50 px-4 py-10"><div className="mx-auto max-w-3xl">
     <Link href={user.role==="TEACHER"?"/teacher":"/student"} className="text-sm font-bold text-indigo-700">← Dashboard</Link>
     <h1 className="mt-5 text-3xl font-black">Messages</h1><p className="mt-2 text-sm text-slate-500">Conversations about your EduHub courses</p>
