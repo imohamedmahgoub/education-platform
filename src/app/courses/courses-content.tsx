@@ -49,7 +49,6 @@ export default function CoursesPage({
   studentStage,
   studentGrade,
   initialSearch,
-  savedCourseIds,
 }: CoursesPageProps) {
   const { language } = useLanguage();
   const t = useTranslations("courses");
