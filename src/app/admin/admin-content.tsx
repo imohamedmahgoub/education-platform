@@ -302,7 +302,7 @@ export default function AdminContent(props: Props) {
   const tabs = [
     { key: "overview", label: t("نظرة عامة", "Overview"), icon: "⌂" },
     { key: "teachers", label: t("المدرسون", "Teachers"), icon: "♙" },
-    { key: "users", label: t("المستخدمون", "Users"), icon: "♧" },
+    { key: "users", label: t("الطلاب", "Students"), icon: "♧" },
     { key: "subjects", label: t("المواد الدراسية", "Subjects"), icon: "▤" },
     { key: "curriculum", label: t("إدارة المنهج", "Curriculum"), icon: "▦" },
     { key: "courses", label: t("الكورسات", "Courses"), icon: "▣" },
@@ -475,7 +475,7 @@ export default function AdminContent(props: Props) {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {stats.map((item, index) => (
-                  <div key={item.label} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-lg`}>
+                  <button type="button" key={item.label} onClick={() => changeTab(["users", "users", "teachers", "teachers", "courses", "courses"][index])} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2`}>
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="text-xs font-bold text-slate-500">{item.label}</p>
@@ -485,7 +485,7 @@ export default function AdminContent(props: Props) {
                       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black ${item.tone}`}>{item.icon}</div>
                     </div>
                     <div className={`absolute bottom-0 h-[3px] w-0 bg-[#0FBAA6] transition-all duration-300 group-hover:w-full ${index % 2 ? "right-0" : "left-0"}`} />
-                  </div>
+                  </button>
                 ))}
               </div>
 
