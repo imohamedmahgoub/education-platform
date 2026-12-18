@@ -76,12 +76,12 @@ export default function CourseDetailsContent({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen bg-[#F8FAFC] text-[#14213D]"
+      className="min-h-screen bg-background text-foreground"
     >
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-[72px] items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#155EEF] text-xl font-black text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4338CA] text-xl font-black text-white">
               E
             </span>
             <span className="text-xl font-black">EduHub</span>
@@ -90,7 +90,7 @@ export default function CourseDetailsContent({
           <div className="flex items-center gap-4">
             <Link
               href={isStudent ? "/student" : "/"}
-              className="text-sm font-bold text-[#155EEF]"
+              className="text-sm font-bold text-[#4338CA]"
             >
               {isStudent
                 ? isArabic
@@ -107,15 +107,15 @@ export default function CourseDetailsContent({
 
       <Container className="py-8 sm:py-10">
         <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-400">
-          <Link href="/" className="hover:text-[#155EEF]">
+          <Link href="/" className="hover:text-[#4338CA]">
             {isArabic ? "الرئيسية" : "Home"}
           </Link>
           <span>/</span>
-          <Link href="/courses" className="hover:text-[#155EEF]">
+          <Link href="/courses" className="hover:text-[#4338CA]">
             {isArabic ? "الكورسات" : "Courses"}
           </Link>
           <span>/</span>
-          <span className="text-[#155EEF]">{course.title}</span>
+          <span className="text-[#4338CA]">{course.title}</span>
         </nav>
 
         {enrollmentStatus === "success" && (
@@ -134,7 +134,7 @@ export default function CourseDetailsContent({
           </div>
         )}
 
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#14213D] to-[#1E3A5F] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-12">
+        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#172554] to-[#3730A3] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-12">
           <div className="max-w-3xl">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-4xl">
               {course.subject.icon || "📚"}
@@ -233,7 +233,7 @@ export default function CourseDetailsContent({
                     {course.teacher.name}
                   </h3>
                   {course.teacher.qualification && (
-                    <p className="mt-1 text-sm text-[#155EEF]">
+                    <p className="mt-1 text-sm text-[#4338CA]">
                       {course.teacher.qualification}
                     </p>
                   )}
@@ -260,7 +260,7 @@ export default function CourseDetailsContent({
               <p className="text-sm font-bold text-slate-500">
                 {isArabic ? "سعر الكورس" : "Course Price"}
               </p>
-              <p className="mt-2 text-3xl font-black text-[#155EEF]">
+              <p className="mt-2 text-3xl font-black text-[#4338CA]">
                 {formatPrice(course.price)}
               </p>
 
@@ -299,7 +299,7 @@ export default function CourseDetailsContent({
                   <input type="hidden" name="courseId" value={course.id} />
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-[#155EEF] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                    className="w-full rounded-xl bg-[#4338CA] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
                   >
                     {isArabic ? "سجل في الكورس مجانًا" : "Enroll for Free"}
                   </button>
