@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
@@ -194,6 +195,7 @@ export default function StudentDashboardContent({
   onLogout,
 }: Props) {
   const { language } = useLanguage();
+  const router = useRouter();
   const t = content[language];
   const isArabic = language === "ar";
 
@@ -372,7 +374,7 @@ export default function StudentDashboardContent({
               ) : (
                 <div className="space-y-3">
                   {upcomingSessions.map((session) => (
-                    <Card key={session.id} padding="sm" className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
+                    <Card key={session.id} padding="sm" role="link" tabIndex={0} aria-label={session.title} onClick={(event) => { if ((event.target as HTMLElement).closest("a")) return; router.push(`/learn/${session.courseId}`); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/learn/${session.courseId}`); } }} className="cursor-pointer rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] outline-none transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-secondary">
                       <p className="text-[11px] font-extrabold text-secondary">{session.courseTitle}</p>
                       <h3 className="mt-1 font-extrabold leading-5 text-primary"><Link href={`/learn/${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></h3>
                       <p className="mt-2 text-xs leading-5 text-slate-500">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
