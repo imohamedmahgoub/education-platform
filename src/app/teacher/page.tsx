@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
@@ -50,6 +49,7 @@ export default async function TeacherDashboardPage() {
     recentCourses,
     upcomingSessions,
     recentEnrollments,
+    unreadNotificationsCount,
   ] = await Promise.all([
     prisma.course.count({
       where: { teacherId: profile.id },
@@ -132,16 +132,14 @@ export default async function TeacherDashboardPage() {
         course: { select: { title: true } },
       },
     }),
+    prisma.notification.count({ where: { userId: user.id, readAt: null } }),
   ]);
 
   return (
-    <>
-    <div className="mx-auto flex w-full max-w-7xl justify-end px-4 pt-4 sm:px-6">
-      <Link href="/notifications" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700">🔔 Notifications / الإشعارات</Link>
-    </div>
     <TeacherDashboardContent
       name={user.name}
       email={user.email}
+      unreadNotificationsCount={unreadNotificationsCount}
       profile={{
         bio: profile.bio,
         avatarUrl: profile.avatarUrl,
@@ -192,6 +190,5 @@ export default async function TeacherDashboardPage() {
         enrolledAt: enrollment.enrolledAt.toISOString(),
       }))}
     />
-    </>
   );
 }

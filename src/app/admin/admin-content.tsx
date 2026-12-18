@@ -24,7 +24,7 @@ import {
 type Stats = {
   users: number; students: number; teachers: number; pending: number;
   approved: number; rejected: number; subjects: number; courses: number;
-  publishedCourses: number; sessions: number; enrollments: number;
+  publishedCourses: number; pendingCourses: number; sessions: number; enrollments: number;
 };
 type Application = {
   id: string; bio: string | null; qualification: string | null;
@@ -414,6 +414,7 @@ export default function AdminContent(props: Props) {
                   <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg ${tab === item.key ? "bg-white/15" : "bg-white/[0.06] group-hover:bg-white/10"}`}>{item.icon}</span>
                   <span className="truncate">{item.label}</span>
                   {item.key === "teachers" && props.stats.pending > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pending}</span>}
+                  {item.key === "courses" && props.stats.pendingCourses > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pendingCourses > 99 ? "99+" : props.stats.pendingCourses}</span>}
                 </button>
               ))}
             </nav>

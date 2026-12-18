@@ -25,6 +25,7 @@ export default async function AdminPage({
     subjectsCount,
     coursesCount,
     publishedCoursesCount,
+    pendingCoursesCount,
     sessionsCount,
     enrollmentsCount,
     applications,
@@ -45,6 +46,7 @@ export default async function AdminPage({
     prisma.subject.count(),
     prisma.course.count(),
     prisma.course.count({ where: { isPublished: true } }),
+    prisma.course.count({ where: { isPublished: false } }),
     prisma.liveSession.count(),
     prisma.enrollment.count(),
     prisma.teacherProfile.findMany({
@@ -137,7 +139,7 @@ export default async function AdminPage({
         users: usersCount, students: studentsCount, teachers: teachersCount,
         pending: pendingCount, approved: approvedCount, rejected: rejectedCount,
         subjects: subjectsCount, courses: coursesCount,
-        publishedCourses: publishedCoursesCount, sessions: sessionsCount,
+        publishedCourses: publishedCoursesCount, pendingCourses: pendingCoursesCount, sessions: sessionsCount,
         enrollments: enrollmentsCount,
       }}
       applications={applications.map((x) => ({
