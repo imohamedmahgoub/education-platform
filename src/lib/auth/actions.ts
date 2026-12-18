@@ -16,6 +16,8 @@ export type AuthState = {
   error?:
     | "name"
     | "identifier"
+    | "email"
+    | "phone"
     | "password"
     | "stage"
     | "grade"
@@ -26,6 +28,8 @@ export type AuthState = {
   values?: {
     name?: string;
     identifier?: string;
+    email?: string;
+    phone?: string;
     stage?: string;
     grade?: string;
     system?: string;
@@ -50,7 +54,8 @@ export async function registerAction(
   formData: FormData
 ): Promise<AuthState> {
   const name = String(formData.get("name") ?? "").trim();
-  const rawIdentifier = String(formData.get("identifier") ?? "");
+  const rawEmail = String(formData.get("email") ?? "");
+  const rawPhone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const stage = String(formData.get("stage") ?? "");
   const gradeValue = String(formData.get("grade") ?? "");
@@ -59,7 +64,8 @@ export async function registerAction(
   const trackValue = String(formData.get("track") ?? "");
   const values = {
     name,
-    identifier: rawIdentifier,
+    email: rawEmail,
+    phone: rawPhone,
     stage,
     grade: gradeValue,
     system: systemValue,
@@ -69,8 +75,11 @@ export async function registerAction(
 
   if (name.length < 2 || name.length > 80) return { error: "name", values };
 
-  const identifier = parseIdentifier(rawIdentifier);
-  if (!identifier) return { error: "identifier", values };
+  const parsedEmail = parseIdentifier(rawEmail);
+  if (!parsedEmail || parsedEmail.kind !== "email") return { error: "email", values };
+
+  const parsedPhone = parseIdentifier(rawPhone);
+  if (!parsedPhone || parsedPhone.kind !== "phone") return { error: "phone", values };
 
   if (
     password.length < PASSWORD_MIN_LENGTH ||
@@ -131,9 +140,8 @@ export async function registerAction(
         name,
         passwordHash,
         role: "STUDENT",
-        ...(identifier.kind === "email"
-          ? { email: identifier.value }
-          : { phone: identifier.value }),
+        email: parsedEmail.value,
+        phone: parsedPhone.value,
         studentProfile: { create: { stage, grade, system, track } },
       },
       select: { id: true },
