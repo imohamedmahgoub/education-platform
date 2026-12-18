@@ -421,6 +421,15 @@ const navLinks = [
               </div>
             </div>
 
+            <div className="absolute -end-2 top-[34%] hidden h-28 w-24 overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-indigo-900/20 sm:block sm:h-36 sm:w-28">
+              <img
+                src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=420&q=80"
+                alt={isArabic ? "طلاب في بيئة تعليمية" : "Students in a learning environment"}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+
             <div className="absolute -start-3 top-[28%] flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 p-3 shadow-xl shadow-violet-900/10 backdrop-blur sm:-start-8 sm:p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-xl sm:h-12 sm:w-12 sm:text-2xl">🏆</span>
               <span>
