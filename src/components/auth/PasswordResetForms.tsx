@@ -62,9 +62,13 @@ export function PasswordResetRequestForm() {
       )}
       {state.success && (
         <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
-          {isArabic
-            ? "لو البريد مرتبط بحساب، هيوصلك رابط إعادة التعيين. راجع صندوق الوارد والرسائل غير المرغوب فيها."
-            : "If an account is associated with that email, a reset link will arrive shortly. Check your inbox and spam folder."}
+          {state.deliveryConfigured === false
+            ? (isArabic
+                ? "الفلو جاهز، لكن إرسال الإيميلات هيتفعّل بعد ربط دومين EduHub وإعداد Resend."
+                : "The reset flow is ready. Email delivery will be enabled after EduHub’s domain and Resend are configured.")
+            : (isArabic
+                ? "لو البريد مرتبط بحساب، هيوصلك رابط إعادة التعيين. راجع صندوق الوارد والرسائل غير المرغوب فيها."
+                : "If an account is associated with that email, a reset link will arrive shortly. Check your inbox and spam folder.")}
         </p>
       )}
       <form action={action} className="space-y-5">
