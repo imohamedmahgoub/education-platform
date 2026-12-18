@@ -7,6 +7,7 @@ import { useTranslations } from "@/i18n";
 import { Container } from "@/components/layout/Container";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { CourseEnrollmentMode } from "@/lib/courses/config";
+import { SavedCourseButton } from "./saved-course-button";
 
 type SubjectOption = {
   value: string;
@@ -27,6 +28,7 @@ type Course = {
   teacherName: string;
   lessonCount: number;
   isEnrolled: boolean;
+  isSaved: boolean;
 };
 
 type CoursesPageProps = {
@@ -37,6 +39,7 @@ type CoursesPageProps = {
   studentStage: string | null;
   studentGrade: string | null;
   initialSearch: string;
+  savedCourseIds: string[];
 };
 
 export default function CoursesPage({
@@ -47,6 +50,7 @@ export default function CoursesPage({
   studentStage,
   studentGrade,
   initialSearch,
+  savedCourseIds,
 }: CoursesPageProps) {
   const { language } = useLanguage();
   const t = useTranslations("courses");
@@ -198,6 +202,11 @@ export default function CoursesPage({
                   : `${filteredCourses.length} available courses`}
               </p>
             </div>
+            {isStudent && (
+              <Link href="/saved-courses" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100">
+                {isArabic ? "♡ الكورسات المحفوظة" : "♡ Saved Courses"}
+              </Link>
+            )}
           </div>
 
           <div className="mb-10 grid grid-cols-1 items-end gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:gap-6 sm:p-6">
@@ -251,6 +260,10 @@ export default function CoursesPage({
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
                       {course.subjectIcon || "📚"}
                     </span>
+
+                    {isStudent && (
+                      <SavedCourseButton courseId={course.id} isSaved={course.isSaved} compact isArabic={isArabic} />
+                    )}
 
                     {isStudent && course.isEnrolled && (
                       <span className="rounded-full bg-emerald-400/15 px-3 py-1.5 text-xs font-bold text-emerald-200">
