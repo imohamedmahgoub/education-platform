@@ -12,7 +12,7 @@ export default async function AdminPage({
   await requireRole("ADMIN");
 
   const params = await searchParams;
-  const allowedTabs = ["overview", "teachers", "users", "subjects", "curriculum", "courses", "sessions"];
+  const allowedTabs = ["overview", "teachers", "users", "subjects", "curriculum", "courses", "sessions", "password-resets"];
   const initialTab = allowedTabs.includes(params.tab ?? "") ? params.tab! : "overview";
 
   const [
@@ -36,6 +36,7 @@ export default async function AdminPage({
     courses,
     liveSessions,
     auditLogs,
+    passwordResetRequests,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { role: "STUDENT" } }),
@@ -130,6 +131,13 @@ export default async function AdminPage({
       orderBy: { createdAt: "desc" },
       take: 200,
     }),
+    prisma.passwordResetRequest.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      include: {
+        user: { select: { name: true, email: true, phone: true, role: true } },
+      },
+    }),
   ]);
 
   return (
@@ -158,6 +166,7 @@ export default async function AdminPage({
         ...x, startsAt: x.startsAt.toISOString(),
       }))}
       auditLogs={auditLogs.map((x) => ({ ...x, createdAt: x.createdAt.toISOString() }))}
+      passwordResetRequests={passwordResetRequests.map((x) => ({ ...x, createdAt: x.createdAt.toISOString(), reviewedAt: x.reviewedAt?.toISOString() ?? null }))}
     />
   );
 }
