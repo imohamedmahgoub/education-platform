@@ -426,6 +426,7 @@ export default function AdminContent(props: Props) {
                   <span className="truncate">{item.label}</span>
                   {item.key === "teachers" && props.stats.pending > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pending}</span>}
                   {item.key === "courses" && props.stats.pendingCourses > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pendingCourses > 99 ? "99+" : props.stats.pendingCourses}</span>}
+                  {item.key === "password-resets" && props.passwordResetRequests.filter(request => request.status === "PENDING").length > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.passwordResetRequests.filter(request => request.status === "PENDING").length > 99 ? "99+" : props.passwordResetRequests.filter(request => request.status === "PENDING").length}</span>}
                 </button>
               ))}
             </nav>
