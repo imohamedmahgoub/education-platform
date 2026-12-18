@@ -186,7 +186,7 @@ export default function StudentHomeContent({
   };
 
   return (
-    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F7F9FC] pb-16">
+    <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-background pb-16">
       <header className="border-b border-slate-200 bg-white">
         <Container className="flex min-h-20 items-center justify-between gap-4">
           <Link href="/" className="text-2xl font-extrabold tracking-tight text-[#172554]">
