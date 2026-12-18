@@ -108,6 +108,7 @@ async function StudentDashboard() {
   const upcomingSessions = student.enrollments.flatMap(({ course }) =>
     course.liveSessions.map((session) => ({
       id: session.id,
+      courseId: course.id,
       title: session.title,
       courseTitle: course.title,
       startsAt: session.startsAt.toISOString(),
