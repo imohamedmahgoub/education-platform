@@ -416,12 +416,12 @@ export default function TeacherDashboardContent(props: Props) {
   ];
 
   const statItems = [
-    { label: t.totalCourses, value: props.stats.totalCourses, icon: "▤", color: "blue" },
-    { label: t.published, value: props.stats.publishedCourses, icon: "✓", color: "teal" },
-    { label: t.lessons, value: props.stats.totalLessons, icon: "▣", color: "orange" },
-    { label: t.studentsCount, value: props.stats.totalEnrollments, icon: "♧", color: "purple" },
-    { label: t.upcoming, value: props.stats.upcomingSessions, icon: "◷", color: "blue" },
-    { label: t.live, value: props.stats.liveSessions, icon: "●", color: "red" },
+    { label: t.totalCourses, value: props.stats.totalCourses, icon: "▤", color: "blue", href: "#courses" },
+    { label: t.published, value: props.stats.publishedCourses, icon: "✓", color: "teal", href: "#courses" },
+    { label: t.lessons, value: props.stats.totalLessons, icon: "▣", color: "orange", href: "#course-management" },
+    { label: t.studentsCount, value: props.stats.totalEnrollments, icon: "♧", color: "purple", href: "#students" },
+    { label: t.upcoming, value: props.stats.upcomingSessions, icon: "◷", color: "blue", href: "#sessions" },
+    { label: t.live, value: props.stats.liveSessions, icon: "●", color: "red", href: "#sessions" },
   ];
 
   return (
@@ -551,15 +551,13 @@ export default function TeacherDashboardContent(props: Props) {
 
           <section className="teacher-stats-grid">
             {statItems.map((item, index) => (
-              <article
-                key={item.label}
-                className={`teacher-stat-card teacher-enter teacher-delay-${index + 1}`}
-              >
+              <Link key={item.label} href={item.href} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><article className={`teacher-stat-card teacher-enter teacher-delay-${index + 1} h-full cursor-pointer transition hover:-translate-y-1 hover:shadow-lg`}>
                 <div className={`teacher-stat-icon ${item.color}`}>{item.icon}</div>
                 <div className="teacher-stat-value">{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</div>
                 <div className="teacher-stat-label">{item.label}</div>
                 <span className="teacher-stat-decoration" />
               </article>
+              </Link>
             ))}
           </section>
 
@@ -598,7 +596,7 @@ export default function TeacherDashboardContent(props: Props) {
             ) : (
               <div className="teacher-course-list">
                 {props.courses.map((course) => (
-                  <article className="teacher-course-row" key={course.id}>
+                  <Link key={course.id} href={`#course-management-${course.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><article className="teacher-course-row cursor-pointer transition hover:bg-slate-50">
                     <div className="teacher-course-subject">
                       <span>{course.subjectIcon}</span>
                     </div>
@@ -617,7 +615,7 @@ export default function TeacherDashboardContent(props: Props) {
                     <span className={`teacher-status ${course.isPublished ? "published" : "draft"}`}>
                       {course.isPublished ? t.active : t.draft}
                     </span>
-                  </article>
+                  </article></Link>
                 ))}
               </div>
             )}
@@ -663,7 +661,7 @@ export default function TeacherDashboardContent(props: Props) {
 
                 <div className="mt-5 grid gap-4">
                   {props.courses.map((course) => (
-                    <article key={course.id} className="rounded-2xl border border-slate-200 p-4">
+                    <article id={`course-management-${course.id}`} key={course.id} className="scroll-mt-24 rounded-2xl border border-slate-200 p-4">
                       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="text-xl">{course.subjectIcon}</span>
