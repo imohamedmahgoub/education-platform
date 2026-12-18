@@ -107,9 +107,10 @@ describe("getEligibleCurriculumItems", () => {
   it("only includes all-track entries when the student has no effective track", () => {
     const profile = makeProfile({ grade: 1 });
     const curriculum = [
-      makeCurriculumItem({ slug: "science-only" }),
+      makeCurriculumItem({ slug: "science-only", grade: "1" }),
       makeCurriculumItem({
         slug: "all-tracks",
+        grade: "1",
         track: "all",
       }),
     ];
