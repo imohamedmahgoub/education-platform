@@ -1,3 +1,5 @@
+"use client";
+
 import { toggleSavedCourseAction } from "@/lib/auth/student-wishlist-actions";
 
 type Props = {
