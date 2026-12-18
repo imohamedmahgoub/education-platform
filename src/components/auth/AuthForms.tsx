@@ -58,7 +58,13 @@ function ErrorBox({ message }: { message?: string }) {
   );
 }
 
-export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
+export function LoginForm({
+  redirectTo = "/",
+  passwordResetComplete = false,
+}: {
+  redirectTo?: string;
+  passwordResetComplete?: boolean;
+}) {
   const { language } = useLanguage();
   const t = authText[language];
   const [state, action, pending] = useActionState<AuthState, FormData>(
@@ -68,6 +74,11 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
 
   return (
     <Shell title={t.loginTitle}>
+      {passwordResetComplete && (
+        <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+          {language === "ar" ? "تم تغيير كلمة المرور بنجاح. تقدر تسجل الدخول دلوقتي." : "Your password has been reset. You can log in now."}
+        </p>
+      )}
       <form action={action} className="space-y-5">
         <input type="hidden" name="redirectTo" value={redirectTo} />
         <ErrorBox message={state.error && t.errors[state.error]} />
@@ -96,6 +107,12 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
             className={inputClass}
           />
         </label>
+
+        <div className="-mt-2 text-end">
+          <Link href="/forgot-password" className="text-sm font-bold text-[#155EEF] hover:underline">
+            {t.forgotPassword}
+          </Link>
+        </div>
 
         <button
           type="submit"
@@ -334,211 +351,51 @@ function RegisterFormFields({
 
       <p className="mt-6 text-center text-sm text-slate-500">
         {t.hasAccount}{" "}
-        <Link href={`/login?redirectTo=${encodeURIComponent(redirectTo)}`} className="font-bold text-[#155EEF]">
+        <Link href="/login" className="font-bold text-[#155EEF]">
           {t.loginTitle}
         </Link>
       </p>
-
-      <div className="mt-5 border-t border-slate-100 pt-5 text-center">
-        <p className="mb-2 text-sm text-slate-500">
-          {language === "ar" ? "هل أنت مدرس؟" : "Are you a teacher?"}
-        </p>
-        <Link
-          href="/register/teacher"
-          className="font-bold text-[#155EEF] hover:text-blue-700"
-        >
-          {language === "ar" ? "سجّل كمدرس" : "Register as a teacher"}
-        </Link>
-      </div>
-
     </Shell>
   );
 }
 
-
-const teacherText = {
-  ar: {
-    title: "إنشاء حساب مدرس",
-    intro: "قدّم بياناتك وسيتم مراجعة طلبك قبل تفعيل حساب التدريس.",
-    qualification: "المؤهل العلمي",
-    experience: "سنوات الخبرة",
-    bio: "نبذة تعريفية عنك",
-    subjects: "المواد التي تدرّسها",
-    submit: "إرسال طلب الانضمام",
-    errors: {
-      name: "اكتب اسمك بشكل صحيح.",
-      email: "اكتب بريدًا إلكترونيًا صحيحًا.",
-      phone: "اكتب رقم موبايل مصري صحيحًا.",
-      password: "كلمة المرور يجب أن تكون من 8 إلى 128 حرفًا.",
-      qualification: "اكتب مؤهلك العلمي.",
-      experience: "سنوات الخبرة يجب أن تكون رقمًا من 0 إلى 60.",
-      bio: "اكتب نبذة من 20 إلى 1000 حرف.",
-      subjects: "اختر مادة واحدة على الأقل، وبحد أقصى 10 مواد.",
-      taken: "هذا الحساب مسجل بالفعل. جرّب تسجيل الدخول.",
-    },
-  },
-  en: {
-    title: "Teacher Registration",
-    intro: "Submit your details. Your application will be reviewed before teaching access is enabled.",
-    qualification: "Academic qualification",
-    experience: "Years of experience",
-    bio: "Professional bio",
-    subjects: "Subjects you teach",
-    submit: "Submit application",
-    errors: {
-      name: "Enter a valid name.",
-      email: "Enter a valid email address.",
-      phone: "Enter a valid Egyptian mobile number.",
-      password: "Password must be 8 to 128 characters.",
-      qualification: "Enter your academic qualification.",
-      experience: "Experience must be a number from 0 to 60.",
-      bio: "Write a bio between 20 and 1000 characters.",
-      subjects: "Choose at least one subject, up to 10.",
-      taken: "This account already exists. Try logging in.",
-    },
-  },
-} as const;
-
-type TeacherSubjectOption = {
-  id: string;
-  nameAr: string;
-  nameEn: string;
-};
-
-export function TeacherRegisterForm({
-  subjects,
-}: {
-  subjects: TeacherSubjectOption[];
-}) {
+export function TeacherRegisterForm() {
   const { language } = useLanguage();
-  const t = teacherText[language];
+  const t = authText[language];
   const [state, action, pending] = useActionState<TeacherRegisterState, FormData>(
     teacherRegisterAction,
     {}
   );
 
   return (
-    <Shell title={t.title}>
-      <p className="mb-6 text-sm leading-7 text-slate-500">{t.intro}</p>
-
+    <Shell title={t.teacherRegisterTitle}>
       <form action={action} className="space-y-5">
         <ErrorBox message={state.error && t.errors[state.error]} />
-
         <label className={labelClass}>
-          {authText[language].name}
-          <input
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            minLength={2}
-            maxLength={80}
-            className={inputClass}
-          />
+          {t.name}
+          <input name="name" type="text" autoComplete="name" required maxLength={80} className={inputClass} />
         </label>
-
         <label className={labelClass}>
-          {authText[language].email}
+          {t.email}
           <input name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254} className={inputClass} />
         </label>
-
         <label className={labelClass}>
-          {authText[language].phone}
-          <input name="phone" type="tel" dir="ltr" autoComplete="tel" required placeholder={authText[language].phoneHint} className={inputClass} />
+          {t.phone}
+          <input name="phone" type="tel" dir="ltr" autoComplete="tel" required placeholder={t.phoneHint} className={inputClass} />
         </label>
-
         <label className={labelClass}>
-          {authText[language].password}
-          <input
-            name="password"
-            type="password"
-            dir="ltr"
-            autoComplete="new-password"
-            required
-            minLength={8}
-            maxLength={128}
-            className={inputClass}
-          />
+          {t.password}
+          <input name="password" type="password" dir="ltr" autoComplete="new-password" required minLength={8} maxLength={128} className={inputClass} />
+          <span className="mt-1 block text-xs font-medium text-slate-400">{t.passwordHint}</span>
         </label>
-
-        <label className={labelClass}>
-          {t.qualification}
-          <input
-            name="qualification"
-            type="text"
-            required
-            minLength={2}
-            maxLength={150}
-            className={inputClass}
-          />
-        </label>
-
-        <label className={labelClass}>
-          {t.experience}
-          <input
-            name="experienceYears"
-            type="number"
-            min={0}
-            max={60}
-            step={1}
-            required
-            className={inputClass}
-          />
-        </label>
-
-        <label className={labelClass}>
-          {t.bio}
-          <textarea
-            name="bio"
-            required
-            minLength={20}
-            maxLength={1000}
-            rows={4}
-            className={inputClass}
-          />
-        </label>
-
-        <fieldset className="space-y-3">
-          <legend className={labelClass}>{t.subjects}</legend>
-          {subjects.length === 0 ? (
-            <p className="text-sm text-amber-700">
-              {language === "ar"
-                ? "لا توجد مواد متاحة حاليًا للتسجيل."
-                : "There are currently no subjects available."}
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {subjects.map((subject) => (
-                <label
-                  key={subject.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-semibold"
-                >
-                  <input
-                    type="checkbox"
-                    name="subjectIds"
-                    value={subject.id}
-                    className="h-4 w-4 accent-[#155EEF]"
-                  />
-                  {language === "ar" ? subject.nameAr : subject.nameEn}
-                </label>
-              ))}
-            </div>
-          )}
-        </fieldset>
-
-        <button
-          type="submit"
-          disabled={pending || subjects.length === 0}
-          className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
-        >
-          {pending ? authText[language].pending : t.submit}
+        <button type="submit" disabled={pending} className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60">
+          {pending ? t.pending : t.registerButton}
         </button>
       </form>
-
       <p className="mt-6 text-center text-sm text-slate-500">
-        {authText[language].hasAccount}{" "}
+        {t.hasAccount}{" "}
         <Link href="/login" className="font-bold text-[#155EEF]">
-          {authText[language].loginTitle}
+          {t.loginTitle}
         </Link>
       </p>
     </Shell>
