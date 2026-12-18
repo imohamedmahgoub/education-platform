@@ -107,15 +107,15 @@ export default function CoursesPage({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#14213D]"
+      className="min-h-screen overflow-x-clip bg-background text-foreground"
     >
       <header className="sticky top-0 z-50 h-[72px] border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-full items-center justify-between">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-xl font-black text-[#14213D]"
+            className="flex shrink-0 items-center gap-2 text-xl font-black text-[#172554]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14213D] text-lg text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#172554] text-lg text-white">
               E
             </span>
             EduHub
@@ -124,7 +124,7 @@ export default function CoursesPage({
           <div className="flex items-center gap-3 sm:gap-5">
             <Link
               href={isStudent ? "/student" : "/"}
-              className="text-sm font-bold text-slate-600 transition hover:text-[#155EEF]"
+              className="text-sm font-bold text-slate-600 transition hover:text-[#4338CA]"
             >
               {isStudent
                 ? isArabic
@@ -137,9 +137,9 @@ export default function CoursesPage({
         </Container>
       </header>
 
-      <section className="relative isolate flex min-h-[330px] items-center overflow-hidden bg-[#14213D] py-14 text-white sm:min-h-[370px] sm:py-16">
-        <div className="pointer-events-none absolute -end-24 -top-32 -z-10 h-80 w-80 rounded-full bg-[#00A6A6]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -start-20 -z-10 h-80 w-80 rounded-full bg-[#155EEF]/20 blur-3xl" />
+      <section className="relative isolate flex min-h-[330px] items-center overflow-hidden bg-[#172554] py-14 text-white sm:min-h-[370px] sm:py-16">
+        <div className="pointer-events-none absolute -end-24 -top-32 -z-10 h-80 w-80 rounded-full bg-[#0FBAA6]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -start-20 -z-10 h-80 w-80 rounded-full bg-[#4338CA]/20 blur-3xl" />
 
         <Container>
           <div className="max-w-3xl">
@@ -189,7 +189,7 @@ export default function CoursesPage({
         <Container>
           <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-black text-[#14213D] sm:text-2xl">
+              <h2 className="text-xl font-black text-[#172554] sm:text-2xl">
                 {isArabic ? "الكورسات المتاحة" : "Available Courses"}
               </h2>
               <p className="mt-2 text-sm text-slate-500">
@@ -204,7 +204,7 @@ export default function CoursesPage({
             <div className="flex min-w-0 flex-col gap-2">
               <label
                 htmlFor="course-search"
-                className="text-sm font-bold text-[#14213D]"
+                className="text-sm font-bold text-[#172554]"
               >
                 {t.search}
               </label>
@@ -214,14 +214,14 @@ export default function CoursesPage({
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder={t.placeholder}
-                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition placeholder:text-slate-400 focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#172554] outline-none transition placeholder:text-slate-400 focus:border-[#0FBAA6] focus:bg-white focus:ring-4 focus:ring-[#0FBAA6]/10"
               />
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
               <label
                 htmlFor="course-subject"
-                className="text-sm font-bold text-[#14213D]"
+                className="text-sm font-bold text-[#172554]"
               >
                 {t.subject}
               </label>
@@ -229,7 +229,7 @@ export default function CoursesPage({
                 id="course-subject"
                 value={selectedSubject}
                 onChange={(event) => setSelectedSubject(event.target.value)}
-                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#172554] outline-none transition focus:border-[#0FBAA6] focus:bg-white focus:ring-4 focus:ring-[#0FBAA6]/10"
               >
                 {subjectOptions.map((subject) => (
                   <option key={subject.value} value={subject.value}>
@@ -247,7 +247,7 @@ export default function CoursesPage({
                   key={course.id}
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
-                  <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-[#14213D] to-[#1E3A5F] p-6 text-white">
+                  <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-[#172554] to-[#3730A3] p-6 text-white">
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
                       {course.subjectIcon || "📚"}
                     </span>
@@ -264,7 +264,7 @@ export default function CoursesPage({
                       {course.subjectName[language]}
                     </span>
 
-                    <h3 className="text-lg font-black leading-8 text-[#14213D]">
+                    <h3 className="text-lg font-black leading-8 text-[#172554]">
                       {course.title[language]}
                     </h3>
 
@@ -280,7 +280,7 @@ export default function CoursesPage({
                         <span className="text-slate-500">
                           {isArabic ? "المدرس" : "Teacher"}
                         </span>
-                        <span className="font-bold text-[#14213D]">
+                        <span className="font-bold text-[#172554]">
                           {course.teacherName}
                         </span>
                       </div>
@@ -289,7 +289,7 @@ export default function CoursesPage({
                         <span className="text-slate-500">
                           {isArabic ? "عدد الدروس" : "Lessons"}
                         </span>
-                        <span className="font-bold text-[#14213D]">
+                        <span className="font-bold text-[#172554]">
                           {course.lessonCount}
                         </span>
                       </div>
@@ -298,7 +298,7 @@ export default function CoursesPage({
                         <span className="text-slate-500">
                           {isArabic ? "السعر" : "Price"}
                         </span>
-                        <span className="font-extrabold text-[#155EEF]">
+                        <span className="font-extrabold text-[#4338CA]">
                           {formatPrice(course.price)}
                         </span>
                       </div>
@@ -314,7 +314,7 @@ export default function CoursesPage({
 
                     <Link
                       href={`/courses/${course.id}`}
-                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#155EEF] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+                      className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#4338CA] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
                     >
                       {course.isEnrolled
                         ? isArabic
@@ -335,7 +335,7 @@ export default function CoursesPage({
                 📚
               </span>
 
-              <h3 className="text-xl font-black text-[#14213D]">
+              <h3 className="text-xl font-black text-[#172554]">
                 {hasFilters
                   ? t.filteredTitle
                   : isStudent
@@ -359,7 +359,7 @@ export default function CoursesPage({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="interactive-button mt-6 rounded-xl bg-[#14213D] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1E3A5F]"
+                  className="interactive-button mt-6 rounded-xl bg-[#172554] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#3730A3]"
                 >
                   {t.reset}
                 </button>
@@ -370,7 +370,7 @@ export default function CoursesPage({
           <div className="mt-10 text-center">
             <Link
               href={isStudent ? "/student" : "/"}
-              className="text-sm font-bold text-[#155EEF] transition hover:text-[#1049C7]"
+              className="text-sm font-bold text-[#4338CA] transition hover:text-[#3730A3]"
             >
               {isStudent
                 ? isArabic

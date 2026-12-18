@@ -105,7 +105,7 @@ type Props = {
 };
 
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10";
-const primary = "inline-flex items-center justify-center rounded-xl bg-[#00A6A6] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#008b8b] disabled:opacity-50";
+const primary = "inline-flex items-center justify-center rounded-xl bg-[#0FBAA6] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0d9488] disabled:opacity-50";
 const secondary = "inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50";
 const danger = "inline-flex items-center justify-center rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100";
 const panel = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.035)]";
@@ -391,12 +391,12 @@ export default function AdminContent(props: Props) {
   }
 
   return (
-    <main dir={ar ? "rtl" : "ltr"} className="min-h-screen bg-[#F4F7FB] text-[#14213D]">
+    <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="min-h-screen bg-background text-foreground">
       <div className="min-h-screen lg:flex">
         <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00A6A6] text-xl font-black shadow-lg shadow-teal-950/30">E</div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0FBAA6] text-xl font-black shadow-lg shadow-teal-950/30">E</div>
               <div>
                 <div className="text-xl font-black tracking-tight">EduHub</div>
                 <div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">CONTROL CENTER</div>
@@ -410,7 +410,7 @@ export default function AdminContent(props: Props) {
             <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
               {tabs.map(item => (
                 <button key={item.key} onClick={() => changeTab(item.key)}
-                  className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-start text-sm font-semibold transition-all ${tab === item.key ? "bg-[#00A6A6] text-white shadow-lg shadow-teal-950/30" : "text-slate-400 hover:bg-white/[0.07] hover:text-white"}`}>
+                  className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-start text-sm font-semibold transition-all ${tab === item.key ? "bg-[#0FBAA6] text-white shadow-lg shadow-teal-950/30" : "text-slate-400 hover:bg-white/[0.07] hover:text-white"}`}>
                   <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg ${tab === item.key ? "bg-white/15" : "bg-white/[0.06] group-hover:bg-white/10"}`}>{item.icon}</span>
                   <span className="truncate">{item.label}</span>
                   {item.key === "teachers" && props.stats.pending > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pending}</span>}
@@ -444,7 +444,7 @@ export default function AdminContent(props: Props) {
               <div className="flex items-center gap-3">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#14213D] transition hover:border-teal-300 hover:bg-teal-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#172554] transition hover:border-teal-300 hover:bg-teal-50"
                 >
                   <span aria-hidden="true">⌂</span>
                   {t("الرئيسية", "Home")}
@@ -452,7 +452,7 @@ export default function AdminContent(props: Props) {
                 <div className="hidden items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 sm:flex">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />{t("لوحة الإدارة", "Admin workspace")}
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#14213D] text-sm font-black text-white ring-4 ring-slate-100">A</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#172554] text-sm font-black text-white ring-4 ring-slate-100">A</div>
               </div>
             </div>
             {tab !== "overview" && (
@@ -484,7 +484,7 @@ export default function AdminContent(props: Props) {
                       </div>
                       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black ${item.tone}`}>{item.icon}</div>
                     </div>
-                    <div className={`absolute bottom-0 h-[3px] w-0 bg-[#00A6A6] transition-all duration-300 group-hover:w-full ${index % 2 ? "right-0" : "left-0"}`} />
+                    <div className={`absolute bottom-0 h-[3px] w-0 bg-[#0FBAA6] transition-all duration-300 group-hover:w-full ${index % 2 ? "right-0" : "left-0"}`} />
                   </div>
                 ))}
               </div>

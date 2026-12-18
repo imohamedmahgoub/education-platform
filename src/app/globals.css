@@ -2,45 +2,81 @@
 @import "tailwindcss";
 
 :root {
-  --color-primary: #4338CA;
+  /* EduHub brand foundation: shared by every public and authenticated experience. */
+  --eduhub-primary: #4338CA;
+  --eduhub-primary-hover: #3730A3;
+  --eduhub-secondary: #0FBAA6;
+  --eduhub-accent: #FF8A65;
+  --eduhub-ink: #172554;
+  --eduhub-background: #FAFAFF;
+  --eduhub-surface: #FFFFFF;
+  --eduhub-surface-muted: #F3F1FF;
+  --eduhub-border: #E7E5F4;
+  --eduhub-focus: rgba(15, 186, 166, 0.18);
+
+  /* Backwards-compatible aliases for existing Tailwind utilities. */
+  --color-primary: var(--eduhub-primary);
   --color-primary-light: #5B4BDB;
-  --color-secondary: #0FBAA6;
-  --color-accent: #FF8A65;
-
-  --background: #FAFAFF;
-  --surface: #FFFFFF;
-  --surface-secondary: #F3F1FF;
-
-  --foreground: #172554;
+  --color-secondary: var(--eduhub-secondary);
+  --color-accent: var(--eduhub-accent);
+  --background: var(--eduhub-background);
+  --surface: var(--eduhub-surface);
+  --surface-secondary: var(--eduhub-surface-muted);
+  --foreground: var(--eduhub-ink);
   --text-secondary: #64748B;
   --text-muted: #94A3B8;
-  --border: #E7E5F4;
-
+  --border: var(--eduhub-border);
   --success: #16A34A;
   --danger: #DC2626;
   --warning: #D97706;
-
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.25rem;
+
+  /* Role-specific accents are decorative only; brand actions stay consistent. */
+  --role-visual-highlight: var(--eduhub-accent);
+  --role-visual-soft: #FFF1EC;
+}
+
+[data-role-theme="student"] {
+  --role-visual-highlight: #FF8A65;
+  --role-visual-soft: #FFF1EC;
+}
+
+[data-role-theme="teacher"] {
+  --role-visual-highlight: #0FBAA6;
+  --role-visual-soft: #E7FBF7;
+}
+
+[data-role-theme="admin"] {
+  --role-visual-highlight: #8B7CF6;
+  --role-visual-soft: #F0EEFF;
+}
+
+.role-visual-surface {
+  background: var(--role-visual-soft);
+}
+
+.role-visual-highlight {
+  color: var(--role-visual-highlight);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--eduhub-background);
+  --color-foreground: var(--eduhub-ink);
 
-  --color-primary: var(--color-primary);
-  --color-primary-light: var(--color-primary-light);
-  --color-secondary: var(--color-secondary);
-  --color-accent: var(--color-accent);
+  --color-primary: var(--eduhub-primary);
+  --color-primary-light: var(--eduhub-primary-hover);
+  --color-secondary: var(--eduhub-secondary);
+  --color-accent: var(--eduhub-accent);
 
-  --color-surface: var(--surface);
-  --color-surface-secondary: var(--surface-secondary);
+  --color-surface: var(--eduhub-surface);
+  --color-surface-secondary: var(--eduhub-surface-muted);
 
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
-  --color-border: var(--border);
+  --color-border: var(--eduhub-border);
 
   --font-sans: var(--font-cairo);
 }
@@ -292,8 +328,8 @@ body {
 
 /* Teacher Dashboard */
 .teacher-shell {
-  --teacher-navy: #14213D;
-  --teacher-teal: #00A6A6;
+  --teacher-navy: var(--eduhub-ink);
+  --teacher-teal: var(--eduhub-secondary);
   display: flex;
   min-height: 100vh;
 }
@@ -308,7 +344,7 @@ body {
   flex-shrink: 0;
   padding: 28px 18px 20px;
   color: white;
-  background: linear-gradient(165deg, #14213D 0%, #192F50 65%, #104D5A 100%);
+  background: linear-gradient(165deg, #172554 0%, #192F50 65%, #104D5A 100%);
 }
 
 .teacher-brand {
@@ -326,11 +362,11 @@ body {
   height: 43px;
   place-items: center;
   border-radius: 14px;
-  color: #14213D;
-  background: linear-gradient(135deg, #6EE7D8, #00A6A6);
+  color: #172554;
+  background: linear-gradient(135deg, #6EE7D8, #0FBAA6);
   font-size: 24px;
   font-weight: 900;
-  box-shadow: 0 8px 22px #00a6a64a;
+  box-shadow: 0 8px 22px #0fbaa64a;
 }
 
 .teacher-brand strong,
@@ -388,7 +424,7 @@ body {
 
 .teacher-nav-item.active {
   color: white;
-  background: linear-gradient(100deg, #00A6A633, #00A6A612);
+  background: linear-gradient(100deg, #0FBAA633, #0FBAA612);
   box-shadow: inset 3px 0 #36D6C2;
 }
 
@@ -564,8 +600,8 @@ body {
   padding: 30px 36px;
   border-radius: 22px;
   color: white;
-  background: linear-gradient(110deg, #14213D 0%, #1B4260 58%, #087F83 100%);
-  box-shadow: 0 16px 35px #14213d1c;
+  background: linear-gradient(110deg, #172554 0%, #1B4260 58%, #087F83 100%);
+  box-shadow: 0 16px 35px #1725541c;
 }
 
 .teacher-welcome::after {
@@ -583,7 +619,7 @@ body {
 
 .teacher-eyebrow,
 .teacher-section-kicker {
-  color: #00A6A6;
+  color: #0FBAA6;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .7px;
@@ -703,14 +739,14 @@ body {
   border: 1px solid #E9EDF4;
   border-radius: 17px;
   background: white;
-  box-shadow: 0 4px 16px #14213d06;
+  box-shadow: 0 4px 16px #17255406;
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 
 .teacher-stat-card:hover {
   transform: translateY(-5px);
   border-color: #BDE9E3;
-  box-shadow: 0 14px 28px #14213d0d;
+  box-shadow: 0 14px 28px #1725540d;
 }
 
 .teacher-stat-icon {
@@ -749,7 +785,7 @@ body {
   bottom: -40px;
   width: 100px;
   height: 100px;
-  border: 1px solid #00A6A610;
+  border: 1px solid #0FBAA610;
   border-radius: 50%;
 }
 
@@ -798,19 +834,19 @@ body {
 
 .teacher-action:hover {
   transform: translateY(-2px);
-  border-color: #00A6A6;
+  border-color: #0FBAA6;
   color: #008B88;
 }
 
 .teacher-action.primary {
-  border-color: #00A6A6;
+  border-color: #0FBAA6;
   color: white;
-  background: #00A6A6;
-  box-shadow: 0 6px 14px #00a6a62a;
+  background: #0FBAA6;
+  box-shadow: 0 6px 14px #0fbaa62a;
 }
 
 .teacher-action.primary:hover {
-  background: #008F8F;
+  background: #0D9488;
 }
 
 .teacher-panel {
@@ -819,7 +855,7 @@ body {
   border: 1px solid #E9EDF4;
   border-radius: 17px;
   background: white;
-  box-shadow: 0 4px 16px #14213d05;
+  box-shadow: 0 4px 16px #17255405;
 }
 
 .teacher-panel-heading {
@@ -837,7 +873,7 @@ body {
   place-items: center;
   padding: 0 8px;
   border-radius: 9px;
-  color: #008F88;
+  color: #0D9488;
   background: #E5F8F4;
   font-size: 11px;
   font-weight: 800;
@@ -994,7 +1030,7 @@ body {
   height: 43px;
   place-items: center;
   border-radius: 14px;
-  color: #00A6A6;
+  color: #0FBAA6;
   background: #E7F8F5;
   font-size: 23px;
 }
@@ -1024,7 +1060,7 @@ body {
   flex-shrink: 0;
   place-items: center;
   border-radius: 15px;
-  color: #008F88;
+  color: #0D9488;
   background: #E5F8F4;
   font-size: 25px;
 }
@@ -1047,7 +1083,7 @@ body {
   padding: 7px 10px;
   border-radius: 8px;
   color: #64748B;
-  background: #F5F7FA;
+  background: #FAFAFF;
   font-size: 10px;
 }
 
@@ -1170,7 +1206,7 @@ body {
   padding: 34px 40px;
   border: 1px solid #ffffff18;
   border-radius: 26px;
-  box-shadow: 0 20px 45px #14213d20;
+  box-shadow: 0 20px 45px #17255420;
 }
 
 .teacher-stats-grid {
@@ -1183,7 +1219,7 @@ body {
   padding: 20px;
   border-color: #E8EDF5;
   border-radius: 20px;
-  box-shadow: 0 5px 20px #14213d08;
+  box-shadow: 0 5px 20px #17255408;
 }
 
 .teacher-stat-icon {
@@ -1220,7 +1256,7 @@ body {
   padding: 25px;
   border-color: #E8EDF5;
   border-radius: 21px;
-  box-shadow: 0 6px 24px #14213d07;
+  box-shadow: 0 6px 24px #17255407;
 }
 
 .teacher-panel-heading {
@@ -1294,7 +1330,7 @@ body {
   padding: 8px 12px;
   border: 1px solid #E9EDF4;
   border-radius: 10px;
-  background: #F8FAFC;
+  background: #FAFAFF;
 }
 
 /* Course and lesson management workspace */
@@ -1320,7 +1356,7 @@ body {
   min-width: 0;
   border-color: #E2E8F0;
   border-radius: 11px;
-  color: #14213D;
+  color: #172554;
   background-color: #FFFFFF;
   outline: none;
   transition: border-color .2s ease, box-shadow .2s ease;
@@ -1329,8 +1365,8 @@ body {
 #course-management input:focus,
 #course-management select:focus,
 #course-management textarea:focus {
-  border-color: #00A6A6;
-  box-shadow: 0 0 0 3px #00A6A615;
+  border-color: #0FBAA6;
+  box-shadow: 0 0 0 3px #0FBAA615;
 }
 
 #course-management details {
@@ -1372,7 +1408,7 @@ body {
 
 #course-management details > div form {
   border: 1px solid #E9EDF4;
-  background: #F8FAFC;
+  background: #FAFAFF;
 }
 
 #course-management > div.grid > article {
@@ -1380,7 +1416,7 @@ body {
   border-color: #E6EBF2;
   border-radius: 17px;
   background: #FFFFFF;
-  box-shadow: 0 3px 12px #14213d05;
+  box-shadow: 0 3px 12px #17255405;
 }
 
 #course-management > div.grid > article + article {
@@ -1389,7 +1425,7 @@ body {
 
 #course-management h3,
 #course-management h4 {
-  color: #14213D;
+  color: #172554;
 }
 
 @media (max-width: 1050px) {

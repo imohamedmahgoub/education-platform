@@ -427,7 +427,7 @@ export default function TeacherDashboardContent(props: Props) {
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="teacher-shell min-h-screen bg-[#F5F7FB] text-[#14213D]"
+      className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#172554]"
     >
       <aside className="teacher-sidebar">
         <Link href="/teacher" className="teacher-brand">
@@ -495,14 +495,14 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="teacher-topbar-title">{t.dashboard}</div>
           </div>
 <div className="flex items-center gap-3">
-            <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#14213D] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <span aria-hidden="true">🔔</span>
               {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
             </Link>
             <button
               type="button"
               onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#14213D] transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#172554] transition hover:bg-slate-50"
               aria-label={t.switchLanguage}
             >
               {t.switchLanguage}
@@ -534,7 +534,7 @@ export default function TeacherDashboardContent(props: Props) {
               <span className="teacher-eyebrow">{t.overview}</span>
               <h1>{t.welcome} <span>{props.name}</span></h1>
               <p>{t.subtitle}</p>
-              <div className="teacher-welcome-note">
+              <div className="teacher-welcome-note role-visual-highlight">
                 <span>✦</span> {t.greeting}
               </div>
             </div>
@@ -714,7 +714,7 @@ export default function TeacherDashboardContent(props: Props) {
                                   <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="videoUrl" type="url" inputMode="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <button type="submit" className="w-fit rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
+                                  <button type="submit" className="w-fit rounded-lg bg-[#172554] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
                                   <input type="hidden" name="courseId" value={course.id} />
@@ -807,7 +807,7 @@ export default function TeacherDashboardContent(props: Props) {
                             <option value="ENDED">{t.ended}</option>
                             <option value="CANCELLED">{t.cancelled}</option>
                           </select>
-                          <button type="submit" className="rounded-lg bg-[#14213D] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
+                          <button type="submit" className="rounded-lg bg-[#172554] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
                         </form>
                       </div>
 

@@ -20,7 +20,7 @@ export function Card({
 }: CardProps) {
   return (
     <div
-      className={`rounded-2xl border border-border bg-white ${paddings[padding]} ${hover ? "transition duration-300 hover:-translate-y-1 hover:shadow-lg" : ""} ${className}`}
+      className={`rounded-2xl border border-border bg-surface ${paddings[padding]} ${hover ? "transition duration-300 hover:-translate-y-1 hover:shadow-lg" : ""} ${className}`}
       {...props}
     />
   );
