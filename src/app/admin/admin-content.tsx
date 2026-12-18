@@ -124,6 +124,7 @@ const cell = "whitespace-nowrap px-5 py-4 text-sm";
 function Status({ value, ar }: { value: string; ar: boolean }) {
   const config: Record<string, { label: string; style: string }> = {
     PENDING: { label: ar ? "قيد المراجعة" : "Pending", style: "bg-amber-50 text-amber-700 ring-amber-600/15" },
+    REVIEWED: { label: ar ? "تمت المراجعة" : "Reviewed", style: "bg-emerald-50 text-emerald-700 ring-emerald-600/15" },
     APPROVED: { label: ar ? "تمت الموافقة" : "Approved", style: "bg-emerald-50 text-emerald-700 ring-emerald-600/15" },
     REJECTED: { label: ar ? "مرفوض" : "Rejected", style: "bg-red-50 text-red-700 ring-red-600/15" },
     SCHEDULED: { label: ar ? "مجدولة" : "Scheduled", style: "bg-blue-50 text-blue-700 ring-blue-600/15" },
