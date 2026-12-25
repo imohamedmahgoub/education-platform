@@ -66,6 +66,7 @@ export default function TeacherHomeContent({ name }: { name: string }) {
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="hidden rounded-full bg-teal-50 px-4 py-2 text-xs font-bold text-teal-800 sm:inline-flex">{content.space}</span>
+            <Link href="/messages" className="rounded-xl border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-800 transition hover:bg-teal-100">{ar ? "الرسائل" : "Messages"}</Link>
             <LanguageSwitcher variant="ghost" className="rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-slate-50" />
             <form action={logoutAction}>
               <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4 sm:text-sm">{content.logout}</button>

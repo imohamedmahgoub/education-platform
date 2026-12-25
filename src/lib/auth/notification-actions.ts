@@ -11,7 +11,7 @@ export async function markNotificationReadAction(data: FormData) {
   if (!id) throw new Error("Notification ID is required.");
 
   await prisma.notification.updateMany({
-    where: { id, userId: user.id, readAt: null },
+    where: { id, userId: user.id, readAt: null, type: { not: "MESSAGE" } },
     data: { readAt: new Date() },
   });
 
@@ -24,7 +24,7 @@ export async function markAllNotificationsReadAction() {
   const user = await requireAuth("/login?redirectTo=%2Fnotifications");
 
   await prisma.notification.updateMany({
-    where: { userId: user.id, readAt: null },
+    where: { userId: user.id, readAt: null, type: { not: "MESSAGE" } },
     data: { readAt: new Date() },
   });
 
