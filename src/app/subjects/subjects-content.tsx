@@ -17,7 +17,6 @@ type Subject = {
   ar: string;
   en: string;
   icon: string;
-  category: "main" | "pass" | "activity";
 };
 
 const gradeLabels: Record<Grade, { ar: string; en: string }> = {
@@ -69,7 +68,8 @@ export default function SubjectsContent({
           e.stage === stage &&
           e.grade === grade &&
           (e.system === "all" || e.system === secondarySystem) &&
-          (e.track === "all" || e.track === activeTrack)
+          (e.track === "all" || e.track === activeTrack) &&
+          e.category === "main"
       )
       .sort((a, b) => {
         const aSpecificity =
@@ -89,25 +89,12 @@ export default function SubjectsContent({
           ar: entry.ar,
           en: entry.en,
           icon: entry.icon,
-          category: entry.category,
         });
       }
     }
 
     return Array.from(uniqueSubjects.values());
   }, [entries, stage, grade, secondarySystem, track]);
-
-  const mainSubjects = subjects.filter(
-    (subject) => subject.category === "main"
-  );
-
-  const passSubjects = subjects.filter(
-    (subject) => subject.category === "pass"
-  );
-
-  const activitySubjects = subjects.filter(
-    (subject) => subject.category === "activity"
-  );
 
   const changeStage = (nextStage: Stage) => {
     setStage(nextStage);
@@ -471,7 +458,7 @@ export default function SubjectsContent({
           </span>
         </div>
 
-        {mainSubjects.length > 0 && (
+        {subjects.length > 0 && (
           <div className="mb-9">
             <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
               <span className="h-6 w-1.5 rounded-full bg-[#08736f]" />
@@ -479,33 +466,7 @@ export default function SubjectsContent({
             </h3>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-              {mainSubjects.map(renderSubjectCard)}
-            </div>
-          </div>
-        )}
-
-        {passSubjects.length > 0 && (
-          <div className="mb-9">
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
-              <span className="h-6 w-1.5 rounded-full bg-[#00A6A6]" />
-              {t.passSubjects}
-            </h3>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-              {passSubjects.map(renderSubjectCard)}
-            </div>
-          </div>
-        )}
-
-        {activitySubjects.length > 0 && (
-          <div>
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
-              <span className="h-6 w-1.5 rounded-full bg-[#F4A261]" />
-              {t.activities}
-            </h3>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
-              {activitySubjects.map(renderSubjectCard)}
+              {subjects.map(renderSubjectCard)}
             </div>
           </div>
         )}
