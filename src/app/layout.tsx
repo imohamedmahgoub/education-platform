@@ -32,10 +32,11 @@ export const metadata: Metadata = {
   },
 };
 
-async function LanguageShell({ children, initialTheme }: { children: ReactNode; initialTheme: Theme }) {
+async function LanguageShell({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language: Language =
     cookieStore.get("eduhub-language")?.value === "en" ? "en" : "ar";
+  const initialTheme: Theme = cookieStore.get("eduhub-theme")?.value === "dark" ? "dark" : "light";
 
   return (
     <ThemeProvider initialTheme={initialTheme}>
@@ -44,15 +45,12 @@ async function LanguageShell({ children, initialTheme }: { children: ReactNode; 
   );
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const cookieStore = await cookies();
-  const initialTheme: Theme = cookieStore.get("eduhub-theme")?.value === "dark" ? "dark" : "light";
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ar" dir="rtl" data-theme={initialTheme} className={`${cairo.variable} h-full antialiased`}>
+    <html lang="ar" dir="rtl" className={`${cairo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}>
-          <LanguageShell initialTheme={initialTheme}>{children}</LanguageShell>
+          <LanguageShell>{children}</LanguageShell>
         </Suspense>
       </body>
     </html>
