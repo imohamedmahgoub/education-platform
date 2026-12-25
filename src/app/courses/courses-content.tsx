@@ -26,6 +26,8 @@ type Course = {
   subjectIcon: string;
   teacherName: string;
   lessonCount: number;
+  rating: number;
+  reviewCount: number;
   isEnrolled: boolean;
 };
 
@@ -245,7 +247,7 @@ export default function CoursesPage({
               {filteredCourses.map((course) => (
                 <article
                   key={course.id}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="course-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
                 >
                   <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-[#123534] to-[#05504d] p-6 text-white">
                     <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
@@ -267,6 +269,13 @@ export default function CoursesPage({
                     <h3 className="text-lg font-black leading-8 text-[#123534]">
                       {course.title[language]}
                     </h3>
+
+                    <p className="mt-1 flex items-center gap-1 text-sm font-bold text-slate-600">
+                      <span aria-hidden="true" className="text-amber-500">★</span>
+                      {course.reviewCount
+                        ? `${course.rating.toFixed(1)} (${course.reviewCount})`
+                        : isArabic ? "لا يوجد تقييم بعد" : "No ratings yet"}
+                    </p>
 
                     <p className="mt-2 line-clamp-3 min-h-[66px] text-sm leading-6 text-slate-500">
                       {course.description ||

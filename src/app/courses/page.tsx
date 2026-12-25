@@ -99,6 +99,14 @@ export default async function CoursesPage({
     },
   });
 
+  const ratings = await prisma.courseReview.groupBy({
+    by: ["courseId"],
+    where: { isVisible: true, courseId: { in: courseRecords.map((c) => c.id) } },
+    _avg: { rating: true },
+    _count: { _all: true },
+  });
+  const ratingsById = new Map(ratings.map((r) => [r.courseId, r]));
+
   const subjectsBySlug = new Map(
     courseRecords.map((course) => [
       course.subject.slug,
@@ -127,6 +135,8 @@ export default async function CoursesPage({
         subjectIcon: course.subject.icon,
         teacherName: course.teacher.user.name,
         lessonCount: course._count.lessons,
+        rating: ratingsById.get(course.id)?._avg.rating ?? 0,
+        reviewCount: ratingsById.get(course.id)?._count._all ?? 0,
         isEnrolled:
           user.role === "STUDENT" && "enrollments" in course
             ? course.enrollments.length > 0
