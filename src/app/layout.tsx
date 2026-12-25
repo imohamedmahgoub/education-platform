@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageProvider, type Language } from "./language-provider";
 import { ThemeProvider, type Theme } from "./theme-provider";
+import { GlobalThemeToggle } from "@/components/shared/GlobalThemeToggle";
 
 const cairo = Cairo({
   variable: "--font-cairo",
@@ -40,7 +41,10 @@ async function LanguageShell({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider initialTheme={initialTheme}>
-      <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+      <LanguageProvider initialLanguage={language}>
+        {children}
+        <GlobalThemeToggle />
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
