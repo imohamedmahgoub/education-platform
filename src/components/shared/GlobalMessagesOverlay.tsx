@@ -40,9 +40,14 @@ export function GlobalMessagesOverlay() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    const initialRefreshId = window.setTimeout(() => {
+      void refresh();
+    }, 0);
     const intervalId = window.setInterval(() => void refresh(), 4000);
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearTimeout(initialRefreshId);
+      window.clearInterval(intervalId);
+    };
   }, [refresh]);
 
   if (!summary) return null;
