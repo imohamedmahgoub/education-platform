@@ -107,6 +107,19 @@ export default async function CourseDetailsPage({
   const isEnrolled =
     user.role === "STUDENT" && course.enrollments.length > 0;
 
+  const [reviews, reviewAggregate, existingReview] = await Promise.all([
+    prisma.courseReview.findMany({
+      where: { courseId: id, isVisible: true },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, rating: true, comment: true, createdAt: true, student: { select: { name: true } } },
+    }),
+    prisma.courseReview.aggregate({ where: { courseId: id, isVisible: true }, _avg: { rating: true }, _count: { _all: true } }),
+    user.role === "STUDENT" && isEnrolled
+      ? prisma.courseReview.findUnique({ where: { studentId_courseId: { studentId: user.id, courseId: id } }, select: { rating: true } })
+      : Promise.resolve(null),
+  ]);
+
   return (
     <CourseDetailsContent
       course={{
@@ -135,6 +148,10 @@ export default async function CourseDetailsPage({
       viewerRole={user.role}
       isEnrolled={isEnrolled}
       enrollmentStatus={query.enrollment ?? null}
+      reviews={reviews.map((review) => ({ id: review.id, rating: review.rating, comment: review.comment, studentName: review.student.name, createdAt: review.createdAt.toISOString() }))}
+      reviewAverage={reviewAggregate._avg.rating ?? 0}
+      reviewCount={reviewAggregate._count._all}
+      existingRating={existingReview?.rating ?? null}
     />
   );
 }
