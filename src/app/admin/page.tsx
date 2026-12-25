@@ -165,3 +165,5 @@ export default async function AdminPage({
     </>
   );
 }
+
+export const instant = false;

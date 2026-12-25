@@ -65,3 +65,5 @@ export default async function TeacherPendingPage() {
     </main>
   );
 }
+
+export const instant = false;

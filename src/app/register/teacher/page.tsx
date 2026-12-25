@@ -22,3 +22,5 @@ export default async function TeacherRegisterPage() {
 
   return <TeacherRegisterForm subjects={subjects} />;
 }
+
+export const instant = false;

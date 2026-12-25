@@ -22,3 +22,5 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
     <ConversationThread conversationId={id} currentUserId={user.id} messages={conversation.messages.map(m=>({id:m.id,senderId:m.senderId,senderName:m.sender.name,content:m.content,createdAt:m.createdAt.toISOString()}))}/>
   </div></main>;
 }
+
+export const instant = false;

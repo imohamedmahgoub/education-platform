@@ -44,24 +44,24 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --eduhub-primary: #8AB7F0;
-  --eduhub-primary-hover: #A7CBF6;
+  --eduhub-primary: #9fdbd7;
+  --eduhub-primary-hover: #b9e4e2;
   --eduhub-secondary: #58D7C2;
-  --eduhub-accent: #B8A9FF;
-  --eduhub-ink: #E8F0FA;
-  --eduhub-background: #0B1422;
-  --eduhub-surface: #142237;
-  --eduhub-surface-muted: #1B2C43;
-  --eduhub-border: #2A3D56;
+  --eduhub-accent: #c1e7e5;
+  --eduhub-ink: #ebf7f7;
+  --eduhub-background: #131416;
+  --eduhub-surface: #202125;
+  --eduhub-surface-muted: #282a2f;
+  --eduhub-border: #363940;
   --eduhub-focus: rgba(88, 215, 194, 0.2);
-  --eduhub-text-secondary: #B0C0D3;
-  --eduhub-text-muted: #8295AC;
+  --eduhub-text-secondary: #b0d3d1;
+  --eduhub-text-muted: #82aca9;
   --eduhub-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.2);
   --eduhub-shadow-raised: 0 18px 42px rgba(0, 0, 0, 0.3);
   --success: #55D6A5;
   --danger: #FF8294;
   --warning: #F2BD69;
-  --role-visual-soft: #292748;
+  --role-visual-soft: #2f3137;
 }
 
 [data-role-theme="student"] {
@@ -84,11 +84,11 @@ html[data-theme="dark"] [data-role-theme="student"] {
 }
 
 html[data-theme="dark"] [data-role-theme="teacher"] {
-  --role-visual-soft: #193B3B;
+  --role-visual-soft: #24252a;
 }
 
 html[data-theme="dark"] [data-role-theme="admin"] {
-  --role-visual-soft: #292748;
+  --role-visual-soft: #2f3137;
 }
 
 .role-visual-surface { background: var(--role-visual-soft); }
@@ -1631,7 +1631,7 @@ html[data-theme="dark"] .bg-gray-50 {
 
 html[data-theme="dark"] .bg-slate-100,
 html[data-theme="dark"] .bg-gray-100 {
-  background-color: #22364F !important;
+  background-color: #303238 !important;
 }
 
 html[data-theme="dark"] .text-slate-900,
@@ -1729,11 +1729,11 @@ html[data-theme="dark"] .teacher-profile-details span {
 }
 
 html[data-theme="dark"] .teacher-sidebar {
-  background: linear-gradient(165deg, #0A1425 0%, #10243A 65%, #103B43 100%);
+  background: linear-gradient(165deg, #141517 0%, #1f2125 65%, #232529 100%);
 }
 
 html[data-theme="dark"] .teacher-welcome {
-  background: linear-gradient(110deg, #10213A 0%, #173C58 58%, #086A70 100%);
+  background: linear-gradient(110deg, #1f2125 0%, #2f3137 58%, #33353c 100%);
 }
 
 html[data-theme="dark"] .teacher-stat-card,
@@ -1742,7 +1742,7 @@ html[data-theme="dark"] .teacher-panel {
 }
 
 html[data-theme="dark"] .subject-card:hover {
-  border-color: #45617F;
+  border-color: #457f7c;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
 }
 
@@ -1850,11 +1850,11 @@ html[data-theme="dark"] .subject-card:hover {
   background: linear-gradient(90deg, #6558D3, #16B7A7);
 }
 [data-theme="dark"] .eduhub-student-v2 {
-  --student-ink: #E9EEFF;
-  --student-muted: #A5B0C7;
-  --student-line: #2B3650;
-  --student-panel: #182238;
-  --student-canvas: #0D1526;
+  --student-ink: #eff9f8;
+  --student-muted: #a5c7c5;
+  --student-line: #34373d;
+  --student-panel: #222428;
+  --student-canvas: #161719;
   color: var(--student-ink);
 }
 [data-theme="dark"] .eduhub-student-v2 .student-v2-topbar {
@@ -1868,18 +1868,18 @@ html[data-theme="dark"] .subject-card:hover {
   background-color: var(--student-panel);
   border-color: var(--student-line);
 }
-[data-theme="dark"] .eduhub-student-v2 .text-slate-500 { color: #A5B0C7; }
-[data-theme="dark"] .eduhub-student-v2 .text-slate-400 { color: #8391AA; }
-[data-theme="dark"] .eduhub-student-v2 .text-slate-600 { color: #C0C9D9; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-500 { color: #a5c7c5; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-400 { color: #83aaa8; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-600 { color: #c0d9d8; }
 [data-theme="dark"] .eduhub-student-v2 .border-slate-100,
 [data-theme="dark"] .eduhub-student-v2 .border-slate-200 { border-color: var(--student-line); }
 [data-theme="dark"] .eduhub-student-v2 .bg-slate-50\/70,
-[data-theme="dark"] .eduhub-student-v2 .bg-slate-50 { background-color: #202D45; }
+[data-theme="dark"] .eduhub-student-v2 .bg-slate-50 { background-color: #2b2d32; }
 [data-theme="dark"] .eduhub-student-v2 .bg-white { background-color: var(--student-panel); }
 [data-theme="dark"] .eduhub-student-v2 .bg-\[\#F0F5FA\],
-[data-theme="dark"] .eduhub-student-v2 .bg-\[\#EEF3F9\] { background-color: #25334D; }
+[data-theme="dark"] .eduhub-student-v2 .bg-\[\#EEF3F9\] { background-color: #303339; }
 [data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
-  background: linear-gradient(145deg, #302D5A, #174A4B);
+  background: linear-gradient(145deg, #393c43, #292b31);
 }
 @media (max-width: 767px) {
   .eduhub-student-v2 .student-v2-topbar-inner {
@@ -1939,3 +1939,129 @@ a:active, button:active { transform: scale(0.97); }
   a, button { transition: none; }
 }
 .course-card > div:first-child span:last-child:not(:first-child) { color: #fff; }
+
+/* Dashboard headings are not cards */
+.eduhub-student-v2 .student-v2-aside > section > div.mb-4,
+.eduhub-student-v2 .student-v2-aside > section > div.mb-5 {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+
+/* Student dashboard: teal + coral */
+.eduhub-student-v2 {
+  --student-canvas: transparent;
+  --student-violet: #08736f;
+  --student-line: #dbeae8;
+}
+.eduhub-student-v2 .student-v2-hero {
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(240, 138, 107, .5), transparent 42%),
+    linear-gradient(118deg, #0b3b39 0%, #08605c 60%, #08736f 100%);
+}
+.eduhub-student-v2 .student-v2-section [role="progressbar"] > div {
+  background: linear-gradient(90deg, #08736f, #f08a6b);
+}
+[data-theme="dark"] .eduhub-student-v2 {
+  --student-canvas: #0f1011;
+  --student-line: #2c2f34;
+  --student-panel: #18191c;
+  --student-muted: #a9c2bf;
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-topbar {
+  background: rgba(16, 32, 31, .92);
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
+  background: #24252a;
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-section [role="progressbar"] {
+  background: #2c2f34;
+}
+
+/* Dark mode: neutral charcoal with teal accent */
+html[data-theme="dark"] .teacher-brand-mark { color: #e8eaed; }
+html[data-theme="dark"] .teacher-date { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-eyebrow, html[data-theme="dark"] .teacher-section-kicker { color: #e8eaed; }
+html[data-theme="dark"] .teacher-stat-card { background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-stat-icon.blue { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-stat-icon.teal { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-stat-icon.orange { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-stat-icon.purple { background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-stat-icon.red { background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-action { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-action:hover { color: #e8eaed; }
+html[data-theme="dark"] .teacher-panel { background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-count { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-course-subject { background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-status.published { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-status.draft { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .session-icon { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-empty > span { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-profile-symbol { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-profile-details span { color: #e8eaed; background-color: #1c1f24; }
+html[data-theme="dark"] .teacher-profile-details span { background-color: #1c1f24; }
+html[data-theme="dark"] .eduhub-student-v2 .student-v2-section [role="progressbar"] { background-color: #1c1f24; }
+html[data-theme="dark"] {
+  --eduhub-background: #0f1115;
+  --eduhub-surface: #1a1d23;
+  --eduhub-surface-muted: #242830;
+  --eduhub-border: #30353f;
+  --eduhub-ink: #e8eaed;
+  --eduhub-text-secondary: #b6bcc6;
+  --eduhub-text-muted: #929aa6;
+  --eduhub-primary: #5ed4c6;
+  --eduhub-primary-hover: #86e2d7;
+}
+html[data-theme="dark"] .eduhub-student-v2 {
+  --student-ink: #e8eaed;
+  --student-canvas: #0f1115;
+  --student-panel: #1a1d23;
+  --student-line: #30353f;
+  --student-muted: #b6bcc6;
+}
+html[data-theme="dark"] [class~="text-black"],
+html[data-theme="dark"] [class~="text-gray-700"],
+html[data-theme="dark"] [class~="text-gray-800"],
+html[data-theme="dark"] [class~="text-gray-900"],
+html[data-theme="dark"] [class~="text-gray-950"],
+html[data-theme="dark"] [class~="text-slate-700"],
+html[data-theme="dark"] [class~="text-slate-800"],
+html[data-theme="dark"] [class~="text-slate-900"],
+html[data-theme="dark"] [class~="text-slate-950"],
+html[data-theme="dark"] [class~="text-[#008F8F]"],
+html[data-theme="dark"] [class~="text-[#00A6A6]"],
+html[data-theme="dark"] [class~="text-[#08736f]"],
+html[data-theme="dark"] [class~="text-[#10243B]"],
+html[data-theme="dark"] [class~="text-[#123534]"] { color: #e8eaed !important; }
+html[data-theme="dark"] [class~="text-gray-400"],
+html[data-theme="dark"] [class~="text-gray-500"],
+html[data-theme="dark"] [class~="text-gray-600"],
+html[data-theme="dark"] [class~="text-slate-400"],
+html[data-theme="dark"] [class~="text-slate-500"],
+html[data-theme="dark"] [class~="text-slate-600"] { color: #aab1bd !important; }
+html[data-theme="dark"] [class~="bg-[#E6F7F7]"],
+html[data-theme="dark"] [class~="bg-[#E7F7F6]"],
+html[data-theme="dark"] [class~="bg-[#EEF3F9]"],
+html[data-theme="dark"] [class~="bg-[#F0F5FA]"],
+html[data-theme="dark"] [class~="bg-[#F4F7FB]"],
+html[data-theme="dark"] [class~="bg-[#F5F7FB]"],
+html[data-theme="dark"] [class~="bg-[#F8FAFC]"],
+html[data-theme="dark"] [class~="bg-[#FAFAFF]"],
+html[data-theme="dark"] [class~="bg-white"],
+html[data-theme="dark"] [class~="bg-slate-50"],
+html[data-theme="dark"] [class~="bg-slate-100"],
+html[data-theme="dark"] [class~="bg-gray-50"],
+html[data-theme="dark"] [class~="bg-gray-100"] { background-color: #1a1d23 !important; }
+html[data-theme="dark"] .min-h-screen { background-color: #0f1115 !important; }
+html[data-theme="dark"] [class~="bg-teal-50"],
+html[data-theme="dark"] [class~="bg-teal-100"] { background-color: #17302e !important; }
+html[data-theme="dark"] [class~="text-teal-700"],
+html[data-theme="dark"] [class~="text-teal-800"],
+html[data-theme="dark"] [class~="text-teal-900"] { color: #7fdccf !important; }
+html[data-theme="dark"] [class~="bg-amber-50"],
+html[data-theme="dark"] [class~="bg-amber-100"] { background-color: #332a14 !important; }
+html[data-theme="dark"] [class~="text-amber-700"],
+html[data-theme="dark"] [class~="text-amber-800"],
+html[data-theme="dark"] [class~="text-amber-900"] { color: #f5d183 !important; }
+html[data-theme="dark"] .bg-primary { color: #06201e !important; }
+html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background-color: #242830; color: #e8eaed; border-color: #30353f; }

@@ -28,3 +28,5 @@ export default async function MessagesPage() {
     </Link>) : <div className="rounded-2xl bg-white p-8 text-center text-slate-500">No conversations yet.</div>}</div>
   </div></main>;
 }
+
+export const instant = false;
