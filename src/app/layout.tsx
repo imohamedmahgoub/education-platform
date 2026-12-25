@@ -4,6 +4,7 @@ import { Cairo } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageProvider, type Language } from "./language-provider";
+import { ThemeProvider, type Theme } from "./theme-provider";
 
 const cairo = Cairo({
   variable: "--font-cairo",
@@ -35,9 +36,12 @@ async function LanguageShell({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const language: Language =
     cookieStore.get("eduhub-language")?.value === "en" ? "en" : "ar";
+  const initialTheme: Theme = cookieStore.get("eduhub-theme")?.value === "dark" ? "dark" : "light";
 
   return (
-    <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+    <ThemeProvider initialTheme={initialTheme}>
+      <LanguageProvider initialLanguage={language}>{children}</LanguageProvider>
+    </ThemeProvider>
   );
 }
 

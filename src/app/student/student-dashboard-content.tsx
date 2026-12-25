@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Container } from "@/components/layout/Container";
 import { Card } from "@/components/ui/Card";
 
@@ -233,6 +234,7 @@ export default function StudentDashboardContent({
             <Link href="/courses" className="hover:text-secondary">{t.courses}</Link>
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LanguageSwitcher compact />
             <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <span aria-hidden="true">🔔</span>
