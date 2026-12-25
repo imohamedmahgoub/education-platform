@@ -66,7 +66,7 @@ async function StudentDashboard() {
 
   const profile = student.studentProfile;
   const unreadNotificationsCount = await prisma.notification.count({
-    where: { userId: user.id, readAt: null },
+    where: { userId: user.id, readAt: null, type: { not: "MESSAGE" } },
   });
   const curriculum = await getCurriculum();
 
