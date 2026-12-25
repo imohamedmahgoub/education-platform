@@ -1609,3 +1609,139 @@ body {
     transition: none !important;
   }
 }
+
+
+/* Dark theme compatibility layer for existing dashboard utility classes. */
+html[data-theme="dark"] body {
+  background: var(--eduhub-background);
+  color: var(--eduhub-ink);
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/95"] {
+  background-color: var(--eduhub-surface) !important;
+}
+
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] [class~="bg-slate-50/90"],
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: var(--eduhub-surface-muted) !important;
+}
+
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #22364F !important;
+}
+
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800 {
+  color: var(--eduhub-ink) !important;
+}
+
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-400,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500 {
+  color: var(--eduhub-text-secondary) !important;
+}
+
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-gray-200,
+html[data-theme="dark"] [class~="border-slate-200/80"] {
+  border-color: var(--eduhub-border) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-ink);
+  background-color: var(--eduhub-surface);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--eduhub-text-muted);
+}
+
+html[data-theme="dark"] .teacher-topbar {
+  border-color: var(--eduhub-border);
+  background: rgba(20, 34, 55, 0.94);
+}
+
+html[data-theme="dark"] .teacher-date,
+html[data-theme="dark"] .teacher-stat-card,
+html[data-theme="dark"] .teacher-action,
+html[data-theme="dark"] .teacher-panel,
+html[data-theme="dark"] #course-management,
+html[data-theme="dark"] #course-management details,
+html[data-theme="dark"] #course-management > div.grid > article {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-ink);
+  background: var(--eduhub-surface);
+}
+
+html[data-theme="dark"] .teacher-course-row,
+html[data-theme="dark"] .teacher-simple-row,
+html[data-theme="dark"] #course-management details[open] summary {
+  border-color: var(--eduhub-border);
+}
+
+html[data-theme="dark"] .teacher-profile-details span,
+html[data-theme="dark"] #course-management details > div form {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-text-secondary);
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-profile-panel p,
+html[data-theme="dark"] .teacher-course-info small,
+html[data-theme="dark"] .teacher-course-meta small,
+html[data-theme="dark"] .teacher-simple-row small,
+html[data-theme="dark"] .teacher-stat-label {
+  color: var(--eduhub-text-secondary);
+}
+
+html[data-theme="dark"] .teacher-action:not(.primary):hover {
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-course-info strong,
+html[data-theme="dark"] .teacher-course-meta strong,
+html[data-theme="dark"] .teacher-simple-row strong,
+html[data-theme="dark"] #course-management h3,
+html[data-theme="dark"] #course-management h4 {
+  color: var(--eduhub-ink);
+}
+
+html[data-theme="dark"] .teacher-empty {
+  color: var(--eduhub-text-muted);
+}
+
+html[data-theme="dark"] .teacher-profile-details span {
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-sidebar {
+  background: linear-gradient(165deg, #0A1425 0%, #10243A 65%, #103B43 100%);
+}
+
+html[data-theme="dark"] .teacher-welcome {
+  background: linear-gradient(110deg, #10213A 0%, #173C58 58%, #086A70 100%);
+}
+
+html[data-theme="dark"] .teacher-stat-card,
+html[data-theme="dark"] .teacher-panel {
+  box-shadow: var(--eduhub-shadow-soft);
+}
+
+html[data-theme="dark"] .subject-card:hover {
+  border-color: #45617F;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+}
