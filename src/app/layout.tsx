@@ -6,6 +6,7 @@ import "./globals.css";
 import { LanguageProvider, type Language } from "./language-provider";
 import { ThemeProvider, type Theme } from "./theme-provider";
 import { GlobalThemeToggle } from "@/components/shared/GlobalThemeToggle";
+import { GlobalMessagesOverlay } from "@/components/shared/GlobalMessagesOverlay";
 
 const cairo = Cairo({
   variable: "--font-cairo",
@@ -44,6 +45,7 @@ async function LanguageShell({ children }: { children: ReactNode }) {
       <LanguageProvider initialLanguage={language}>
         {children}
         <GlobalThemeToggle />
+        <GlobalMessagesOverlay />
       </LanguageProvider>
     </ThemeProvider>
   );
