@@ -132,7 +132,7 @@ export default async function TeacherDashboardPage() {
         course: { select: { title: true } },
       },
     }),
-    prisma.notification.count({ where: { userId: user.id, readAt: null } }),
+    prisma.notification.count({ where: { userId: user.id, readAt: null, type: { not: "MESSAGE" } } }),
   ]);
 
   return (
