@@ -42,13 +42,16 @@ export default function ConversationThread({ conversationId, currentUserId, mess
 
   useEffect(() => {
     const controller = new AbortController();
-    void refreshMessages(controller.signal);
+    const initialRefreshId = window.setTimeout(() => {
+      void refreshMessages(controller.signal);
+    }, 0);
     const intervalId = window.setInterval(() => {
       void refreshMessages();
     }, 2500);
 
     return () => {
       controller.abort();
+      window.clearTimeout(initialRefreshId);
       window.clearInterval(intervalId);
     };
   }, [refreshMessages]);
