@@ -52,7 +52,7 @@ export function GlobalMessagesOverlay() {
       {open && (
         <section
           aria-label={ar ? "الرسائل" : "Messages"}
-          className="mb-3 w-[min( min( calc(100vw - 2.5rem), 23rem), 23rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="mb-3 w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
             <div>
