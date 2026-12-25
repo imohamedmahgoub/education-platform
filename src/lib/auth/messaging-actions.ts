@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
-import { createNotifications } from "@/lib/notifications";
 
 export async function replyToConversationAction(input: {
   conversationId: string;
@@ -24,7 +23,6 @@ export async function replyToConversationAction(input: {
       ],
     },
     include: {
-      course: { select: { title: true } },
       student: { select: { id: true } },
       teacher: { select: { userId: true } },
     },
@@ -35,18 +33,6 @@ export async function replyToConversationAction(input: {
     data: { conversationId, senderId: user.id, content },
   });
   await prisma.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } });
-  const recipientId = user.id === conversation.studentId
-    ? conversation.teacher.userId
-    : conversation.student.id;
-  await createNotifications([{
-    userId: recipientId,
-    type: "MESSAGE",
-    titleAr: "رسالة جديدة",
-    titleEn: "New message",
-    bodyAr: `لديك رسالة جديدة بخصوص كورس ${conversation.course.title}`,
-    bodyEn: `You have a new message about ${conversation.course.title}`,
-    link: `/messages/${conversationId}`,
-  }]);
   revalidatePath("/messages");
   revalidatePath(`/messages/${conversationId}`);
   return { success: true };
