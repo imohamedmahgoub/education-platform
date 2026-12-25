@@ -2,43 +2,112 @@
 @import "tailwindcss";
 
 :root {
-  /* EduHub brand foundation: shared by every public and authenticated experience. */
-  --eduhub-primary: #4338CA;
-  --eduhub-primary-hover: #3730A3;
-  --eduhub-secondary: #0FBAA6;
-  --eduhub-accent: #FF8A65;
-  --eduhub-ink: #172554;
-  --eduhub-background: #FAFAFF;
+  color-scheme: light;
+  /* EduHub Hybrid Design System — shared brand and semantic tokens. */
+  --eduhub-primary: #244B78;
+  --eduhub-primary-hover: #1B3B61;
+  --eduhub-secondary: #45C6B3;
+  --eduhub-accent: #A99AF7;
+  --eduhub-ink: #142B45;
+  --eduhub-background: #F3F6FC;
   --eduhub-surface: #FFFFFF;
-  --eduhub-surface-muted: #F3F1FF;
-  --eduhub-border: #E7E5F4;
-  --eduhub-focus: rgba(15, 186, 166, 0.18);
+  --eduhub-surface-muted: #EAF0F8;
+  --eduhub-border: #DCE5F0;
+  --eduhub-focus: rgba(69, 198, 179, 0.22);
+  --eduhub-text-secondary: #63758B;
+  --eduhub-text-muted: #8A9AAF;
+  --eduhub-shadow-soft: 0 10px 30px rgba(28, 55, 88, 0.07);
+  --eduhub-shadow-raised: 0 18px 42px rgba(28, 55, 88, 0.12);
 
-  /* Backwards-compatible aliases for existing Tailwind utilities. */
+  /* Backwards-compatible aliases used by existing Tailwind classes. */
   --color-primary: var(--eduhub-primary);
-  --color-primary-light: #5B4BDB;
+  --color-primary-light: var(--eduhub-primary-hover);
   --color-secondary: var(--eduhub-secondary);
   --color-accent: var(--eduhub-accent);
   --background: var(--eduhub-background);
   --surface: var(--eduhub-surface);
   --surface-secondary: var(--eduhub-surface-muted);
   --foreground: var(--eduhub-ink);
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
+  --text-secondary: var(--eduhub-text-secondary);
+  --text-muted: var(--eduhub-text-muted);
   --border: var(--eduhub-border);
-  --success: #16A34A;
-  --danger: #DC2626;
-  --warning: #D97706;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-
-  /* Role-specific accents are decorative only; brand actions stay consistent. */
-  --role-visual-highlight: var(--eduhub-accent);
-  --role-visual-soft: #FFF1EC;
+  --success: #16A675;
+  --danger: #D94D65;
+  --warning: #D99736;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --role-visual-highlight: #A99AF7;
+  --role-visual-soft: #F0EDFF;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --eduhub-primary: #8AB7F0;
+  --eduhub-primary-hover: #A7CBF6;
+  --eduhub-secondary: #58D7C2;
+  --eduhub-accent: #B8A9FF;
+  --eduhub-ink: #E8F0FA;
+  --eduhub-background: #0B1422;
+  --eduhub-surface: #142237;
+  --eduhub-surface-muted: #1B2C43;
+  --eduhub-border: #2A3D56;
+  --eduhub-focus: rgba(88, 215, 194, 0.2);
+  --eduhub-text-secondary: #B0C0D3;
+  --eduhub-text-muted: #8295AC;
+  --eduhub-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --eduhub-shadow-raised: 0 18px 42px rgba(0, 0, 0, 0.3);
+  --success: #55D6A5;
+  --danger: #FF8294;
+  --warning: #F2BD69;
+  --role-visual-soft: #292748;
+}
+
+[data-role-theme="student"] {
+  --role-visual-highlight: #E69A83;
+  --role-visual-soft: #FFF0EB;
+}
+
+[data-role-theme="teacher"] {
+  --role-visual-highlight: #45C6B3;
+  --role-visual-soft: #E6FAF6;
+}
+
+[data-role-theme="admin"] {
+  --role-visual-highlight: #A99AF7;
+  --role-visual-soft: #F0EDFF;
+}
+
+html[data-theme="dark"] [data-role-theme="student"] {
+  --role-visual-soft: #3B2B31;
+}
+
+html[data-theme="dark"] [data-role-theme="teacher"] {
+  --role-visual-soft: #193B3B;
+}
+
+html[data-theme="dark"] [data-role-theme="admin"] {
+  --role-visual-soft: #292748;
+}
+
+.role-visual-surface { background: var(--role-visual-soft); }
+.role-visual-highlight { color: var(--role-visual-highlight); }
+
+@theme inline {
+  --color-background: var(--eduhub-background);
+  --color-foreground: var(--eduhub-ink);
+  --color-primary: var(--eduhub-primary);
+  --color-primary-light: var(--eduhub-primary-hover);
+  --color-secondary: var(--eduhub-secondary);
+  --color-accent: var(--eduhub-accent);
+  --color-surface: var(--eduhub-surface);
+  --color-surface-secondary: var(--eduhub-surface-muted);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--eduhub-border);
+  --font-sans: var(--font-cairo);
+}
 [data-role-theme="student"] {
   --role-visual-highlight: #FF8A65;
   --role-visual-soft: #FFF1EC;
@@ -1538,5 +1607,295 @@ body {
   #course-management textarea,
   #course-management details summary {
     transition: none !important;
+  }
+}
+
+
+/* Dark theme compatibility layer for existing dashboard utility classes. */
+html[data-theme="dark"] body {
+  background: var(--eduhub-background);
+  color: var(--eduhub-ink);
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/95"] {
+  background-color: var(--eduhub-surface) !important;
+}
+
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] [class~="bg-slate-50/90"],
+html[data-theme="dark"] .bg-gray-50 {
+  background-color: var(--eduhub-surface-muted) !important;
+}
+
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-gray-100 {
+  background-color: #22364F !important;
+}
+
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800 {
+  color: var(--eduhub-ink) !important;
+}
+
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-400,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500 {
+  color: var(--eduhub-text-secondary) !important;
+}
+
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-gray-200,
+html[data-theme="dark"] [class~="border-slate-200/80"] {
+  border-color: var(--eduhub-border) !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-ink);
+  background-color: var(--eduhub-surface);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--eduhub-text-muted);
+}
+
+html[data-theme="dark"] .teacher-topbar {
+  border-color: var(--eduhub-border);
+  background: rgba(20, 34, 55, 0.94);
+}
+
+html[data-theme="dark"] .teacher-date,
+html[data-theme="dark"] .teacher-stat-card,
+html[data-theme="dark"] .teacher-action,
+html[data-theme="dark"] .teacher-panel,
+html[data-theme="dark"] #course-management,
+html[data-theme="dark"] #course-management details,
+html[data-theme="dark"] #course-management > div.grid > article {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-ink);
+  background: var(--eduhub-surface);
+}
+
+html[data-theme="dark"] .teacher-course-row,
+html[data-theme="dark"] .teacher-simple-row,
+html[data-theme="dark"] #course-management details[open] summary {
+  border-color: var(--eduhub-border);
+}
+
+html[data-theme="dark"] .teacher-profile-details span,
+html[data-theme="dark"] #course-management details > div form {
+  border-color: var(--eduhub-border);
+  color: var(--eduhub-text-secondary);
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-profile-panel p,
+html[data-theme="dark"] .teacher-course-info small,
+html[data-theme="dark"] .teacher-course-meta small,
+html[data-theme="dark"] .teacher-simple-row small,
+html[data-theme="dark"] .teacher-stat-label {
+  color: var(--eduhub-text-secondary);
+}
+
+html[data-theme="dark"] .teacher-action:not(.primary):hover {
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-course-info strong,
+html[data-theme="dark"] .teacher-course-meta strong,
+html[data-theme="dark"] .teacher-simple-row strong,
+html[data-theme="dark"] #course-management h3,
+html[data-theme="dark"] #course-management h4 {
+  color: var(--eduhub-ink);
+}
+
+html[data-theme="dark"] .teacher-empty {
+  color: var(--eduhub-text-muted);
+}
+
+html[data-theme="dark"] .teacher-profile-details span {
+  background: var(--eduhub-surface-muted);
+}
+
+html[data-theme="dark"] .teacher-sidebar {
+  background: linear-gradient(165deg, #0A1425 0%, #10243A 65%, #103B43 100%);
+}
+
+html[data-theme="dark"] .teacher-welcome {
+  background: linear-gradient(110deg, #10213A 0%, #173C58 58%, #086A70 100%);
+}
+
+html[data-theme="dark"] .teacher-stat-card,
+html[data-theme="dark"] .teacher-panel {
+  box-shadow: var(--eduhub-shadow-soft);
+}
+
+html[data-theme="dark"] .subject-card:hover {
+  border-color: #45617F;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
+}
+
+
+/* Student dashboard v2 — complete role-specific visual refresh */
+.eduhub-student-v2 {
+  --student-ink: #172554;
+  --student-muted: #718096;
+  --student-line: #E7EAF2;
+  --student-panel: #FFFFFF;
+  --student-canvas: #F5F7FC;
+  --student-violet: #6558D3;
+  --student-teal: #13B8A6;
+  background: var(--student-canvas);
+  color: var(--student-ink);
+}
+.eduhub-student-v2 .student-v2-topbar {
+  border-color: var(--student-line);
+  background: color-mix(in srgb, var(--student-panel) 88%, transparent);
+  box-shadow: 0 5px 24px rgba(25, 39, 78, .035);
+}
+.eduhub-student-v2 .student-v2-topbar-inner {
+  width: min(100% - 40px, 1440px);
+  margin-inline: auto;
+}
+.eduhub-student-v2 .student-v2-hero {
+  min-height: 270px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(116, 101, 226, .45), transparent 36%),
+    radial-gradient(ellipse at 12% 100%, rgba(19, 184, 166, .28), transparent 42%),
+    linear-gradient(118deg, #111D43 0%, #202B62 56%, #174E62 100%);
+  box-shadow: 0 24px 55px rgba(24, 35, 83, .18);
+}
+.eduhub-student-v2 .student-v2-hero h1 { letter-spacing: -.04em; }
+.eduhub-student-v2 .student-v2-hero a {
+  border-radius: 14px;
+  background: linear-gradient(110deg, #19BBAA, #0E9F9A);
+  box-shadow: 0 10px 24px rgba(15, 186, 166, .24);
+}
+.eduhub-student-v2 .student-v2-stats > a > div {
+  border: 1px solid var(--student-line);
+  border-radius: 20px;
+  background: var(--student-panel);
+  box-shadow: 0 8px 26px rgba(29, 43, 84, .045);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.eduhub-student-v2 .student-v2-stats > a:hover > div {
+  transform: translateY(-4px);
+  border-color: rgba(101, 88, 211, .28);
+  box-shadow: 0 16px 34px rgba(29, 43, 84, .09);
+}
+.eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #EEEDFF, #E3F8F5);
+}
+.eduhub-student-v2 .student-v2-section > div > div h2,
+.eduhub-student-v2 .student-v2-aside h2,
+.eduhub-student-v2 .student-v2-subjects h2 {
+  letter-spacing: -.035em;
+}
+.eduhub-student-v2 .student-v2-section a > div,
+.eduhub-student-v2 .student-v2-aside > section > div,
+.eduhub-student-v2 .student-v2-subjects a > div {
+  border-color: var(--student-line);
+  background-color: var(--student-panel);
+  box-shadow: 0 7px 25px rgba(29, 43, 84, .045);
+}
+.eduhub-student-v2 .student-v2-section a > div {
+  border-radius: 22px;
+}
+.eduhub-student-v2 .student-v2-section a:hover > div,
+.eduhub-student-v2 .student-v2-subjects a:hover > div {
+  border-color: rgba(101, 88, 211, .3);
+}
+.eduhub-student-v2 .student-v2-aside section > div > div {
+  border-color: var(--student-line);
+}
+.eduhub-student-v2 .student-v2-aside [role="link"] {
+  border-radius: 18px;
+}
+.eduhub-student-v2 .student-v2-subjects a > div {
+  border-radius: 18px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.eduhub-student-v2 .student-v2-subjects a:hover > div {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(29, 43, 84, .08);
+}
+.eduhub-student-v2 .student-v2-subjects > div.mb-5 > div > div {
+  border: 1px solid var(--student-line);
+  border-radius: 15px;
+  background: var(--student-panel);
+}
+.eduhub-student-v2 .student-v2-section [role="progressbar"] {
+  height: 9px;
+  border-radius: 99px;
+  background: #E9ECF5;
+}
+.eduhub-student-v2 .student-v2-section [role="progressbar"] > div {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6558D3, #16B7A7);
+}
+[data-theme="dark"] .eduhub-student-v2 {
+  --student-ink: #E9EEFF;
+  --student-muted: #A5B0C7;
+  --student-line: #2B3650;
+  --student-panel: #182238;
+  --student-canvas: #0D1526;
+  color: var(--student-ink);
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-topbar {
+  background: rgba(18, 29, 49, .9);
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-section a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-aside > section > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-subjects a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-subjects > div.mb-5 > div > div {
+  background-color: var(--student-panel);
+  border-color: var(--student-line);
+}
+[data-theme="dark"] .eduhub-student-v2 .text-slate-500 { color: #A5B0C7; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-400 { color: #8391AA; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-600 { color: #C0C9D9; }
+[data-theme="dark"] .eduhub-student-v2 .border-slate-100,
+[data-theme="dark"] .eduhub-student-v2 .border-slate-200 { border-color: var(--student-line); }
+[data-theme="dark"] .eduhub-student-v2 .bg-slate-50\/70,
+[data-theme="dark"] .eduhub-student-v2 .bg-slate-50 { background-color: #202D45; }
+[data-theme="dark"] .eduhub-student-v2 .bg-white { background-color: var(--student-panel); }
+[data-theme="dark"] .eduhub-student-v2 .bg-\[\#F0F5FA\],
+[data-theme="dark"] .eduhub-student-v2 .bg-\[\#EEF3F9\] { background-color: #25334D; }
+[data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
+  background: linear-gradient(145deg, #302D5A, #174A4B);
+}
+@media (max-width: 767px) {
+  .eduhub-student-v2 .student-v2-topbar-inner {
+    width: min(100% - 28px, 1440px);
+    min-height: 68px;
+  }
+  .eduhub-student-v2 .student-v2-hero {
+    min-height: auto;
+    border-radius: 23px;
+  }
+  .eduhub-student-v2 .student-v2-content-grid {
+    margin-top: 34px;
+    gap: 34px;
+  }
+  .eduhub-student-v2 .student-v2-stats > a > div {
+    min-height: 116px;
+    padding: 13px;
   }
 }

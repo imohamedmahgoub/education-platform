@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Container } from "@/components/layout/Container";
 import { Card } from "@/components/ui/Card";
 
@@ -221,9 +222,9 @@ export default function StudentDashboardContent({
   };
 
   return (
-    <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-background pb-16">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
-        <Container className="flex min-h-[76px] items-center justify-between gap-4">
+    <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="eduhub-student-v2 min-h-screen bg-background pb-16">
+      <header className="student-v2-topbar sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <Container className="student-v2-topbar-inner flex min-h-[76px] items-center justify-between gap-4">
           <Link href="/" className="text-2xl font-black tracking-tight text-primary">
             Edu<span className="text-secondary">Hub</span>
           </Link>
@@ -233,6 +234,7 @@ export default function StudentDashboardContent({
             <Link href="/courses" className="hover:text-secondary">{t.courses}</Link>
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <LanguageSwitcher compact />
             <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
               <span aria-hidden="true">🔔</span>
@@ -248,7 +250,7 @@ export default function StudentDashboardContent({
       </header>
 
       <Container className="pt-6 sm:pt-9">
-        <section className="dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#172554] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
+        <section className="student-v2-hero dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#172554] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[42px] border-white/[0.04]" />
           <div className="pointer-events-none absolute -bottom-36 left-[38%] h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
           <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-center">
@@ -276,7 +278,7 @@ export default function StudentDashboardContent({
           </div>
         </section>
 
-        <section className="dashboard-enter dashboard-delay-1 mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+        <section className="student-v2-stats dashboard-enter dashboard-delay-1 mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           {[
             { label: t.enrolledCourses, value: courses.length, detail: t.enrolledDescription, icon: "📚", tone: "bg-cyan-50 text-cyan-700" },
             { label: t.lessonsCount, value: totalLessons, detail: t.lessons, icon: "▶️", tone: "bg-violet-50 text-violet-700" },
@@ -294,8 +296,8 @@ export default function StudentDashboardContent({
           ))}
         </section>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12">
-          <section id="my-courses" className="dashboard-enter dashboard-delay-2 min-w-0 scroll-mt-24 lg:col-span-7">
+        <div className="student-v2-content-grid mt-10 grid items-start gap-8 lg:grid-cols-12">
+          <section id="my-courses" className="student-v2-section dashboard-enter dashboard-delay-2 min-w-0 scroll-mt-24 lg:col-span-7">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div>
                 <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
@@ -362,7 +364,7 @@ export default function StudentDashboardContent({
             )}
           </section>
 
-          <aside className="dashboard-enter dashboard-delay-3 space-y-8 lg:col-span-5">
+          <aside className="student-v2-aside dashboard-enter dashboard-delay-3 space-y-8 lg:col-span-5">
             <section id="upcoming-sessions" className="scroll-mt-24">
               <div className="mb-5">
                 <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">{t.overview}</p>
@@ -415,7 +417,7 @@ export default function StudentDashboardContent({
           </aside>
         </div>
 
-        <section id="my-subjects" className="dashboard-enter dashboard-delay-4 mt-12 scroll-mt-24">
+        <section id="my-subjects" className="student-v2-subjects dashboard-enter dashboard-delay-4 mt-12 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>

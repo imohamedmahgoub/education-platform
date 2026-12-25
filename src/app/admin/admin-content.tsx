@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { logoutAction } from "@/lib/auth/actions";
 import {
   updateTeacherApplicationAction,
@@ -442,6 +443,7 @@ export default function AdminContent(props: Props) {
                 <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{activeTab.label}</h1>
               </div>
               <div className="flex items-center gap-3">
+                <ThemeToggle />
                 <Link
                   href="/"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#172554] transition hover:border-teal-300 hover:bg-teal-50"
