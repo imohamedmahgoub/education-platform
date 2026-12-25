@@ -232,6 +232,7 @@ export default function StudentDashboardContent({
             <Link href="/" className="hover:text-secondary">{t.home}</Link>
             <Link href="/subjects" className="hover:text-secondary">{t.subjects}</Link>
             <Link href="/courses" className="hover:text-secondary">{t.courses}</Link>
+            <Link href="/messages" className="hover:text-secondary">{isArabic ? "الرسائل" : "Messages"}</Link>
           </nav>
           <div className="flex items-center gap-2">
             <ThemeToggle />

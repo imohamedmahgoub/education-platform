@@ -5,6 +5,8 @@ import { enrollInCourseAction } from "@/lib/auth/student-course-actions";
 import { useLanguage } from "../../language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
+import CourseReviewSection from "./course-review-section";
+import MessageTeacherButton from "./message-teacher-button";
 
 type Course = {
   id: string;
@@ -35,6 +37,10 @@ type Props = {
   viewerRole: "STUDENT" | "TEACHER" | "ADMIN";
   isEnrolled: boolean;
   enrollmentStatus: string | null;
+  reviews: { id: string; rating: number; comment: string | null; studentName: string; createdAt: string }[];
+  reviewAverage: number;
+  reviewCount: number;
+  existingRating: number | null;
 };
 
 export default function CourseDetailsContent({
@@ -42,6 +48,10 @@ export default function CourseDetailsContent({
   viewerRole,
   isEnrolled,
   enrollmentStatus,
+  reviews,
+  reviewAverage,
+  reviewCount,
+  existingRating,
 }: Props) {
   const { language } = useLanguage();
   const isArabic = language === "ar";
@@ -253,6 +263,7 @@ export default function CourseDetailsContent({
                 </div>
               </div>
             </div>
+            <CourseReviewSection courseId={course.id} reviews={reviews} average={reviewAverage} count={reviewCount} canReview={isStudent && isEnrolled} existingRating={existingRating} />
           </section>
 
           <aside className="lg:sticky lg:top-24">
@@ -286,6 +297,10 @@ export default function CourseDetailsContent({
                   <strong className="text-end">{course.teacher.name}</strong>
                 </div>
               </div>
+
+              {isStudent && isEnrolled ? (
+                <div className="mt-4"><MessageTeacherButton courseId={course.id} label={isArabic ? "راسل المدرس" : "Message teacher"} /></div>
+              ) : null}
 
               {isStudent && isEnrolled ? (
                 <Link
