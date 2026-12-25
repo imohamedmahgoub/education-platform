@@ -189,20 +189,20 @@ export default function StudentHomeContent({
     <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-background pb-16">
       <header className="border-b border-slate-200 bg-white">
         <Container className="flex min-h-20 items-center justify-between gap-4">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight text-[#172554]">
-            Edu<span className="text-[#4338CA]">Hub</span>
+          <Link href="/" className="text-2xl font-extrabold tracking-tight text-[#123534]">
+            Edu<span className="text-[#08736f]">Hub</span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">
-            <Link href="/" className="transition hover:text-[#4338CA]">{t.home}</Link>
-            <Link href="/subjects" className="transition hover:text-[#4338CA]">{t.subjects}</Link>
-            <Link href="/courses" className="transition hover:text-[#4338CA]">{t.courses}</Link>
+            <Link href="/" className="transition hover:text-[#08736f]">{t.home}</Link>
+            <Link href="/subjects" className="transition hover:text-[#08736f]">{t.subjects}</Link>
+            <Link href="/courses" className="transition hover:text-[#08736f]">{t.courses}</Link>
           </nav>
 
           <div className="flex items-center gap-2">
             <LanguageSwitcher compact />
             <form action={onLogout}>
-              <button className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#172554] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">
+              <button className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#123534] transition hover:border-red-200 hover:bg-red-50 hover:text-red-600">
                 {t.logout}
               </button>
             </form>
@@ -211,7 +211,7 @@ export default function StudentHomeContent({
       </header>
 
       <Container className="pt-8 sm:pt-12">
-        <section className="dashboard-entrance relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#172554] via-[#4338CA] to-[#247FC7] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-12">
+        <section className="dashboard-entrance relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#123534] via-[#08736f] to-[#247FC7] px-6 py-9 text-white shadow-xl sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-cyan-300/20 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-28 right-0 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
           <div className="relative">
@@ -225,7 +225,7 @@ export default function StudentHomeContent({
 
             <Link
               href="/student"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#4338CA] shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-blue-50"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#08736f] shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-teal-50"
             >
               <span aria-hidden="true">▣</span>
               {isArabic ? "لوحة تحكم الطالب" : "Student Dashboard"}
@@ -258,10 +258,10 @@ export default function StudentHomeContent({
         <section id="my-subjects" className="mt-10">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold text-[#172554] sm:text-2xl">{t.mySubjects}</h2>
+              <h2 className="text-xl font-extrabold text-[#123534] sm:text-2xl">{t.mySubjects}</h2>
               <p className="mt-2 text-sm text-slate-500">{t.subjectsDescription}</p>
             </div>
-            <Link href="/subjects" className="text-sm font-bold text-[#4338CA] hover:underline">
+            <Link href="/subjects" className="text-sm font-bold text-[#08736f] hover:underline">
               {t.allSubjects} ←
             </Link>
           </div>
@@ -274,14 +274,14 @@ export default function StudentHomeContent({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {subjects.map((subject) => (
                 <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
-                  <div className="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:p-5">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-2xl">
+                  <div className="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg sm:p-5">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">
                       {subject.icon}
                     </div>
-                    <h3 className="mt-4 font-extrabold text-[#172554]">
+                    <h3 className="mt-4 font-extrabold text-[#123534]">
                       {isArabic ? subject.ar : subject.en}
                     </h3>
-                    <p className="mt-2 text-xs font-semibold text-[#4338CA]">
+                    <p className="mt-2 text-xs font-semibold text-[#08736f]">
                       {categoryLabel[subject.category]}
                     </p>
                   </div>
@@ -293,7 +293,7 @@ export default function StudentHomeContent({
 
         <section id="my-courses" className="mt-12">
           <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-[#172554] sm:text-2xl">{t.recommendedCourses}</h2>
+            <h2 className="text-xl font-extrabold text-[#123534] sm:text-2xl">{t.recommendedCourses}</h2>
             <p className="mt-2 text-sm text-slate-500">{t.coursesDescription}</p>
           </div>
 
@@ -304,16 +304,16 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {courses.map((course) => (
-                <Link key={course.id} href={`/courses/${course.id}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">
+                <Link key={course.id} href={`/courses/${course.id}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-2xl">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-2xl">
                       {course.subjectIcon}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#4338CA]">
+                      <p className="text-xs font-bold text-[#08736f]">
                         {isArabic ? course.subjectNameAr : course.subjectNameEn}
                       </p>
-                      <h3 className="mt-1 font-extrabold leading-6 text-[#172554]">{course.title}</h3>
+                      <h3 className="mt-1 font-extrabold leading-6 text-[#123534]">{course.title}</h3>
                     </div>
                   </div>
                   {course.description && (
@@ -323,7 +323,7 @@ export default function StudentHomeContent({
                   )}
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-xs text-slate-500">
                     <span>📚 {course.lessonCount} {t.lessons}</span>
-                    <span>{t.teacher}: <strong className="text-[#172554]">{course.teacherName}</strong></span>
+                    <span>{t.teacher}: <strong className="text-[#123534]">{course.teacherName}</strong></span>
                   </div>
                 </Link>
               ))}
@@ -331,7 +331,7 @@ export default function StudentHomeContent({
           )}
 
           <div className="mt-5">
-            <Link href="/courses" className="inline-flex rounded-xl bg-[#172554] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#253B63]">
+            <Link href="/courses" className="inline-flex rounded-xl bg-[#123534] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#253B63]">
               {t.exploreCourses}
             </Link>
           </div>
@@ -340,10 +340,10 @@ export default function StudentHomeContent({
         <section id="teachers" className="mt-12">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-xl font-extrabold text-[#172554] sm:text-2xl">{t.teachersTitle}</h2>
+              <h2 className="text-xl font-extrabold text-[#123534] sm:text-2xl">{t.teachersTitle}</h2>
               <p className="mt-2 text-sm text-slate-500">{t.teachersDescription}</p>
             </div>
-            <Link href="/teachers" className="text-sm font-bold text-[#4338CA] hover:underline">
+            <Link href="/teachers" className="text-sm font-bold text-[#08736f] hover:underline">
               {t.browseTeachers} ←
             </Link>
           </div>
@@ -355,7 +355,7 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {teachers.map((teacher) => (
-                <Link key={teacher.id} href="/teachers" aria-label={isArabic ? `عرض المدرسين - ${teacher.name}` : `Browse teachers - ${teacher.name}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">
+                <Link key={teacher.id} href="/teachers" aria-label={isArabic ? `عرض المدرسين - ${teacher.name}` : `Browse teachers - ${teacher.name}`} className="block rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200">
                   <div className="flex items-center gap-4">
                     {teacher.avatarUrl ? (
                       <Image
@@ -367,13 +367,13 @@ export default function StudentHomeContent({
                         className="h-14 w-14 rounded-2xl object-cover"
                       />
                     ) : (
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-xl font-extrabold text-[#4338CA]">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl font-extrabold text-[#08736f]">
                         {teacher.name.trim().charAt(0)}
                       </div>
                     )}
                     <div className="min-w-0">
-                      <h3 className="font-extrabold text-[#172554]">{teacher.name}</h3>
-                      <p className="mt-1 text-xs font-bold text-[#4338CA]">
+                      <h3 className="font-extrabold text-[#123534]">{teacher.name}</h3>
+                      <p className="mt-1 text-xs font-bold text-[#08736f]">
                         {teacher.subjects.length > 0
                           ? teacher.subjects
                               .map((subject) => isArabic ? subject.ar : subject.en)
@@ -395,7 +395,7 @@ export default function StudentHomeContent({
 
         <section id="upcoming-sessions" className="mt-12">
           <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-[#172554] sm:text-2xl">{t.upcoming}</h2>
+            <h2 className="text-xl font-extrabold text-[#123534] sm:text-2xl">{t.upcoming}</h2>
             <p className="mt-2 text-sm text-slate-500">{t.upcomingDescription}</p>
           </div>
 
@@ -408,16 +408,16 @@ export default function StudentHomeContent({
               {sessions.map((session) => (
                 <article key={session.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#4338CA]">{session.courseTitle}</p>
+                    <p className="text-xs font-bold text-[#08736f]">{session.courseTitle}</p>
                     {session.isLive && (
                       <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
                         ● {t.liveNow}
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-2 font-extrabold text-[#172554]"><Link href={`/courses/${session.courseId}`} className="rounded-sm transition hover:text-[#4338CA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">{session.title}</Link></h3>
+                  <h3 className="mt-2 font-extrabold text-[#123534]"><Link href={`/courses/${session.courseId}`} className="rounded-sm transition hover:text-[#08736f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400">{session.title}</Link></h3>
                   <p className="mt-2 text-xs text-slate-500">
-                    {t.teacher}: <strong className="text-[#172554]">{session.teacherName}</strong>
+                    {t.teacher}: <strong className="text-[#123534]">{session.teacherName}</strong>
                   </p>
                   <p className="mt-3 text-sm text-slate-600">
                     {new Date(session.startsAt).toLocaleString(
@@ -429,7 +429,7 @@ export default function StudentHomeContent({
                     {session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}
                   </p>
                   {session.meetingUrl && (
-                    <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-[#4338CA] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#3730A3]">
+                    <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#05504d]">
                       {t.join}
                     </a>
                   )}

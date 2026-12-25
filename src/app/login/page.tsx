@@ -19,3 +19,5 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return <LoginForm redirectTo={redirectTo} />;
 }
+
+export const instant = false;

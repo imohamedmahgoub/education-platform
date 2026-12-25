@@ -15,8 +15,8 @@ import {
 } from "@/lib/auth/teacher-actions";
 
 const inputClass =
-  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#155EEF] focus:ring-2 focus:ring-blue-100";
-const labelClass = "block text-sm font-bold text-[#14213D]";
+  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#08736f] focus:ring-2 focus:ring-teal-100";
+const labelClass = "block text-sm font-bold text-[#123534]";
 
 function Shell({
   title,
@@ -30,11 +30,11 @@ function Shell({
   return (
     <main
       dir={language === "ar" ? "rtl" : "ltr"}
-      className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-10 text-[#14213D]"
+      className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-10 text-[#123534]"
     >
-      <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-7 shadow-xl shadow-blue-950/5 sm:p-9">
+      <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-7 shadow-xl shadow-teal-950/5 sm:p-9">
         <Link href="/" className="mb-6 flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#155EEF] text-xl font-black text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
             E
           </span>
           <span className="text-xl font-extrabold">EduHub</span>
@@ -100,7 +100,7 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
+          className="w-full rounded-xl bg-[#08736f] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-teal-800 disabled:opacity-60"
         >
           {pending ? t.pending : t.loginButton}
         </button>
@@ -108,7 +108,7 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
 
       <p className="mt-6 text-center text-sm text-slate-500">
         {t.noAccount}{" "}
-        <Link href={`/register?redirectTo=${encodeURIComponent(redirectTo)}`} className="font-bold text-[#155EEF]">
+        <Link href={`/register?redirectTo=${encodeURIComponent(redirectTo)}`} className="font-bold text-[#08736f]">
           {t.registerTitle}
         </Link>
       </p>
@@ -330,7 +330,7 @@ function RegisterFormFields({
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
+          className="w-full rounded-xl bg-[#08736f] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-teal-800 disabled:opacity-60"
         >
           {pending ? t.pending : t.registerButton}
         </button>
@@ -338,7 +338,7 @@ function RegisterFormFields({
 
       <p className="mt-6 text-center text-sm text-slate-500">
         {t.hasAccount}{" "}
-        <Link href={`/login?redirectTo=${encodeURIComponent(redirectTo)}`} className="font-bold text-[#155EEF]">
+        <Link href={`/login?redirectTo=${encodeURIComponent(redirectTo)}`} className="font-bold text-[#08736f]">
           {t.loginTitle}
         </Link>
       </p>
@@ -349,7 +349,7 @@ function RegisterFormFields({
         </p>
         <Link
           href="/register/teacher"
-          className="font-bold text-[#155EEF] hover:text-blue-700"
+          className="font-bold text-[#08736f] hover:text-teal-800"
         >
           {language === "ar" ? "سجّل كمدرس" : "Register as a teacher"}
         </Link>
@@ -522,7 +522,7 @@ export function TeacherRegisterForm({
                     type="checkbox"
                     name="subjectIds"
                     value={subject.id}
-                    className="h-4 w-4 accent-[#155EEF]"
+                    className="h-4 w-4 accent-[#08736f]"
                   />
                   {language === "ar" ? subject.nameAr : subject.nameEn}
                 </label>
@@ -534,7 +534,7 @@ export function TeacherRegisterForm({
         <button
           type="submit"
           disabled={pending || subjects.length === 0}
-          className="w-full rounded-xl bg-[#155EEF] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-blue-700 disabled:opacity-60"
+          className="w-full rounded-xl bg-[#08736f] px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-teal-800 disabled:opacity-60"
         >
           {pending ? authText[language].pending : t.submit}
         </button>
@@ -542,7 +542,7 @@ export function TeacherRegisterForm({
 
       <p className="mt-6 text-center text-sm text-slate-500">
         {authText[language].hasAccount}{" "}
-        <Link href="/login" className="font-bold text-[#155EEF]">
+        <Link href="/login" className="font-bold text-[#08736f]">
           {authText[language].loginTitle}
         </Link>
       </p>

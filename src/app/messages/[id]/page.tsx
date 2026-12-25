@@ -16,7 +16,7 @@ export default async function ConversationPage({params}:{params:Promise<{id:stri
   if(!conversation) notFound();
   await prisma.message.updateMany({where:{conversationId:id,senderId:{not:user.id},readAt:null},data:{readAt:new Date()}});
   return <main className="min-h-screen bg-slate-50 px-4 py-8"><div className="mx-auto max-w-3xl">
-    <Link href="/messages" className="text-sm font-bold text-indigo-700">← All messages</Link>
+    <Link href="/messages" className="text-sm font-bold text-teal-800">← All messages</Link>
     <h1 className="mt-4 text-2xl font-black">{conversation.course.title}</h1>
     <p className="mt-1 text-sm text-slate-500">Conversation with {user.role==="STUDENT"?conversation.teacher.user.name:conversation.student.name}</p>
     <ConversationThread conversationId={id} currentUserId={user.id} messages={conversation.messages.map(m=>({id:m.id,senderId:m.senderId,senderName:m.sender.name,content:m.content,createdAt:m.createdAt.toISOString()}))}/>

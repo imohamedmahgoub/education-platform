@@ -29,9 +29,9 @@ export default async function NotificationsPage() {
   const unreadCount = notifications.filter((item) => !item.readAt).length;
 
   return (
-    <main className="min-h-screen bg-[#F5F7FB] px-4 py-8 text-[#14213D] sm:px-6">
+    <main className="min-h-screen bg-[#F5F7FB] px-4 py-8 text-[#123534] sm:px-6">
       <div className="mx-auto max-w-4xl">
-        <Link href="/" className="text-sm font-bold text-blue-700 hover:underline">EduHub</Link>
+        <Link href="/" className="text-sm font-bold text-teal-800 hover:underline">EduHub</Link>
         <NotificationCenter
           notifications={notifications.map((item) => ({
             ...item,

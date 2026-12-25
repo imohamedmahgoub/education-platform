@@ -428,7 +428,7 @@ export default function TeacherDashboardContent(props: Props) {
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#172554]"
+      className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#123534]"
     >
       <aside className="teacher-sidebar">
         <Link href="/teacher" className="teacher-brand">
@@ -496,17 +496,17 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="teacher-topbar-title">{t.dashboard}</div>
           </div>
 <div className="flex items-center gap-3">
-            <Link href="/messages" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-indigo-700">{isArabic ? "الرسائل" : "Messages"}</Link>
-            <Link href="/teacher/reviews" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-indigo-700">{isArabic ? "التقييمات" : "Reviews"}</Link>
+            <Link href="/messages" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-teal-800">{isArabic ? "الرسائل" : "Messages"}</Link>
+            <Link href="/teacher/reviews" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-teal-800">{isArabic ? "التقييمات" : "Reviews"}</Link>
             <ThemeToggle />
-            <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
               {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
             </Link>
             <button
               type="button"
               onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#172554] transition hover:bg-slate-50"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#123534] transition hover:bg-slate-50"
               aria-label={t.switchLanguage}
             >
               {t.switchLanguage}
@@ -716,7 +716,7 @@ export default function TeacherDashboardContent(props: Props) {
                                   <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="videoUrl" type="url" inputMode="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <button type="submit" className="w-fit rounded-lg bg-[#172554] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
+                                  <button type="submit" className="w-fit rounded-lg bg-[#123534] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
                                   <input type="hidden" name="courseId" value={course.id} />
@@ -809,14 +809,14 @@ export default function TeacherDashboardContent(props: Props) {
                             <option value="ENDED">{t.ended}</option>
                             <option value="CANCELLED">{t.cancelled}</option>
                           </select>
-                          <button type="submit" className="rounded-lg bg-[#172554] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
+                          <button type="submit" className="rounded-lg bg-[#123534] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
                         </form>
                       </div>
 
                       {(session.meetingUrl || session.recordingUrl) && (
                         <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                          {session.meetingUrl && <a href={session.meetingUrl} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 underline">{t.meetingUrl}</a>}
-                          {session.recordingUrl && <a href={session.recordingUrl} target="_blank" rel="noreferrer" className="font-semibold text-blue-700 underline">{t.recordingUrl}</a>}
+                          {session.meetingUrl && <a href={session.meetingUrl} target="_blank" rel="noreferrer" className="font-semibold text-teal-800 underline">{t.meetingUrl}</a>}
+                          {session.recordingUrl && <a href={session.recordingUrl} target="_blank" rel="noreferrer" className="font-semibold text-teal-800 underline">{t.recordingUrl}</a>}
                         </div>
                       )}
 

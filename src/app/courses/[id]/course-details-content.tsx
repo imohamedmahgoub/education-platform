@@ -91,7 +91,7 @@ export default function CourseDetailsContent({
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-[72px] items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4338CA] text-xl font-black text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
               E
             </span>
             <span className="text-xl font-black">EduHub</span>
@@ -100,7 +100,7 @@ export default function CourseDetailsContent({
           <div className="flex items-center gap-4">
             <Link
               href={isStudent ? "/student" : "/"}
-              className="text-sm font-bold text-[#4338CA]"
+              className="text-sm font-bold text-[#08736f]"
             >
               {isStudent
                 ? isArabic
@@ -117,15 +117,15 @@ export default function CourseDetailsContent({
 
       <Container className="py-8 sm:py-10">
         <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-400">
-          <Link href="/" className="hover:text-[#4338CA]">
+          <Link href="/" className="hover:text-[#08736f]">
             {isArabic ? "الرئيسية" : "Home"}
           </Link>
           <span>/</span>
-          <Link href="/courses" className="hover:text-[#4338CA]">
+          <Link href="/courses" className="hover:text-[#08736f]">
             {isArabic ? "الكورسات" : "Courses"}
           </Link>
           <span>/</span>
-          <span className="text-[#4338CA]">{course.title}</span>
+          <span className="text-[#08736f]">{course.title}</span>
         </nav>
 
         {enrollmentStatus === "success" && (
@@ -137,14 +137,14 @@ export default function CourseDetailsContent({
         )}
 
         {enrollmentStatus === "already" && (
-          <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm font-bold leading-7 text-blue-800">
+          <div className="mb-6 rounded-2xl border border-teal-200 bg-teal-50 p-5 text-sm font-bold leading-7 text-teal-800">
             {isArabic
               ? "أنت مسجل بالفعل في الكورس ده."
               : "You are already enrolled in this course."}
           </div>
         )}
 
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#172554] to-[#3730A3] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-12">
+        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#123534] to-[#05504d] p-7 text-white shadow-xl shadow-teal-950/10 sm:p-12">
           <div className="max-w-3xl">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-4xl">
               {course.subject.icon || "📚"}
@@ -166,7 +166,7 @@ export default function CourseDetailsContent({
               {course.title}
             </h1>
 
-            <p className="mt-5 max-w-2xl whitespace-pre-line text-base leading-8 text-blue-100">
+            <p className="mt-5 max-w-2xl whitespace-pre-line text-base leading-8 text-teal-100">
               {course.description ||
                 (isArabic
                   ? "لا يوجد وصف للكورس حاليًا."
@@ -233,7 +233,7 @@ export default function CourseDetailsContent({
                     className="h-16 w-16 shrink-0 rounded-2xl object-cover"
                   />
                 ) : (
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-3xl">
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-3xl">
                     👨‍🏫
                   </div>
                 )}
@@ -243,7 +243,7 @@ export default function CourseDetailsContent({
                     {course.teacher.name}
                   </h3>
                   {course.teacher.qualification && (
-                    <p className="mt-1 text-sm text-[#4338CA]">
+                    <p className="mt-1 text-sm text-[#08736f]">
                       {course.teacher.qualification}
                     </p>
                   )}
@@ -271,7 +271,7 @@ export default function CourseDetailsContent({
               <p className="text-sm font-bold text-slate-500">
                 {isArabic ? "سعر الكورس" : "Course Price"}
               </p>
-              <p className="mt-2 text-3xl font-black text-[#4338CA]">
+              <p className="mt-2 text-3xl font-black text-[#08736f]">
                 {formatPrice(course.price)}
               </p>
 
@@ -314,7 +314,7 @@ export default function CourseDetailsContent({
                   <input type="hidden" name="courseId" value={course.id} />
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-[#4338CA] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
+                    className="w-full rounded-xl bg-[#08736f] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-teal-700/20 transition hover:-translate-y-0.5 hover:bg-teal-800"
                   >
                     {isArabic ? "سجل في الكورس مجانًا" : "Enroll for Free"}
                   </button>

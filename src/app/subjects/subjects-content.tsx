@@ -138,10 +138,10 @@ export default function SubjectsContent({
     <Link
       key={subject.id}
       href={`/subjects/${subject.id}?stage=${stage}&grade=${grade}&system=${secondarySystem}&track=${track}`}
-      className="group flex min-h-[175px] flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-100/60 sm:p-6"
+      className="group flex min-h-[175px] flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-teal-200 hover:shadow-xl hover:shadow-teal-100/60 sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl transition group-hover:bg-blue-100">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl transition group-hover:bg-teal-100">
           {subject.icon}
         </span>
 
@@ -150,7 +150,7 @@ export default function SubjectsContent({
         </span>
       </div>
 
-      <h3 className="mt-5 text-base font-extrabold text-[#14213D] transition group-hover:text-[#155EEF] sm:text-lg">
+      <h3 className="mt-5 text-base font-extrabold text-[#123534] transition group-hover:text-[#08736f] sm:text-lg">
         {isArabic ? subject.ar : subject.en}
       </h3>
 
@@ -159,7 +159,7 @@ export default function SubjectsContent({
           {t.explore}
         </span>
 
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-[#155EEF] transition group-hover:bg-[#155EEF] group-hover:text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-[#08736f] transition group-hover:bg-[#08736f] group-hover:text-white">
           {isArabic ? "←" : "→"}
         </span>
       </div>
@@ -169,25 +169,25 @@ export default function SubjectsContent({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#14213D]"
+      className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#123534]"
     >
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#155EEF] text-xl font-black text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
               E
             </span>
 
-            <span className="text-xl font-extrabold text-[#14213D]">
-              Edu<span className="text-[#155EEF]">Hub</span>
+            <span className="text-xl font-extrabold text-[#123534]">
+              Edu<span className="text-[#08736f]">Hub</span>
             </span>
           </Link>
 
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="hidden text-sm font-semibold text-slate-500 transition hover:text-[#155EEF] sm:block"
+              className="hidden text-sm font-semibold text-slate-500 transition hover:text-[#08736f] sm:block"
             >
               {t.home}
             </Link>
@@ -197,7 +197,7 @@ export default function SubjectsContent({
               onClick={() =>
                 setLanguage(language === "ar" ? "en" : "ar")
               }
-              className="interactive-button rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-[#155EEF] transition hover:bg-blue-50"
+              className="interactive-button rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-[#08736f] transition hover:bg-teal-50"
             >
               {isArabic ? "EN" : "عربي"}
             </button>
@@ -206,13 +206,13 @@ export default function SubjectsContent({
       </header>
 
       {/* Page Intro */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#14213D] via-[#173D70] to-[#155EEF]">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#123534] via-[#173D70] to-[#08736f]">
         <div className="absolute -left-20 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
         <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-cyan-400/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-blue-100">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-teal-100">
               <span className="h-2 w-2 rounded-full bg-[#00D4C7]" />
               {t.curriculum}
             </div>
@@ -221,7 +221,7 @@ export default function SubjectsContent({
               {t.pageTitle}
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm leading-8 text-blue-100 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-8 text-teal-100 sm:text-base">
               {t.pageDescription}
             </p>
 
@@ -238,7 +238,7 @@ export default function SubjectsContent({
         {/* Stage Selection */}
         <div>
           <div className="mb-5">
-            <h2 className="text-xl font-black text-[#14213D] sm:text-2xl">
+            <h2 className="text-xl font-black text-[#123534] sm:text-2xl">
               {t.stageTitle}
             </h2>
           </div>
@@ -249,16 +249,16 @@ export default function SubjectsContent({
               onClick={() => changeStage("preparatory")}
               className={`interactive-button flex items-center gap-4 rounded-2xl border p-5 text-start transition sm:p-6 ${
                 stage === "preparatory"
-                  ? "border-[#155EEF] bg-blue-50 shadow-md shadow-blue-100"
-                  : "border-slate-200 bg-white hover:border-blue-200"
+                  ? "border-[#08736f] bg-teal-50 shadow-md shadow-teal-100"
+                  : "border-slate-200 bg-white hover:border-teal-200"
               }`}
             >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-2xl">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-100 text-2xl">
                 🎒
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-extrabold text-[#14213D] sm:text-lg">
+                <span className="block text-base font-extrabold text-[#123534] sm:text-lg">
                   {t.preparatory}
                 </span>
                 <span className="mt-1 block text-xs text-slate-500">
@@ -271,7 +271,7 @@ export default function SubjectsContent({
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                   stage === "preparatory"
-                    ? "border-[#155EEF] bg-[#155EEF] text-white"
+                    ? "border-[#08736f] bg-[#08736f] text-white"
                     : "border-slate-300"
                 }`}
               >
@@ -284,8 +284,8 @@ export default function SubjectsContent({
               onClick={() => changeStage("secondary")}
               className={`interactive-button flex items-center gap-4 rounded-2xl border p-5 text-start transition sm:p-6 ${
                 stage === "secondary"
-                  ? "border-[#155EEF] bg-blue-50 shadow-md shadow-blue-100"
-                  : "border-slate-200 bg-white hover:border-blue-200"
+                  ? "border-[#08736f] bg-teal-50 shadow-md shadow-teal-100"
+                  : "border-slate-200 bg-white hover:border-teal-200"
               }`}
             >
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-2xl">
@@ -293,7 +293,7 @@ export default function SubjectsContent({
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block text-base font-extrabold text-[#14213D] sm:text-lg">
+                <span className="block text-base font-extrabold text-[#123534] sm:text-lg">
                   {t.secondary}
                 </span>
                 <span className="mt-1 block text-xs text-slate-500">
@@ -306,7 +306,7 @@ export default function SubjectsContent({
               <span
                 className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
                   stage === "secondary"
-                    ? "border-[#155EEF] bg-[#155EEF] text-white"
+                    ? "border-[#08736f] bg-[#08736f] text-white"
                     : "border-slate-300"
                 }`}
               >
@@ -318,7 +318,7 @@ export default function SubjectsContent({
 
         {/* Grade Selection */}
         <div className="mt-10">
-          <h2 className="mb-5 text-xl font-black text-[#14213D] sm:text-2xl">
+          <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
             {t.gradeTitle}
           </h2>
 
@@ -330,8 +330,8 @@ export default function SubjectsContent({
                 onClick={() => changeGrade(value)}
                 className={`interactive-button rounded-2xl border px-2 py-4 text-center transition sm:py-5 ${
                   grade === value
-                    ? "border-[#155EEF] bg-[#155EEF] text-white shadow-lg shadow-blue-200"
-                    : "border-slate-200 bg-white text-[#14213D] hover:border-blue-300"
+                    ? "border-[#08736f] bg-[#08736f] text-white shadow-lg shadow-teal-200"
+                    : "border-slate-200 bg-white text-[#123534] hover:border-teal-300"
                 }`}
               >
                 <span className="block text-lg font-black sm:text-xl">
@@ -345,7 +345,7 @@ export default function SubjectsContent({
         {/* Secondary System */}
         {stage === "secondary" && grade === "2" && (
           <div className="mt-10">
-            <h2 className="mb-5 text-xl font-black text-[#14213D] sm:text-2xl">
+            <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
               {t.systemTitle}
             </h2>
 
@@ -362,8 +362,8 @@ export default function SubjectsContent({
                   onClick={() => changeSystem(value)}
                   className={`interactive-button rounded-2xl border p-5 text-start font-bold transition ${
                     secondarySystem === value
-                      ? "border-[#155EEF] bg-blue-50 text-[#155EEF]"
-                      : "border-slate-200 bg-white text-[#14213D]"
+                      ? "border-[#08736f] bg-teal-50 text-[#08736f]"
+                      : "border-slate-200 bg-white text-[#123534]"
                   }`}
                 >
                   {label}
@@ -385,7 +385,7 @@ export default function SubjectsContent({
         {/* Track Selection */}
         {stage === "secondary" && (grade === "3" || (grade === "2" && secondarySystem === "general")) && (
           <div className="mt-10">
-            <h2 className="mb-5 text-xl font-black text-[#14213D] sm:text-2xl">
+            <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
               {t.trackTitle}
             </h2>
 
@@ -403,8 +403,8 @@ export default function SubjectsContent({
                   onClick={() => setTrack(value)}
                   className={`interactive-button rounded-2xl border p-4 text-center font-bold transition ${
                     track === value
-                      ? "border-[#155EEF] bg-blue-50 text-[#155EEF]"
-                      : "border-slate-200 bg-white text-[#14213D]"
+                      ? "border-[#08736f] bg-teal-50 text-[#08736f]"
+                      : "border-slate-200 bg-white text-[#123534]"
                   }`}
                 >
                   {label}
@@ -416,7 +416,7 @@ export default function SubjectsContent({
 
         {stage === "secondary" && grade === "2" && secondarySystem === "baccalaureate" && (
           <div className="mt-10">
-            <h2 className="mb-5 text-xl font-black text-[#14213D] sm:text-2xl">
+            <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
               {t.trackTitle}
             </h2>
 
@@ -435,8 +435,8 @@ export default function SubjectsContent({
                   onClick={() => setTrack(value)}
                   className={`interactive-button rounded-2xl border p-5 text-start font-bold transition ${
                     track === value
-                      ? "border-[#155EEF] bg-blue-50 text-[#155EEF]"
-                      : "border-slate-200 bg-white text-[#14213D]"
+                      ? "border-[#08736f] bg-teal-50 text-[#08736f]"
+                      : "border-slate-200 bg-white text-[#123534]"
                   }`}
                 >
                   {label}
@@ -451,13 +451,13 @@ export default function SubjectsContent({
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="mb-2 text-sm font-bold text-[#155EEF]">
+            <div className="mb-2 text-sm font-bold text-[#08736f]">
               {stage === "preparatory" ? t.preparatory : t.secondary}
               {" / "}
               {getGradeLabel(grade)}
             </div>
 
-            <h2 className="text-2xl font-black text-[#14213D] sm:text-3xl">
+            <h2 className="text-2xl font-black text-[#123534] sm:text-3xl">
               {t.subjectsTitle}
             </h2>
 
@@ -466,15 +466,15 @@ export default function SubjectsContent({
             </p>
           </div>
 
-          <span className="rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-[#155EEF]">
+          <span className="rounded-xl bg-teal-50 px-4 py-2 text-sm font-bold text-[#08736f]">
             {subjects.length} {t.subjectCount}
           </span>
         </div>
 
         {mainSubjects.length > 0 && (
           <div className="mb-9">
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#14213D]">
-              <span className="h-6 w-1.5 rounded-full bg-[#155EEF]" />
+            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
+              <span className="h-6 w-1.5 rounded-full bg-[#08736f]" />
               {t.mainSubjects}
             </h3>
 
@@ -486,7 +486,7 @@ export default function SubjectsContent({
 
         {passSubjects.length > 0 && (
           <div className="mb-9">
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#14213D]">
+            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
               <span className="h-6 w-1.5 rounded-full bg-[#00A6A6]" />
               {t.passSubjects}
             </h3>
@@ -499,7 +499,7 @@ export default function SubjectsContent({
 
         {activitySubjects.length > 0 && (
           <div>
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#14213D]">
+            <h3 className="mb-5 flex items-center gap-2 text-lg font-extrabold text-[#123534]">
               <span className="h-6 w-1.5 rounded-full bg-[#F4A261]" />
               {t.activities}
             </h3>
@@ -517,7 +517,7 @@ export default function SubjectsContent({
         )}
 
         {/* Curriculum Note */}
-        <div className="mt-12 flex items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+        <div className="mt-12 flex items-start gap-3 rounded-2xl border border-teal-100 bg-teal-50/70 p-5">
           <span className="text-xl">ℹ️</span>
           <p className="text-xs leading-7 text-slate-600 sm:text-sm">
             {t.note}

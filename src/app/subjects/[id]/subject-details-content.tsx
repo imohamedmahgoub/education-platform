@@ -74,12 +74,12 @@ export default function SubjectDetailsContent({
       >
         <div className="text-center">
           <div className="text-5xl">📚</div>
-          <h1 className="mt-5 text-2xl font-extrabold text-[#14213D]">
+          <h1 className="mt-5 text-2xl font-extrabold text-[#123534]">
             {isArabic ? "المادة غير موجودة" : "Subject Not Found"}
           </h1>
           <Link
             href={dashboardHref}
-            className="mt-6 inline-flex rounded-xl bg-[#155EEF] px-6 py-3 font-bold text-white"
+            className="mt-6 inline-flex rounded-xl bg-[#08736f] px-6 py-3 font-bold text-white"
           >
             {isArabic ? "العودة للوحة الطالب" : "Back to Dashboard"}
           </Link>
@@ -96,7 +96,7 @@ export default function SubjectDetailsContent({
       >
         <div className="max-w-lg rounded-3xl border border-slate-100 bg-white p-8 text-center shadow-sm">
           <div className="text-5xl">📚</div>
-          <h1 className="mt-5 text-2xl font-extrabold text-[#14213D]">
+          <h1 className="mt-5 text-2xl font-extrabold text-[#123534]">
             {isArabic ? "المادة غير مقررة لصفك الدراسي" : "Subject Not Available for Your Grade"}
           </h1>
           <p className="mt-3 text-sm leading-7 text-slate-500">
@@ -106,7 +106,7 @@ export default function SubjectDetailsContent({
           </p>
           <Link
             href={dashboardHref}
-            className="mt-6 inline-flex rounded-xl bg-[#155EEF] px-6 py-3 font-bold text-white"
+            className="mt-6 inline-flex rounded-xl bg-[#08736f] px-6 py-3 font-bold text-white"
           >
             {isArabic ? "العودة للوحة الطالب" : "Back to Dashboard"}
           </Link>
@@ -118,19 +118,19 @@ export default function SubjectDetailsContent({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen bg-[#F8FAFC] text-[#14213D]"
+      className="min-h-screen bg-[#F8FAFC] text-[#123534]"
     >
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#155EEF] text-xl font-black text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
               E
             </span>
-            <span className="text-xl font-black text-[#14213D]">EduHub</span>
+            <span className="text-xl font-black text-[#123534]">EduHub</span>
           </Link>
           <Link
             href={dashboardHref}
-            className="text-sm font-bold text-[#155EEF] transition hover:text-blue-700"
+            className="text-sm font-bold text-[#08736f] transition hover:text-teal-800"
           >
             {isArabic ? "لوحة الطالب" : "Student Dashboard"}
           </Link>
@@ -139,20 +139,20 @@ export default function SubjectDetailsContent({
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-400">
-          <Link href="/" className="hover:text-[#155EEF]">
+          <Link href="/" className="hover:text-[#08736f]">
             {isArabic ? "الرئيسية" : "Home"}
           </Link>
           <span>/</span>
-          <Link href={dashboardHref} className="hover:text-[#155EEF]">
+          <Link href={dashboardHref} className="hover:text-[#08736f]">
             {isArabic ? "لوحة الطالب" : "Student Dashboard"}
           </Link>
           <span>/</span>
-          <span className="text-[#155EEF]">
+          <span className="text-[#08736f]">
             {isArabic ? subject.ar : subject.en}
           </span>
         </nav>
 
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#14213D] to-[#1E3A5F] p-7 text-white shadow-xl shadow-blue-950/10 sm:p-12">
+        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#123534] to-[#1E3A5F] p-7 text-white shadow-xl shadow-teal-950/10 sm:p-12">
           <div className="max-w-3xl">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-4xl">
               {subject.icon}
@@ -168,7 +168,7 @@ export default function SubjectDetailsContent({
             <h1 className="mt-5 text-3xl font-black sm:text-5xl">
               {isArabic ? subject.ar : subject.en}
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-blue-100 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-8 text-teal-100 sm:text-lg">
               {isArabic ? subject.descriptionAr : subject.descriptionEn}
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function SubjectDetailsContent({
                   key={course.id}
                   className="flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-2xl">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-2xl">
                     🎥
                   </div>
                   <h3 className="mt-5 text-lg font-extrabold">
@@ -231,7 +231,7 @@ export default function SubjectDetailsContent({
                       <span className="text-slate-500">
                         {isArabic ? "السعر" : "Price"}
                       </span>
-                      <span className="font-extrabold text-[#155EEF]">
+                      <span className="font-extrabold text-[#08736f]">
                         {formatPrice(course.price)}
                       </span>
                     </div>
@@ -278,7 +278,7 @@ export default function SubjectDetailsContent({
                       className="h-14 w-14 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-2xl">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-50 text-2xl">
                       👨‍🏫
                     </div>
                   )}
@@ -297,7 +297,7 @@ export default function SubjectDetailsContent({
         <div className="mt-12 flex justify-center">
           <Link
             href={dashboardHref}
-            className="rounded-xl bg-[#155EEF] px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700"
+            className="rounded-xl bg-[#08736f] px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-teal-700/20 transition hover:-translate-y-0.5 hover:bg-teal-800"
           >
             {isArabic ? "العودة إلى لوحة الطالب" : "Back to Student Dashboard"}
           </Link>

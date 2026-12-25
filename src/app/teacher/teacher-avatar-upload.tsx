@@ -126,7 +126,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
           // eslint-disable-next-line @next/next/no-img-element
           <img src={previewUrl} alt={name} className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-[#14213D]">
+          <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-[#123534]">
             {name.trim().charAt(0).toUpperCase()}
           </div>
         )}
@@ -144,7 +144,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={isPending}
-        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#14213D] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+        className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-[#123534] transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isPending
           ? (isArabic ? "جاري الحفظ..." : "Saving...")
@@ -158,7 +158,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
             type="button"
             onClick={savePhoto}
             disabled={isPending}
-            className="rounded-xl bg-[#14213D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#20365f] disabled:opacity-60"
+            className="rounded-xl bg-[#123534] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#20365f] disabled:opacity-60"
           >
             {isPending ? (isArabic ? "جاري الحفظ..." : "Saving...") : (isArabic ? "حفظ الصورة" : "Save photo")}
           </button>

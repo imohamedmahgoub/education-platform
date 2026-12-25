@@ -118,7 +118,7 @@ function Status({ value, ar }: { value: string; ar: boolean }) {
     PENDING: { label: ar ? "قيد المراجعة" : "Pending", style: "bg-amber-50 text-amber-700 ring-amber-600/15" },
     APPROVED: { label: ar ? "تمت الموافقة" : "Approved", style: "bg-emerald-50 text-emerald-700 ring-emerald-600/15" },
     REJECTED: { label: ar ? "مرفوض" : "Rejected", style: "bg-red-50 text-red-700 ring-red-600/15" },
-    SCHEDULED: { label: ar ? "مجدولة" : "Scheduled", style: "bg-blue-50 text-blue-700 ring-blue-600/15" },
+    SCHEDULED: { label: ar ? "مجدولة" : "Scheduled", style: "bg-teal-50 text-teal-800 ring-teal-700/15" },
     LIVE: { label: ar ? "مباشرة الآن" : "Live now", style: "bg-emerald-50 text-emerald-700 ring-emerald-600/15" },
     ENDED: { label: ar ? "انتهت" : "Ended", style: "bg-slate-100 text-slate-600 ring-slate-500/15" },
     CANCELLED: { label: ar ? "ملغاة" : "Cancelled", style: "bg-red-50 text-red-700 ring-red-600/15" },
@@ -364,11 +364,11 @@ export default function AdminContent(props: Props) {
   ), [props.liveSessions, query]);
 
   const stats = [
-    { label: t("إجمالي المستخدمين", "Total users"), value: props.stats.users, icon: "♧", tone: "bg-blue-50 text-blue-700", note: t("كل حسابات المنصة", "All platform accounts") },
+    { label: t("إجمالي المستخدمين", "Total users"), value: props.stats.users, icon: "♧", tone: "bg-teal-50 text-teal-800", note: t("كل حسابات المنصة", "All platform accounts") },
     { label: t("الطلاب", "Students"), value: props.stats.students, icon: "♙", tone: "bg-violet-50 text-violet-700", note: t("حسابات الطلاب", "Student accounts") },
     { label: t("المدرسون", "Teachers"), value: props.stats.teachers, icon: "▣", tone: "bg-teal-50 text-teal-700", note: t("كل ملفات المدرسين", "All teacher profiles") },
     { label: t("طلبات معلقة", "Pending requests"), value: props.stats.pending, icon: "◷", tone: "bg-amber-50 text-amber-700", note: t("تحتاج إلى مراجعة", "Awaiting review") },
-    { label: t("الكورسات", "Courses"), value: props.stats.courses, icon: "▤", tone: "bg-indigo-50 text-indigo-700", note: `${props.stats.publishedCourses} ${t("منشور", "published")}` },
+    { label: t("الكورسات", "Courses"), value: props.stats.courses, icon: "▤", tone: "bg-teal-50 text-teal-800", note: `${props.stats.publishedCourses} ${t("منشور", "published")}` },
     { label: t("التسجيلات", "Enrollments"), value: props.stats.enrollments, icon: "✓", tone: "bg-emerald-50 text-emerald-700", note: t("إجمالي التسجيلات", "Total enrollments") },
   ];
 
@@ -446,7 +446,7 @@ export default function AdminContent(props: Props) {
                 <ThemeToggle />
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#172554] transition hover:border-teal-300 hover:bg-teal-50"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#123534] transition hover:border-teal-300 hover:bg-teal-50"
                 >
                   <span aria-hidden="true">⌂</span>
                   {t("الرئيسية", "Home")}
@@ -454,7 +454,7 @@ export default function AdminContent(props: Props) {
                 <div className="hidden items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 sm:flex">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />{t("لوحة الإدارة", "Admin workspace")}
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#172554] text-sm font-black text-white ring-4 ring-slate-100">A</div>
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123534] text-sm font-black text-white ring-4 ring-slate-100">A</div>
               </div>
             </div>
             {tab !== "overview" && (
@@ -513,7 +513,7 @@ export default function AdminContent(props: Props) {
                 <div className={`${panel} p-5 sm:p-6`}>
                   <div className="mb-6"><h3 className="font-black">{t("المحتوى التعليمي", "Learning content")}</h3><p className="mt-1 text-xs text-slate-400">{t("نظرة على المحتوى الموجود بالمنصة", "Current platform content")}</p></div>
                   {[
-                    { label: t("المواد الدراسية", "Subjects"), value: props.stats.subjects, color: "bg-blue-500" },
+                    { label: t("المواد الدراسية", "Subjects"), value: props.stats.subjects, color: "bg-teal-500" },
                     { label: t("الكورسات", "Courses"), value: props.stats.courses, color: "bg-violet-500" },
                     { label: t("المحاضرات المباشرة", "Live sessions"), value: props.stats.sessions, color: "bg-teal-500" },
                   ].map(x => (
@@ -957,7 +957,7 @@ export default function AdminContent(props: Props) {
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("قائمة الكورسات", "Course catalog")}</h3><p className="mt-1 text-xs text-slate-400">{filteredCourses.length} {t("كورس", "courses")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredCourses.map(c => <div key={c.id} className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-slate-50/70">
-                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-xl text-indigo-700">▤</div><div className="min-w-0"><h4 className="truncate font-black">{c.title}</h4><p className="mt-1 text-xs text-slate-500">{c.teacher.user.name} · {ar ? c.subject.nameAr : c.subject.nameEn}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400"><span>{c._count.lessons} {t("درس", "lessons")}</span><span>·</span><span>{c._count.enrollments} {t("اشتراك", "enrollments")}</span><span>·</span><span>{c.price}</span></div></div></div>
+                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-800">▤</div><div className="min-w-0"><h4 className="truncate font-black">{c.title}</h4><p className="mt-1 text-xs text-slate-500">{c.teacher.user.name} · {ar ? c.subject.nameAr : c.subject.nameEn}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400"><span>{c._count.lessons} {t("درس", "lessons")}</span><span>·</span><span>{c._count.enrollments} {t("اشتراك", "enrollments")}</span><span>·</span><span>{c.price}</span></div></div></div>
                   <div className="flex flex-wrap items-center gap-2"><Status value={c.isPublished ? "APPROVED" : "PENDING"} ar={ar}/><form action={toggleCoursePublicationAction} onSubmit={e => { if (!window.confirm(c.isPublished ? t("هل تريد إلغاء نشر هذا الكورس؟", "Unpublish this course?") : t("هل راجعت الكورس وتوافق على نشره؟", "Have you reviewed and approved this course for publication?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><input type="hidden" name="isPublished" value={String(!c.isPublished)}/><button className={c.isPublished ? secondary : primary}>{c.isPublished ? t("إلغاء النشر", "Unpublish") : t("موافقة ونشر", "Approve & Publish")}</button></form><button onClick={() => { setEditingCourse(c); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button><form action={deleteCourseAction} onSubmit={e => { if (!window.confirm(t("حذف الكورس وكل الدروس والمحاضرات والتسجيلات المرتبطة به؟", "Delete this course and its lessons, sessions and enrollments?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><button className={danger}>{t("حذف", "Delete")}</button></form></div>
                 </div>)}</div>
                 {filteredCourses.length === 0 && <Empty>{t("لا توجد كورسات مطابقة", "No matching courses")}</Empty>}

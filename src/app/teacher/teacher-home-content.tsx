@@ -50,22 +50,22 @@ export default function TeacherHomeContent({ name }: { name: string }) {
   };
 
   const cards = [
-    { href: "/teacher#course-management", icon: "▤", title: content.courses, desc: content.coursesDesc, color: "bg-blue-50 text-blue-700" },
+    { href: "/teacher#course-management", icon: "▤", title: content.courses, desc: content.coursesDesc, color: "bg-teal-50 text-teal-800" },
     { href: "/teacher#sessions", icon: "◷", title: content.sessions, desc: content.sessionsDesc, color: "bg-violet-50 text-violet-700" },
     { href: "/teacher#students", icon: "♧", title: content.students, desc: content.studentsDesc, color: "bg-teal-50 text-teal-700" },
     { href: "/teacher#profile", icon: "◎", title: content.profile, desc: content.profileDesc, color: "bg-amber-50 text-amber-700" },
   ];
 
   return (
-    <main dir={ar ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#F5F7FB] text-[#14213D]">
+    <main dir={ar ? "rtl" : "ltr"} className="min-h-screen overflow-hidden bg-[#F5F7FB] text-[#123534]">
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3" aria-label="EduHub">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#155EEF] text-2xl font-black text-white">E</span>
-            <span className="text-2xl font-black">Edu<span className="text-[#155EEF]">Hub</span></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#08736f] text-2xl font-black text-white">E</span>
+            <span className="text-2xl font-black">Edu<span className="text-[#08736f]">Hub</span></span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
-            <span className="hidden rounded-full bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 sm:inline-flex">{content.space}</span>
+            <span className="hidden rounded-full bg-teal-50 px-4 py-2 text-xs font-bold text-teal-800 sm:inline-flex">{content.space}</span>
             <LanguageSwitcher variant="ghost" className="rounded-xl px-3 py-2 text-sm text-slate-600 hover:bg-slate-50" />
             <form action={logoutAction}>
               <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4 sm:text-sm">{content.logout}</button>
@@ -75,8 +75,8 @@ export default function TeacherHomeContent({ name }: { name: string }) {
       </header>
 
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <section className="relative isolate overflow-hidden rounded-[30px] bg-[#14213D] px-6 py-10 text-white shadow-2xl shadow-blue-950/10 sm:px-10 sm:py-14 lg:px-14">
-          <div className="absolute -end-20 -top-28 -z-10 h-80 w-80 rounded-full bg-blue-600/30 blur-3xl" />
+        <section className="relative isolate overflow-hidden rounded-[30px] bg-[#123534] px-6 py-10 text-white shadow-2xl shadow-teal-950/10 sm:px-10 sm:py-14 lg:px-14">
+          <div className="absolute -end-20 -top-28 -z-10 h-80 w-80 rounded-full bg-teal-700/30 blur-3xl" />
           <div className="absolute -bottom-36 start-1/3 -z-10 h-80 w-80 rounded-full bg-teal-500/20 blur-3xl" />
           <div className="grid items-center gap-10 lg:grid-cols-[1.35fr_.65fr]">
             <div className="max-w-3xl">
@@ -98,9 +98,9 @@ export default function TeacherHomeContent({ name }: { name: string }) {
             <div className="hidden justify-center lg:flex">
               <div className="relative flex h-64 w-64 items-center justify-center rounded-[38px] border border-white/15 bg-white/[0.06]">
                 <div className="absolute inset-5 rounded-[30px] border border-dashed border-teal-300/40" />
-                <div className="flex h-32 w-32 items-center justify-center rounded-[30px] bg-gradient-to-br from-teal-400 to-blue-600 text-6xl font-black text-white shadow-xl">E</div>
-                <span className="absolute -end-5 top-9 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-blue-700 shadow-xl">✦</span>
-                <span className="absolute -start-5 bottom-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-300 text-2xl text-[#14213D] shadow-xl">▤</span>
+                <div className="flex h-32 w-32 items-center justify-center rounded-[30px] bg-gradient-to-br from-teal-400 to-teal-700 text-6xl font-black text-white shadow-xl">E</div>
+                <span className="absolute -end-5 top-9 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-teal-800 shadow-xl">✦</span>
+                <span className="absolute -start-5 bottom-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-300 text-2xl text-[#123534] shadow-xl">▤</span>
               </div>
             </div>
           </div>
@@ -114,11 +114,11 @@ export default function TeacherHomeContent({ name }: { name: string }) {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {cards.map((card) => (
-              <Link key={card.href} href={card.href} className="group rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_5px_24px_rgba(20,33,61,0.04)] transition duration-300 hover:-translate-y-1 hover:border-blue-100 hover:shadow-xl">
+              <Link key={card.href} href={card.href} className="group rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_5px_24px_rgba(20,33,61,0.04)] transition duration-300 hover:-translate-y-1 hover:border-teal-100 hover:shadow-xl">
                 <span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-2xl font-bold ${card.color}`}>{card.icon}</span>
                 <h3 className="mt-5 text-base font-extrabold">{card.title}</h3>
                 <p className="mt-2 min-h-[72px] text-sm leading-7 text-slate-500">{card.desc}</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-blue-700 transition group-hover:gap-3">{content.open}<span aria-hidden="true">{ar ? "←" : "→"}</span></span>
+                <span className="mt-4 inline-flex items-center gap-2 text-xs font-extrabold text-teal-800 transition group-hover:gap-3">{content.open}<span aria-hidden="true">{ar ? "←" : "→"}</span></span>
               </Link>
             ))}
           </div>

@@ -226,6 +226,11 @@ async function HomePageContent() {
             select: {
               id: true,
               title: true,
+              enrollments: {
+                where: { studentId: user.id },
+                select: { id: true },
+                take: 1,
+              },
               teacher: {
                 include: {
                   user: { select: { name: true } },
@@ -279,7 +284,9 @@ async function HomePageContent() {
         teacherName: session.course.teacher.user.name,
         startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes,
-        meetingUrl: session.meetingUrl,
+        meetingUrl: session.course.enrollments.length
+          ? session.meetingUrl
+          : null,
         isLive: session.status === "LIVE",
       }))}
       onLogout={logoutAction}

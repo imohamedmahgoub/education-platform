@@ -63,16 +63,16 @@ export default function TeachersPage({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#14213D]"
+      className="min-h-screen overflow-x-clip bg-[#F8FAFC] text-[#123534]"
     >
       {/* Header */}
       <header className="sticky top-0 z-50 h-[72px] border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 text-xl font-black text-[#14213D]"
+            className="flex shrink-0 items-center gap-2 text-xl font-black text-[#123534]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14213D] text-lg text-white">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123534] text-lg text-white">
               E
             </span>
             EduHub
@@ -81,7 +81,7 @@ export default function TeachersPage({
           <div className="flex h-full items-center gap-4 sm:gap-6">
             <Link
               href="/"
-              className="hidden text-sm font-bold text-slate-600 transition hover:text-[#155EEF] sm:inline-flex"
+              className="hidden text-sm font-bold text-slate-600 transition hover:text-[#08736f] sm:inline-flex"
             >
               {t.home}
             </Link>
@@ -89,7 +89,7 @@ export default function TeachersPage({
             <button
               type="button"
               onClick={() => setLanguage(isArabic ? "en" : "ar")}
-              className="interactive-button inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-[#14213D] transition hover:border-[#00A6A6] hover:text-[#008F8F]"
+              className="interactive-button inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-[#123534] transition hover:border-[#00A6A6] hover:text-[#008F8F]"
             >
               {isArabic ? "English" : "العربية"}
             </button>
@@ -98,9 +98,9 @@ export default function TeachersPage({
       </header>
 
       {/* Hero */}
-      <section className="relative isolate flex min-h-[330px] items-center overflow-hidden bg-[#14213D] px-4 py-14 text-white sm:min-h-[370px] sm:px-6 sm:py-16">
+      <section className="relative isolate flex min-h-[330px] items-center overflow-hidden bg-[#123534] px-4 py-14 text-white sm:min-h-[370px] sm:px-6 sm:py-16">
         <div className="pointer-events-none absolute -end-24 -top-32 -z-10 h-80 w-80 rounded-full bg-[#00A6A6]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -start-20 -z-10 h-80 w-80 rounded-full bg-[#155EEF]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -start-20 -z-10 h-80 w-80 rounded-full bg-[#08736f]/20 blur-3xl" />
 
         <div className="mx-auto w-full max-w-7xl">
           <div className="max-w-3xl">
@@ -130,7 +130,7 @@ export default function TeachersPage({
       {/* Teachers Content */}
       <section className="mx-auto min-h-[460px] w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
         <div className="mb-7 flex min-h-9 items-center justify-between gap-4">
-          <h2 className="text-xl font-black text-[#14213D] sm:text-2xl">
+          <h2 className="text-xl font-black text-[#123534] sm:text-2xl">
             {t.results}
           </h2>
         </div>
@@ -140,7 +140,7 @@ export default function TeachersPage({
           <div className="flex min-w-0 flex-col gap-2">
             <label
               htmlFor="teacher-search"
-              className="min-h-5 text-sm font-bold text-[#14213D]"
+              className="min-h-5 text-sm font-bold text-[#123534]"
             >
               {t.search}
             </label>
@@ -151,14 +151,14 @@ export default function TeachersPage({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={t.placeholder}
-              className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition placeholder:text-slate-400 focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
+              className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#123534] outline-none transition placeholder:text-slate-400 focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
             />
           </div>
 
           <div className="flex min-w-0 flex-col gap-2">
             <label
               htmlFor="teacher-subject"
-              className="min-h-5 text-sm font-bold text-[#14213D]"
+              className="min-h-5 text-sm font-bold text-[#123534]"
             >
               {t.subject}
             </label>
@@ -169,7 +169,7 @@ export default function TeachersPage({
               onChange={(event) =>
                 setSelectedSubject(event.target.value)
               }
-              className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#14213D] outline-none transition focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
+              className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#123534] outline-none transition focus:border-[#00A6A6] focus:bg-white focus:ring-4 focus:ring-[#00A6A6]/10"
             >
               {subjectOptions.map((subject) => (
                 <option key={subject.value} value={subject.value}>
@@ -205,7 +205,7 @@ export default function TeachersPage({
               ✦
             </div>
 
-            <h3 className="text-xl font-black leading-relaxed text-[#14213D] sm:text-2xl">
+            <h3 className="text-xl font-black leading-relaxed text-[#123534] sm:text-2xl">
               {hasFilters ? t.filteredTitle : t.emptyTitle}
             </h3>
 
@@ -222,7 +222,7 @@ export default function TeachersPage({
                   setSearch("");
                   setSelectedSubject("all");
                 }}
-                className="interactive-button mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-[#14213D] px-7 text-sm font-bold text-white transition hover:bg-[#1E3A5F]"
+                className="interactive-button mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-[#123534] px-7 text-sm font-bold text-white transition hover:bg-[#1E3A5F]"
               >
                 {t.reset}
               </button>
@@ -234,7 +234,7 @@ export default function TeachersPage({
         <div className="mt-10 flex justify-center">
           <Link
             href="/"
-            className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-7 text-sm font-bold text-[#14213D] transition hover:border-[#00A6A6] hover:text-[#008F8F]"
+            className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-7 text-sm font-bold text-[#123534] transition hover:border-[#00A6A6] hover:text-[#008F8F]"
           >
             {t.back}
           </Link>

@@ -173,7 +173,7 @@ export default function CoursePlayer({ course, progress }: Props) {
       : activeProgress?.positionSeconds ?? 0;
 
   return (
-    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F5F7FB] text-[#14213D]">
+    <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F5F7FB] text-[#123534]">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <Container className="flex min-h-[72px] items-center justify-between gap-3">
           <Link href="/student" className="text-xl font-black tracking-tight text-primary">
@@ -330,7 +330,7 @@ export default function CoursePlayer({ course, progress }: Props) {
                   const isCompleted = Boolean(lessonProgress[lesson.id]?.completed);
                   return (
                     <li key={lesson.id}>
-                      <button type="button" onClick={() => setActiveIndex(index)} aria-current={activeIndex === index ? "step" : undefined} className={`flex w-full items-start gap-3 px-5 py-4 text-start transition hover:bg-slate-50 ${activeIndex === index ? "bg-blue-50/80" : "bg-white"}`}>
+                      <button type="button" onClick={() => setActiveIndex(index)} aria-current={activeIndex === index ? "step" : undefined} className={`flex w-full items-start gap-3 px-5 py-4 text-start transition hover:bg-slate-50 ${activeIndex === index ? "bg-teal-50/80" : "bg-white"}`}>
                         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${isCompleted ? "bg-emerald-100 text-emerald-700" : activeIndex === index ? "bg-secondary text-white" : "bg-slate-100 text-slate-500"}`}>{isCompleted ? "✓" : index + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-extrabold leading-6 ${activeIndex === index ? "text-secondary" : "text-primary"}`}>{lesson.title}</span>

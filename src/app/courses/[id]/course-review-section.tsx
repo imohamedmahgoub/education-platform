@@ -31,8 +31,8 @@ export default function CourseReviewSection({ courseId, reviews, average, count,
     {canReview && <div className="mt-5 rounded-xl bg-slate-50 p-4">
       <h3 className="font-bold">{ar ? "قيّم الكورس" : "Rate this course"}</h3>
       <div className="my-3 flex gap-2" dir="ltr">{[1,2,3,4,5].map(n=><button key={n} type="button" aria-label={`${n} stars`} onClick={()=>setRating(n)} className={`text-2xl ${n<=rating?"text-amber-400":"text-slate-300"}`}>★</button>)}</div>
-      <textarea value={comment} onChange={e=>setComment(e.target.value)} maxLength={1500} rows={3} placeholder={ar ? "اكتب رأيك (اختياري)" : "Write your feedback (optional)"} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-400"/>
-      <button disabled={busy} onClick={submit} className="mt-3 rounded-xl bg-[#4338CA] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "..." : (ar ? "حفظ التقييم" : "Submit review")}</button>
+      <textarea value={comment} onChange={e=>setComment(e.target.value)} maxLength={1500} rows={3} placeholder={ar ? "اكتب رأيك (اختياري)" : "Write your feedback (optional)"} className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-teal-400"/>
+      <button disabled={busy} onClick={submit} className="mt-3 rounded-xl bg-[#08736f] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "..." : (ar ? "حفظ التقييم" : "Submit review")}</button>
       {status && <p role="status" className="mt-2 text-sm text-slate-600">{status}</p>}
     </div>}
     <div className="mt-5 space-y-4">{reviews.map(review=><article key={review.id} className="border-t border-slate-100 pt-4">

@@ -137,7 +137,7 @@ const navLinks = [
   return (
     <main
   dir={isArabic ? "rtl" : "ltr"}
-  className="min-h-screen overflow-x-clip bg-[#FAFAFF] text-[#172554]"
+  className="min-h-screen overflow-x-clip bg-[#FAFAFF] text-[#123534]"
 >
       {/* Header */}
       <header
@@ -149,12 +149,12 @@ const navLinks = [
 
           {/* Logo */}
           <Link href="/" onClick={closeMenu} className="flex shrink-0 items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#5B4BDB] text-xl font-black text-white sm:h-10 sm:w-10">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white sm:h-10 sm:w-10">
               E
             </span>
 
-            <span className="text-xl font-extrabold tracking-tight text-[#172554] sm:text-2xl">
-              Edu<span className="text-[#5B4BDB]">Hub</span>
+            <span className="text-xl font-extrabold tracking-tight text-[#123534] sm:text-2xl">
+              Edu<span className="text-[#08736f]">Hub</span>
             </span>
           </Link>
 
@@ -164,8 +164,8 @@ const navLinks = [
               <a
                 key={link.href}
                 href={link.href}
-                className={`whitespace-nowrap transition-colors hover:text-[#5B4BDB] ${
-                  index === 0 ? "text-[#5B4BDB]" : ""
+                className={`whitespace-nowrap transition-colors hover:text-[#08736f] ${
+                  index === 0 ? "text-[#08736f]" : ""
                 }`}
               >
                 {link.label}
@@ -184,14 +184,14 @@ const navLinks = [
               <>
                 <Link
                   href={dashboardHref}
-                  className="whitespace-nowrap rounded-xl border border-[#5B4BDB] px-4 py-3 text-sm font-bold text-[#5B4BDB] transition hover:bg-blue-50"
+                  className="whitespace-nowrap rounded-xl border border-[#08736f] px-4 py-3 text-sm font-bold text-[#08736f] transition hover:bg-teal-50"
                 >
                   {dashboardLabel}
                 </Link>
                 <form action={logoutAction}>
                   <button
                     type="submit"
-                    className="whitespace-nowrap rounded-xl bg-[#5B4BDB] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-[#4338CA]"
+                    className="whitespace-nowrap rounded-xl bg-[#08736f] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-teal-200 transition hover:bg-[#08736f]"
                   >
                     {t.logout}
                   </button>
@@ -201,14 +201,14 @@ const navLinks = [
               <>
                 <a
                   href="/login"
-                  className="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold text-[#5B4BDB]"
+                  className="whitespace-nowrap rounded-xl px-3 py-2 text-sm font-bold text-[#08736f]"
                 >
                   {t.login}
                 </a>
 
                 <a
                   href="/register"
-                  className="whitespace-nowrap rounded-xl bg-[#5B4BDB] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-200 transition hover:bg-[#4338CA]"
+                  className="whitespace-nowrap rounded-xl bg-[#08736f] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-teal-200 transition hover:bg-[#08736f]"
                 >
                   {t.register}
                 </a>
@@ -222,7 +222,7 @@ const navLinks = [
               variant="outline"
               compact
               onSwitch={closeMenu}
-              className="min-h-10 min-w-12 rounded-xl border-slate-200 px-3 py-2 text-xs font-extrabold text-[#5B4BDB] active:bg-blue-50 sm:text-sm"
+              className="min-h-10 min-w-12 rounded-xl border-slate-200 px-3 py-2 text-xs font-extrabold text-[#08736f] active:bg-teal-50 sm:text-sm"
             />
 
             <button
@@ -231,7 +231,7 @@ const navLinks = [
               aria-label={menuOpen ? t.closeMenu : t.menu}
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"
-              className="interactive-button flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-xl text-[#172554] transition hover:bg-slate-50 active:bg-blue-50"
+              className="interactive-button flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-xl text-[#123534] transition hover:bg-slate-50 active:bg-teal-50"
             >
               <span className="menu-icon" key={menuOpen ? "close" : "open"}>
                 {menuOpen ? "✕" : "☰"}
@@ -253,8 +253,8 @@ const navLinks = [
                 href={link.href}
                 tabIndex={menuOpen ? 0 : -1}
                 onClick={closeMenu}
-                className={`mobile-nav-link font-semibold transition-colors hover:text-[#5B4BDB] ${
-                  index === 0 ? "text-[#5B4BDB]" : "text-slate-600"
+                className={`mobile-nav-link font-semibold transition-colors hover:text-[#08736f] ${
+                  index === 0 ? "text-[#08736f]" : "text-slate-600"
                 }`}
               >
                 {link.label}
@@ -268,7 +268,7 @@ const navLinks = [
                     href={dashboardHref}
                     tabIndex={menuOpen ? 0 : -1}
                     onClick={closeMenu}
-                    className="rounded-xl border border-[#5B4BDB] px-4 py-2 text-sm font-bold text-[#5B4BDB]"
+                    className="rounded-xl border border-[#08736f] px-4 py-2 text-sm font-bold text-[#08736f]"
                   >
                     {dashboardLabel}
                   </Link>
@@ -276,7 +276,7 @@ const navLinks = [
                     <button
                       type="submit"
                       tabIndex={menuOpen ? 0 : -1}
-                      className="rounded-xl bg-[#5B4BDB] px-4 py-2 text-sm font-bold text-white"
+                      className="rounded-xl bg-[#08736f] px-4 py-2 text-sm font-bold text-white"
                     >
                       {t.logout}
                     </button>
@@ -288,7 +288,7 @@ const navLinks = [
                     href="/login"
                     tabIndex={menuOpen ? 0 : -1}
                     onClick={closeMenu}
-                    className="font-bold text-[#5B4BDB]"
+                    className="font-bold text-[#08736f]"
                   >
                     {t.login}
                   </a>
@@ -297,7 +297,7 @@ const navLinks = [
                     href="/register"
                     tabIndex={menuOpen ? 0 : -1}
                     onClick={closeMenu}
-                    className="rounded-xl bg-[#5B4BDB] px-4 py-2 text-sm font-bold text-white"
+                    className="rounded-xl bg-[#08736f] px-4 py-2 text-sm font-bold text-white"
                   >
                     {t.register}
                   </a>
@@ -315,15 +315,15 @@ const navLinks = [
 
     {/* Hero Text */}
     <div className="relative z-10 min-w-0 w-full">
-            <div className="reveal mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-bold text-[#5B4BDB] sm:mb-6 sm:px-4 sm:text-sm">
-              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#5B4BDB]" />
+            <div className="reveal mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-2 text-xs font-bold text-[#08736f] sm:mb-6 sm:px-4 sm:text-sm">
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#08736f]" />
               {t.badge}
             </div>
 
-            <h1 className="reveal reveal-delay-1 max-w-2xl text-[clamp(2rem,6vw,3.75rem)] font-black leading-[1.35] tracking-tight text-[#172554]">
+            <h1 className="reveal reveal-delay-1 max-w-2xl text-[clamp(2rem,6vw,3.75rem)] font-black leading-[1.35] tracking-tight text-[#123534]">
               {t.heroTitle}
               <br />
-              <span className="text-[#5B4BDB]">{t.heroHighlight}</span>
+              <span className="text-[#08736f]">{t.heroHighlight}</span>
             </h1>
 
             <p className="reveal reveal-delay-2 mt-5 max-w-xl text-base leading-8 text-slate-500 sm:mt-6 sm:text-lg sm:leading-9">
@@ -333,14 +333,14 @@ const navLinks = [
             <div className="reveal reveal-delay-3 mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row">
               <Link
                 href="/courses"
-                className="rounded-2xl bg-[#5B4BDB] px-6 py-4 text-center text-sm font-bold text-white shadow-xl shadow-blue-200 transition hover:-translate-y-1 hover:bg-[#4338CA] sm:px-7 sm:text-base"
+                className="rounded-2xl bg-[#08736f] px-6 py-4 text-center text-sm font-bold text-white shadow-xl shadow-teal-200 transition hover:-translate-y-1 hover:bg-[#08736f] sm:px-7 sm:text-base"
               >
                 {t.exploreCourses} {isArabic ? "←" : "→"}
               </Link>
 
               <a
                 href="/teachers"
-                className="rounded-2xl border border-slate-200 bg-white px-6 py-4 text-center text-sm font-bold text-[#172554] transition hover:border-blue-200 hover:bg-blue-50 sm:px-7 sm:text-base"
+                className="rounded-2xl border border-slate-200 bg-white px-6 py-4 text-center text-sm font-bold text-[#123534] transition hover:border-teal-200 hover:bg-teal-50 sm:px-7 sm:text-base"
               >
                 {t.browseTeachers}
               </a>
@@ -365,7 +365,7 @@ const navLinks = [
 
               <button
                 type="submit"
-                className="interactive-button rounded-xl bg-[#172554] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#3730A3] sm:px-7"
+                className="interactive-button rounded-xl bg-[#123534] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#05504d] sm:px-7"
               >
                 {t.search}
               </button>
@@ -392,13 +392,13 @@ const navLinks = [
                 loading="eager"
                 fetchPriority="high"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#172554]/85 via-[#172554]/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#123534]/85 via-[#123534]/10 to-transparent" />
 
               <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-6">
                 <span className="rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md">
                   EduHub ✦
                 </span>
-                <span className="rounded-full bg-[#2DD4BF] px-3 py-2 text-[11px] font-extrabold text-[#172554] shadow-lg sm:text-xs">
+                <span className="rounded-full bg-[#2DD4BF] px-3 py-2 text-[11px] font-extrabold text-[#123534] shadow-lg sm:text-xs">
                   {isArabic ? "ابدأ رحلتك اليوم" : "Start today"}
                 </span>
               </div>
@@ -421,7 +421,7 @@ const navLinks = [
               </div>
             </div>
 
-            <div className="absolute -end-2 top-[34%] hidden h-28 w-24 overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-indigo-900/20 sm:block sm:h-36 sm:w-28">
+            <div className="absolute -end-2 top-[34%] hidden h-28 w-24 overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-teal-900/20 sm:block sm:h-36 sm:w-28">
               <img
                 src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=420&q=80"
                 alt={isArabic ? "طلاب في بيئة تعليمية" : "Students in a learning environment"}
@@ -433,14 +433,14 @@ const navLinks = [
             <div className="absolute -start-3 top-[28%] flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 p-3 shadow-xl shadow-violet-900/10 backdrop-blur sm:-start-8 sm:p-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-xl sm:h-12 sm:w-12 sm:text-2xl">🏆</span>
               <span>
-                <strong className="block text-sm font-black text-[#172554]">{isArabic ? "طموحك يستحق" : "Aim higher"}</strong>
+                <strong className="block text-sm font-black text-[#123534]">{isArabic ? "طموحك يستحق" : "Aim higher"}</strong>
                 <small className="mt-1 block text-[10px] font-semibold text-slate-500 sm:text-xs">{isArabic ? "خطوة جديدة كل يوم" : "A little progress daily"}</small>
               </span>
             </div>
 
             <div className="absolute -end-2 bottom-[18%] flex items-center gap-2 rounded-2xl border border-white/80 bg-white/95 px-3 py-3 shadow-xl shadow-teal-900/10 backdrop-blur sm:-end-6 sm:px-4">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 text-lg">✨</span>
-              <span className="text-xs font-extrabold text-[#172554] sm:text-sm">{isArabic ? "تعلم بطريقتك" : "Learn your way"}</span>
+              <span className="text-xs font-extrabold text-[#123534] sm:text-sm">{isArabic ? "تعلم بطريقتك" : "Learn your way"}</span>
             </div>
           </div>
         </div>
@@ -456,7 +456,7 @@ const navLinks = [
                 title={t.subjectsTitle}
                 description={t.subjectsDescription}
                 className="space-y-0"
-                eyebrowClassName="mb-2 text-sm font-bold text-[#5B4BDB]"
+                eyebrowClassName="mb-2 text-sm font-bold text-[#08736f]"
                 titleClassName="text-[clamp(1.5rem,4vw,2rem)]"
                 descriptionClassName="mt-3 text-sm leading-7 text-slate-500 sm:text-base"
               />
@@ -464,7 +464,7 @@ const navLinks = [
 
             <Link
               href="/subjects"
-              className="shrink-0 text-sm font-bold text-[#5B4BDB] transition hover:text-[#4338CA] sm:text-base"
+              className="shrink-0 text-sm font-bold text-[#08736f] transition hover:text-[#08736f] sm:text-base"
             >
               {t.allSubjects} {isArabic ? "←" : "→"}
             </Link>
@@ -479,13 +479,13 @@ const navLinks = [
               >
                 <span
                   className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-xl sm:mb-4 sm:h-14 sm:w-14 sm:text-2xl ${
-                    index % 2 === 0 ? "bg-blue-50" : "bg-orange-50"
+                    index % 2 === 0 ? "bg-teal-50" : "bg-orange-50"
                   }`}
                 >
                   {subjectIcons[index]}
                 </span>
 
-                <span className="text-sm font-extrabold text-[#172554] transition group-hover:text-[#5B4BDB] sm:text-base">
+                <span className="text-sm font-extrabold text-[#123534] transition group-hover:text-[#08736f] sm:text-base">
                   {subject}
                 </span>
               </Link>
@@ -508,7 +508,7 @@ const navLinks = [
 
             <a
               href="/teachers"
-              className="interactive-button mt-6 inline-flex rounded-xl bg-[#172554] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1E3A5F]"
+              className="interactive-button mt-6 inline-flex rounded-xl bg-[#123534] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#1E3A5F]"
             >
               {t.browseTeachers}
             </a>
@@ -529,7 +529,7 @@ const navLinks = [
             />
             <Link
               href="/courses"
-              className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#5B4BDB] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#4338CA]"
+              className="mt-6 inline-flex items-center justify-center rounded-xl bg-[#08736f] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#08736f]"
             >
               {t.exploreCourses} {isArabic ? "←" : "→"}
             </Link>
@@ -540,20 +540,20 @@ const navLinks = [
       {/* Final CTA */}
       <section
         id="live"
-        className="bg-[#172554] px-4 py-12 text-center text-white sm:px-6 sm:py-16"
+        className="bg-[#123534] px-4 py-12 text-center text-white sm:px-6 sm:py-16"
       >
         <div className="reveal">
           <h2 className="text-[clamp(1.5rem,4vw,2rem)] font-black">
             {t.finalTitle}
           </h2>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-blue-100 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-7 text-teal-100 sm:text-base">
             {t.finalDescription}
           </p>
 
           <a
             href={startHref}
-            className="mt-7 inline-flex rounded-xl bg-white px-7 py-3 font-bold text-[#5B4BDB] transition hover:-translate-y-1"
+            className="mt-7 inline-flex rounded-xl bg-white px-7 py-3 font-bold text-[#08736f] transition hover:-translate-y-1"
           >
             {t.start}
           </a>

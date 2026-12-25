@@ -135,7 +135,7 @@ export default async function AdminPage({
 
   return (
     <>
-    <div className="border-b bg-white px-6 py-3 text-right"><Link href="/admin/reviews" className="text-sm font-bold text-indigo-700">Course review moderation →</Link></div>
+    <div className="border-b bg-white px-6 py-3 text-right"><Link href="/admin/reviews" className="text-sm font-bold text-teal-800">Course review moderation →</Link></div>
     <AdminContent
       initialTab={initialTab}
       stats={{

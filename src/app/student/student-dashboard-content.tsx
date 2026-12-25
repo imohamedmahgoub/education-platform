@@ -237,7 +237,7 @@ export default function StudentDashboardContent({
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <LanguageSwitcher compact />
-            <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#172554] shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+            <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
               {unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}</span>}
             </Link>
@@ -251,7 +251,7 @@ export default function StudentDashboardContent({
       </header>
 
       <Container className="pt-6 sm:pt-9">
-        <section className="student-v2-hero dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#172554] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
+        <section className="student-v2-hero dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#123534] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[42px] border-white/[0.04]" />
           <div className="pointer-events-none absolute -bottom-36 left-[38%] h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
           <div className="relative flex flex-col justify-between gap-8 md:flex-row md:items-center">

@@ -50,12 +50,12 @@ export default function AdminHomeContent(props: Props) {
 
   const stats = [
     { label: t("الطلاب", "Students"), value: props.students, icon: "♙", color: "bg-violet-50 text-violet-700" },
-    { label: t("المدرسون", "Teachers"), value: props.teachers, icon: "♧", color: "bg-blue-50 text-blue-700" },
+    { label: t("المدرسون", "Teachers"), value: props.teachers, icon: "♧", color: "bg-teal-50 text-teal-800" },
     { label: t("طلبات قيد المراجعة", "Pending applications"), value: props.pendingTeachers, icon: "◷", color: "bg-amber-50 text-amber-700" },
     { label: t("الكورسات", "Courses"), value: props.courses, icon: "▣", color: "bg-teal-50 text-teal-700" },
     { label: t("الكورسات المنشورة", "Published courses"), value: props.publishedCourses, icon: "✓", color: "bg-emerald-50 text-emerald-700" },
     { label: t("المواد الدراسية", "Subjects"), value: props.subjects, icon: "▤", color: "bg-orange-50 text-orange-700" },
-    { label: t("المحاضرات المباشرة", "Live sessions"), value: props.sessions, icon: "◉", color: "bg-indigo-50 text-indigo-700" },
+    { label: t("المحاضرات المباشرة", "Live sessions"), value: props.sessions, icon: "◉", color: "bg-teal-50 text-teal-800" },
   ];
 
   const shortcuts = [
@@ -67,7 +67,7 @@ export default function AdminHomeContent(props: Props) {
 
   return (
     <main dir={ar ? "rtl" : "ltr"} className="min-h-screen bg-[#F4F7FB] text-slate-800">
-      <header className="border-b border-slate-200 bg-[#14213D] text-white">
+      <header className="border-b border-slate-200 bg-[#123534] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div>
             <p className="text-xs font-bold tracking-[0.2em] text-teal-300">EDUHUB · ADMIN</p>
@@ -82,7 +82,7 @@ export default function AdminHomeContent(props: Props) {
       </header>
 
       <div className="mx-auto max-w-7xl px-5 py-9 sm:px-8 sm:py-12">
-        <section className="rounded-3xl bg-gradient-to-br from-[#14213D] to-[#203B5B] p-7 text-white shadow-xl sm:p-10">
+        <section className="rounded-3xl bg-gradient-to-br from-[#123534] to-[#203B5B] p-7 text-white shadow-xl sm:p-10">
           <p className="text-sm font-semibold text-teal-300">{t("مرحبًا بعودتك", "Welcome back")}</p>
           <h2 className="mt-2 text-3xl font-black sm:text-4xl">{props.name}</h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-300">
@@ -103,7 +103,7 @@ export default function AdminHomeContent(props: Props) {
               <div key={item.label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl ${item.color}`}>{item.icon}</span>
-                  <span className="text-3xl font-black tabular-nums text-[#14213D]">{item.value}</span>
+                  <span className="text-3xl font-black tabular-nums text-[#123534]">{item.value}</span>
                 </div>
                 <p className="mt-4 text-sm font-bold text-slate-500">{item.label}</p>
               </div>
@@ -120,7 +120,7 @@ export default function AdminHomeContent(props: Props) {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="font-black text-[#14213D]">{t("توزيع الحسابات", "Account distribution")}</h3>
+              <h3 className="font-black text-[#123534]">{t("توزيع الحسابات", "Account distribution")}</h3>
               <p className="mt-1 text-xs text-slate-400">{t("حسب نوع الحساب", "By account type")}</p>
               <div className="mt-6 space-y-5">
                 {accountDistribution.map(item => {
@@ -130,7 +130,7 @@ export default function AdminHomeContent(props: Props) {
                     <div key={item.label}>
                       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                         <span className="flex items-center gap-2 font-bold text-slate-600"><span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />{item.label}</span>
-                        <span className="font-black tabular-nums text-[#14213D]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
+                        <span className="font-black tabular-nums text-[#123534]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
                       </div>
                       <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                         <div className={`h-full rounded-full ${item.color}`} style={{ width: `${percent}%` }} />
@@ -142,7 +142,7 @@ export default function AdminHomeContent(props: Props) {
             </article>
 
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="font-black text-[#14213D]">{t("حالات طلبات المدرسين", "Teacher application status")}</h3>
+              <h3 className="font-black text-[#123534]">{t("حالات طلبات المدرسين", "Teacher application status")}</h3>
               <p className="mt-1 text-xs text-slate-400">{t("توزيع جميع طلبات الانضمام", "Breakdown of teacher applications")}</p>
               <div className="mt-6 space-y-5">
                 {teacherStatuses.map(item => {
@@ -152,7 +152,7 @@ export default function AdminHomeContent(props: Props) {
                     <div key={item.label}>
                       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                         <span className="font-bold text-slate-600">{item.label}</span>
-                        <span className="font-black tabular-nums text-[#14213D]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
+                        <span className="font-black tabular-nums text-[#123534]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
                       </div>
                       <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                         <div className={`h-full rounded-full ${item.color}`} style={{ width: `${percent}%` }} />
@@ -165,7 +165,7 @@ export default function AdminHomeContent(props: Props) {
             </article>
 
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="font-black text-[#14213D]">{t("حالة الكورسات", "Course publication status")}</h3>
+              <h3 className="font-black text-[#123534]">{t("حالة الكورسات", "Course publication status")}</h3>
               <p className="mt-1 text-xs text-slate-400">{t("مقارنة الكورسات المنشورة وغير المنشورة", "Published versus unpublished courses")}</p>
               <div className="mt-6 space-y-5">
                 {courseStatuses.map(item => {
@@ -174,7 +174,7 @@ export default function AdminHomeContent(props: Props) {
                     <div key={item.label}>
                       <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                         <span className="flex items-center gap-2 font-bold text-slate-600"><span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />{item.label}</span>
-                        <span className="font-black tabular-nums text-[#14213D]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
+                        <span className="font-black tabular-nums text-[#123534]">{item.value.toLocaleString()} <span className="text-xs font-medium text-slate-400">({percent.toFixed(1)}%)</span></span>
                       </div>
                       <div className="h-3 overflow-hidden rounded-full bg-slate-100">
                         <div className={`h-full rounded-full ${item.color}`} style={{ width: `${percent}%` }} />
@@ -187,11 +187,11 @@ export default function AdminHomeContent(props: Props) {
             </article>
 
             <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-              <h3 className="font-black text-[#14213D]">{t("نمو التسجيلات", "Registration growth")}</h3>
+              <h3 className="font-black text-[#123534]">{t("نمو التسجيلات", "Registration growth")}</h3>
               <p className="mt-1 text-xs text-slate-400">{t("عدد الحسابات الجديدة خلال آخر 6 شهور", "New accounts over the last 6 months")}</p>
               <div className="mt-5 flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-400">{t("أحدث شهر", "Latest month")}</span>
-                <span className="text-2xl font-black tabular-nums text-[#14213D]">{(props.monthlyRegistrations[props.monthlyRegistrations.length - 1]?.count ?? 0).toLocaleString()}</span>
+                <span className="text-2xl font-black tabular-nums text-[#123534]">{(props.monthlyRegistrations[props.monthlyRegistrations.length - 1]?.count ?? 0).toLocaleString()}</span>
               </div>
               <svg viewBox="0 0 600 175" role="img" aria-label={t("رسم بياني لنمو التسجيلات", "Registration growth chart")} className="mt-3 h-40 w-full overflow-visible">
                 {[33, 89, 145].map(y => <line key={y} x1="25" x2="575" y1={y} y2={y} stroke="#E2E8F0" strokeDasharray="4 6" />)}
@@ -218,7 +218,7 @@ export default function AdminHomeContent(props: Props) {
               <Link key={item.title} href={item.href} className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-md">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E7F7F6] text-2xl font-bold text-teal-700">{item.icon}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-black text-[#14213D]">{item.title}</span>
+                  <span className="block font-black text-[#123534]">{item.title}</span>
                   <span className="mt-1 block text-sm leading-6 text-slate-500">{item.description}</span>
                 </span>
                 <span className="text-xl text-slate-300 transition group-hover:text-teal-600">←</span>
