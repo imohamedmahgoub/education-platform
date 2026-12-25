@@ -10,7 +10,7 @@ export const instant = false;
 export default async function NotificationsPage() {
   const user = await requireAuth("/login?redirectTo=%2Fnotifications");
   const notifications = await prisma.notification.findMany({
-    where: { userId: user.id },
+    where: { userId: user.id, type: { not: "MESSAGE" } },
     orderBy: { createdAt: "desc" },
     take: 50,
     select: {
