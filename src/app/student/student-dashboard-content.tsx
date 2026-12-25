@@ -234,7 +234,6 @@ export default function StudentDashboardContent({
             <Link href="/messages" className="hover:text-secondary">{isArabic ? "الرسائل" : "Messages"}</Link>
           </nav>
           <div className="flex items-center gap-2">
-            <Link href="/messages" aria-label={isArabic ? "الرسائل" : "Messages"} title={isArabic ? "الرسائل" : "Messages"} className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-teal-800 shadow-sm transition hover:border-teal-200 hover:bg-teal-50">✉</Link>
             <LanguageSwitcher compact />
             <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
