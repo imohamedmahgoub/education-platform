@@ -2,43 +2,112 @@
 @import "tailwindcss";
 
 :root {
-  /* EduHub brand foundation: shared by every public and authenticated experience. */
-  --eduhub-primary: #4338CA;
-  --eduhub-primary-hover: #3730A3;
-  --eduhub-secondary: #0FBAA6;
-  --eduhub-accent: #FF8A65;
-  --eduhub-ink: #172554;
-  --eduhub-background: #FAFAFF;
+  color-scheme: light;
+  /* EduHub Hybrid Design System — shared brand and semantic tokens. */
+  --eduhub-primary: #244B78;
+  --eduhub-primary-hover: #1B3B61;
+  --eduhub-secondary: #45C6B3;
+  --eduhub-accent: #A99AF7;
+  --eduhub-ink: #142B45;
+  --eduhub-background: #F3F6FC;
   --eduhub-surface: #FFFFFF;
-  --eduhub-surface-muted: #F3F1FF;
-  --eduhub-border: #E7E5F4;
-  --eduhub-focus: rgba(15, 186, 166, 0.18);
+  --eduhub-surface-muted: #EAF0F8;
+  --eduhub-border: #DCE5F0;
+  --eduhub-focus: rgba(69, 198, 179, 0.22);
+  --eduhub-text-secondary: #63758B;
+  --eduhub-text-muted: #8A9AAF;
+  --eduhub-shadow-soft: 0 10px 30px rgba(28, 55, 88, 0.07);
+  --eduhub-shadow-raised: 0 18px 42px rgba(28, 55, 88, 0.12);
 
-  /* Backwards-compatible aliases for existing Tailwind utilities. */
+  /* Backwards-compatible aliases used by existing Tailwind classes. */
   --color-primary: var(--eduhub-primary);
-  --color-primary-light: #5B4BDB;
+  --color-primary-light: var(--eduhub-primary-hover);
   --color-secondary: var(--eduhub-secondary);
   --color-accent: var(--eduhub-accent);
   --background: var(--eduhub-background);
   --surface: var(--eduhub-surface);
   --surface-secondary: var(--eduhub-surface-muted);
   --foreground: var(--eduhub-ink);
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
+  --text-secondary: var(--eduhub-text-secondary);
+  --text-muted: var(--eduhub-text-muted);
   --border: var(--eduhub-border);
-  --success: #16A34A;
-  --danger: #DC2626;
-  --warning: #D97706;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1rem;
-  --radius-xl: 1.25rem;
-
-  /* Role-specific accents are decorative only; brand actions stay consistent. */
-  --role-visual-highlight: var(--eduhub-accent);
-  --role-visual-soft: #FFF1EC;
+  --success: #16A675;
+  --danger: #D94D65;
+  --warning: #D99736;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --role-visual-highlight: #A99AF7;
+  --role-visual-soft: #F0EDFF;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --eduhub-primary: #8AB7F0;
+  --eduhub-primary-hover: #A7CBF6;
+  --eduhub-secondary: #58D7C2;
+  --eduhub-accent: #B8A9FF;
+  --eduhub-ink: #E8F0FA;
+  --eduhub-background: #0B1422;
+  --eduhub-surface: #142237;
+  --eduhub-surface-muted: #1B2C43;
+  --eduhub-border: #2A3D56;
+  --eduhub-focus: rgba(88, 215, 194, 0.2);
+  --eduhub-text-secondary: #B0C0D3;
+  --eduhub-text-muted: #8295AC;
+  --eduhub-shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.2);
+  --eduhub-shadow-raised: 0 18px 42px rgba(0, 0, 0, 0.3);
+  --success: #55D6A5;
+  --danger: #FF8294;
+  --warning: #F2BD69;
+  --role-visual-soft: #292748;
+}
+
+[data-role-theme="student"] {
+  --role-visual-highlight: #E69A83;
+  --role-visual-soft: #FFF0EB;
+}
+
+[data-role-theme="teacher"] {
+  --role-visual-highlight: #45C6B3;
+  --role-visual-soft: #E6FAF6;
+}
+
+[data-role-theme="admin"] {
+  --role-visual-highlight: #A99AF7;
+  --role-visual-soft: #F0EDFF;
+}
+
+html[data-theme="dark"] [data-role-theme="student"] {
+  --role-visual-soft: #3B2B31;
+}
+
+html[data-theme="dark"] [data-role-theme="teacher"] {
+  --role-visual-soft: #193B3B;
+}
+
+html[data-theme="dark"] [data-role-theme="admin"] {
+  --role-visual-soft: #292748;
+}
+
+.role-visual-surface { background: var(--role-visual-soft); }
+.role-visual-highlight { color: var(--role-visual-highlight); }
+
+@theme inline {
+  --color-background: var(--eduhub-background);
+  --color-foreground: var(--eduhub-ink);
+  --color-primary: var(--eduhub-primary);
+  --color-primary-light: var(--eduhub-primary-hover);
+  --color-secondary: var(--eduhub-secondary);
+  --color-accent: var(--eduhub-accent);
+  --color-surface: var(--eduhub-surface);
+  --color-surface-secondary: var(--eduhub-surface-muted);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--eduhub-border);
+  --font-sans: var(--font-cairo);
+}
 [data-role-theme="student"] {
   --role-visual-highlight: #FF8A65;
   --role-visual-soft: #FFF1EC;
