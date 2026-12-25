@@ -1745,3 +1745,157 @@ html[data-theme="dark"] .subject-card:hover {
   border-color: #45617F;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.22);
 }
+
+
+/* Student dashboard v2 — complete role-specific visual refresh */
+.eduhub-student-v2 {
+  --student-ink: #172554;
+  --student-muted: #718096;
+  --student-line: #E7EAF2;
+  --student-panel: #FFFFFF;
+  --student-canvas: #F5F7FC;
+  --student-violet: #6558D3;
+  --student-teal: #13B8A6;
+  background: var(--student-canvas);
+  color: var(--student-ink);
+}
+.eduhub-student-v2 .student-v2-topbar {
+  border-color: var(--student-line);
+  background: color-mix(in srgb, var(--student-panel) 88%, transparent);
+  box-shadow: 0 5px 24px rgba(25, 39, 78, .035);
+}
+.eduhub-student-v2 .student-v2-topbar-inner {
+  width: min(100% - 40px, 1440px);
+  margin-inline: auto;
+}
+.eduhub-student-v2 .student-v2-hero {
+  min-height: 270px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 82% 12%, rgba(116, 101, 226, .45), transparent 36%),
+    radial-gradient(ellipse at 12% 100%, rgba(19, 184, 166, .28), transparent 42%),
+    linear-gradient(118deg, #111D43 0%, #202B62 56%, #174E62 100%);
+  box-shadow: 0 24px 55px rgba(24, 35, 83, .18);
+}
+.eduhub-student-v2 .student-v2-hero h1 { letter-spacing: -.04em; }
+.eduhub-student-v2 .student-v2-hero a {
+  border-radius: 14px;
+  background: linear-gradient(110deg, #19BBAA, #0E9F9A);
+  box-shadow: 0 10px 24px rgba(15, 186, 166, .24);
+}
+.eduhub-student-v2 .student-v2-stats > a > div {
+  border: 1px solid var(--student-line);
+  border-radius: 20px;
+  background: var(--student-panel);
+  box-shadow: 0 8px 26px rgba(29, 43, 84, .045);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.eduhub-student-v2 .student-v2-stats > a:hover > div {
+  transform: translateY(-4px);
+  border-color: rgba(101, 88, 211, .28);
+  box-shadow: 0 16px 34px rgba(29, 43, 84, .09);
+}
+.eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #EEEDFF, #E3F8F5);
+}
+.eduhub-student-v2 .student-v2-section > div > div h2,
+.eduhub-student-v2 .student-v2-aside h2,
+.eduhub-student-v2 .student-v2-subjects h2 {
+  letter-spacing: -.035em;
+}
+.eduhub-student-v2 .student-v2-section a > div,
+.eduhub-student-v2 .student-v2-aside > section > div,
+.eduhub-student-v2 .student-v2-subjects a > div {
+  border-color: var(--student-line);
+  background-color: var(--student-panel);
+  box-shadow: 0 7px 25px rgba(29, 43, 84, .045);
+}
+.eduhub-student-v2 .student-v2-section a > div {
+  border-radius: 22px;
+}
+.eduhub-student-v2 .student-v2-section a:hover > div,
+.eduhub-student-v2 .student-v2-subjects a:hover > div {
+  border-color: rgba(101, 88, 211, .3);
+}
+.eduhub-student-v2 .student-v2-aside section > div > div {
+  border-color: var(--student-line);
+}
+.eduhub-student-v2 .student-v2-aside [role="link"] {
+  border-radius: 18px;
+}
+.eduhub-student-v2 .student-v2-subjects a > div {
+  border-radius: 18px;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.eduhub-student-v2 .student-v2-subjects a:hover > div {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(29, 43, 84, .08);
+}
+.eduhub-student-v2 .student-v2-subjects > div.mb-5 > div > div {
+  border: 1px solid var(--student-line);
+  border-radius: 15px;
+  background: var(--student-panel);
+}
+.eduhub-student-v2 .student-v2-section [role="progressbar"] {
+  height: 9px;
+  border-radius: 99px;
+  background: #E9ECF5;
+}
+.eduhub-student-v2 .student-v2-section [role="progressbar"] > div {
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6558D3, #16B7A7);
+}
+[data-theme="dark"] .eduhub-student-v2 {
+  --student-ink: #E9EEFF;
+  --student-muted: #A5B0C7;
+  --student-line: #2B3650;
+  --student-panel: #182238;
+  --student-canvas: #0D1526;
+  color: var(--student-ink);
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-topbar {
+  background: rgba(18, 29, 49, .9);
+}
+[data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-section a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-aside > section > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-subjects a > div,
+[data-theme="dark"] .eduhub-student-v2 .student-v2-subjects > div.mb-5 > div > div {
+  background-color: var(--student-panel);
+  border-color: var(--student-line);
+}
+[data-theme="dark"] .eduhub-student-v2 .text-slate-500 { color: #A5B0C7; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-400 { color: #8391AA; }
+[data-theme="dark"] .eduhub-student-v2 .text-slate-600 { color: #C0C9D9; }
+[data-theme="dark"] .eduhub-student-v2 .border-slate-100,
+[data-theme="dark"] .eduhub-student-v2 .border-slate-200 { border-color: var(--student-line); }
+[data-theme="dark"] .eduhub-student-v2 .bg-slate-50\/70,
+[data-theme="dark"] .eduhub-student-v2 .bg-slate-50 { background-color: #202D45; }
+[data-theme="dark"] .eduhub-student-v2 .bg-white { background-color: var(--student-panel); }
+[data-theme="dark"] .eduhub-student-v2 .bg-\[\#F0F5FA\],
+[data-theme="dark"] .eduhub-student-v2 .bg-\[\#EEF3F9\] { background-color: #25334D; }
+[data-theme="dark"] .eduhub-student-v2 .student-v2-stats > a > div > div:first-child {
+  background: linear-gradient(145deg, #302D5A, #174A4B);
+}
+@media (max-width: 767px) {
+  .eduhub-student-v2 .student-v2-topbar-inner {
+    width: min(100% - 28px, 1440px);
+    min-height: 68px;
+  }
+  .eduhub-student-v2 .student-v2-hero {
+    min-height: auto;
+    border-radius: 23px;
+  }
+  .eduhub-student-v2 .student-v2-content-grid {
+    margin-top: 34px;
+    gap: 34px;
+  }
+  .eduhub-student-v2 .student-v2-stats > a > div {
+    min-height: 116px;
+    padding: 13px;
+  }
+}
