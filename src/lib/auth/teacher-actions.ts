@@ -11,7 +11,8 @@ import {
 import { createSession } from "./session";
 
 export type TeacherRegisterState = {
-  error?: "name" | "identifier" | "password" | "bio" | "qualification" | "experience" | "subjects" | "taken";
+  error?: "name" | "email" | "phone" | "password" | "bio" | "qualification" | "experience" | "subjects" | "taken";
+  values?: { name?: string; email?: string; phone?: string; qualification?: string; experienceYears?: string; bio?: string; subjectIds?: string[] };
 };
 
 function isUniqueViolation(error: unknown) {
@@ -28,29 +29,33 @@ export async function teacherRegisterAction(
   formData: FormData
 ): Promise<TeacherRegisterState> {
   const name = String(formData.get("name") ?? "").trim();
-  const rawIdentifier = String(formData.get("identifier") ?? "");
+  const rawEmail = String(formData.get("email") ?? "");
+  const rawPhone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const bio = String(formData.get("bio") ?? "").trim();
   const qualification = String(formData.get("qualification") ?? "").trim();
   const experienceValue = String(formData.get("experienceYears") ?? "");
   const experienceYears = Number(experienceValue);
   const subjectIds = [...new Set(formData.getAll("subjectIds").map(String))];
+  const values = { name, email: rawEmail, phone: rawPhone, qualification, experienceYears: experienceValue, bio, subjectIds };
 
-  if (name.length < 2 || name.length > 80) return { error: "name" };
+  if (name.length < 2 || name.length > 80) return { error: "name", values };
 
-  const identifier = parseIdentifier(rawIdentifier);
-  if (!identifier) return { error: "identifier" };
+  const emailIdentifier = parseIdentifier(rawEmail);
+  const phoneIdentifier = parseIdentifier(rawPhone);
+  if (!emailIdentifier || emailIdentifier.kind !== "email") return { error: "email", values };
+  if (!phoneIdentifier || phoneIdentifier.kind !== "phone") return { error: "phone", values };
 
   if (
     password.length < PASSWORD_MIN_LENGTH ||
     password.length > PASSWORD_MAX_LENGTH
   ) {
-    return { error: "password" };
+    return { error: "password", values };
   }
 
-  if (bio.length < 20 || bio.length > 1000) return { error: "bio" };
+  if (bio.length < 20 || bio.length > 1000) return { error: "bio", values };
   if (qualification.length < 2 || qualification.length > 150) {
-    return { error: "qualification" };
+    return { error: "qualification", values };
   }
 
   if (
@@ -59,15 +64,15 @@ export async function teacherRegisterAction(
     experienceYears < 0 ||
     experienceYears > 60
   ) {
-    return { error: "experience" };
+    return { error: "experience", values };
   }
 
   if (subjectIds.length === 0 || subjectIds.length > 10) {
-    return { error: "subjects" };
+    return { error: "subjects", values };
   }
 
   const subjects = await prisma.subject.findMany({
-    where: { id: { in: subjectIds } },
+    where: { id: { in: subjectIds }, curriculum: { some: { category: "MAIN" } } },
     select: { id: true },
   });
 
@@ -81,9 +86,8 @@ export async function teacherRegisterAction(
         name,
         passwordHash,
         role: "TEACHER",
-        ...(identifier.kind === "email"
-          ? { email: identifier.value }
-          : { phone: identifier.value }),
+        email: emailIdentifier.value,
+        phone: phoneIdentifier.value,
         teacherProfile: {
           create: {
             bio,
