@@ -41,7 +41,7 @@ async function HomePageContent() {
       prisma.user.count({ where: { role: "ADMIN" } }),
       prisma.course.count(),
       prisma.course.count({ where: { isPublished: true } }),
-      prisma.subject.count(),
+      prisma.subject.count({ where: { curriculum: { some: { category: "MAIN" } } } }),
       prisma.liveSession.count(),
       prisma.user.findMany({
         where: { createdAt: { gte: chartStart } },
