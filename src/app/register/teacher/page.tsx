@@ -12,6 +12,7 @@ export default async function TeacherRegisterPage() {
   if (await getCurrentUser()) redirect("/");
 
   const subjects = await prisma.subject.findMany({
+    where: { curriculum: { some: { category: "MAIN" } } },
     select: {
       id: true,
       nameAr: true,
