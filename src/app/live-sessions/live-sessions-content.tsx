@@ -15,7 +15,6 @@ type LiveSession = {
   durationMinutes: number;
   isLive: boolean;
   isEnrolled: boolean;
-  meetingUrl: string | null;
 };
 
 type Props = { sessions: LiveSession[] };
@@ -34,7 +33,7 @@ const translations = {
     course: "الكورس",
     teacher: "المدرس",
     duration: "دقيقة",
-    join: "انضم للمحاضرة",
+    openSession: "افتح صفحة المحاضرة",
     enrolled: "أنت مشترك في الكورس",
     notEnrolled: "اشترك في الكورس عشان تقدر تنضم للمحاضرة",
     viewCourse: "عرض الكورس",
@@ -53,7 +52,7 @@ const translations = {
     course: "Course",
     teacher: "Teacher",
     duration: "minutes",
-    join: "Join class",
+    openSession: "Open class page",
     enrolled: "You are enrolled in this course",
     notEnrolled: "Enroll in the course to join this class",
     viewCourse: "View course",
@@ -172,11 +171,7 @@ export default function LiveSessionsContent({ sessions }: Props) {
                     <p>{session.durationMinutes} {t.duration}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5 mt-5">
-                    {session.meetingUrl && getLiveSessionEndAt(session) > Date.now() ? (
-                      <a href={session.meetingUrl} onClick={(event) => { if (getLiveSessionEndAt(session) <= Date.now()) { event.preventDefault(); setCurrentTime(Date.now()); } }} target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.join}</a>
-                    ) : (
-                      <span className="text-xs font-semibold text-slate-400">{session.isEnrolled ? t.enrolled : t.notEnrolled}</span>
-                    )}
+                    <Link href={"/live-sessions/" + session.id} className="pointer-events-auto relative z-20 inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.openSession}</Link>
                     <Link href={`/courses/${session.courseId}`} className="pointer-events-auto relative z-20 inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#123534] transition hover:border-teal-200 hover:bg-teal-50">{t.viewCourse}</Link>
                   </div>
                   </div>
