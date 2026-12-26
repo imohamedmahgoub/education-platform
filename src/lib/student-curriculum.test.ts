@@ -96,6 +96,8 @@ describe("getEligibleCurriculumItems", () => {
         system: "baccalaureate",
       }),
       makeCurriculumItem({ slug: "wrong-track", track: "literary" }),
+      makeCurriculumItem({ slug: "pass-subject", category: "pass" }),
+      makeCurriculumItem({ slug: "activity-subject", category: "activity" }),
     ];
 
     assert.deepEqual(
