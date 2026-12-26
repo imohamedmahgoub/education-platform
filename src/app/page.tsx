@@ -263,7 +263,6 @@ async function HomePageContent() {
         ar: subject.ar,
         en: subject.en,
         icon: subject.icon,
-        category: subject.category,
       }))}
       courses={availableCourses.map((course) => ({
         id: course.id,
