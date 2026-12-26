@@ -36,7 +36,9 @@ export function getEligibleCurriculumItems(
       item.track === "all" ||
       (effectiveTrack !== null && item.track === effectiveTrack);
 
-    return matchesStage && matchesGrade && matchesSystem && matchesTrack;
+    const matchesCategory = item.category === "main";
+
+    return matchesCategory && matchesStage && matchesGrade && matchesSystem && matchesTrack;
   });
 }
 
