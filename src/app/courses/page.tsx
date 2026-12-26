@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
-import { getEligibleSubjectSlugs } from "@/lib/student-curriculum";
+import { getEligibleCurriculumItems } from "@/lib/student-curriculum";
 import { COURSE_ENROLLMENT_MODE } from "@/lib/courses/config";
 import CoursesContent from "./courses-content";
 
@@ -23,6 +23,8 @@ export default async function CoursesPage({
   let studentStage: "PREPARATORY" | "SECONDARY" | null = null;
   let studentGrade: number | null = null;
   let eligibleSubjectSlugs: string[] = [];
+  // The student's curriculum names (some differ per grade), keyed by slug
+  let curriculumNames = new Map<string, { ar: string; en: string }>();
 
   if (user.role === "STUDENT") {
     const profile = await prisma.studentProfile.findUnique({
@@ -41,7 +43,9 @@ export default async function CoursesPage({
 
     studentStage = profile.stage;
     studentGrade = profile.grade;
-    eligibleSubjectSlugs = getEligibleSubjectSlugs(profile, await getCurriculum());
+    const items = getEligibleCurriculumItems(profile, await getCurriculum());
+    eligibleSubjectSlugs = items.map((item) => item.slug);
+    curriculumNames = new Map(items.map((item) => [item.slug, { ar: item.ar, en: item.en }]));
   }
 
   const courseRecords = await prisma.course.findMany({
@@ -107,16 +111,33 @@ export default async function CoursesPage({
   });
   const ratingsById = new Map(ratings.map((r) => [r.courseId, r]));
 
-  const subjectsBySlug = new Map(
-    courseRecords.map((course) => [
-      course.subject.slug,
-      {
-        value: course.subject.slug,
-        ar: course.subject.nameAr,
-        en: course.subject.nameEn,
+  // Every subject, whether or not it has teachers or courses yet
+  const subjectRecords = await prisma.subject.findMany({
+    where: user.role === "STUDENT" ? { slug: { in: eligibleSubjectSlugs } } : {},
+    select: {
+      slug: true,
+      nameAr: true,
+      nameEn: true,
+      icon: true,
+      _count: {
+        select: {
+          teachers: {
+            where: { applicationStatus: "APPROVED", user: { isActive: true } },
+          },
+        },
       },
-    ]),
-  );
+    },
+  });
+
+  const subjects = subjectRecords
+    .map((subject) => ({
+      value: subject.slug,
+      ar: curriculumNames.get(subject.slug)?.ar ?? subject.nameAr,
+      en: curriculumNames.get(subject.slug)?.en ?? subject.nameEn,
+      icon: subject.icon,
+      teacherCount: subject._count.teachers,
+    }))
+    .sort((a, b) => a.ar.localeCompare(b.ar, "ar"));
 
   return (
     <CoursesContent
@@ -142,9 +163,7 @@ export default async function CoursesPage({
             ? course.enrollments.length > 0
             : false,
       }))}
-      subjects={Array.from(subjectsBySlug.values()).sort((a, b) =>
-        a.ar.localeCompare(b.ar, "ar"),
-      )}
+      subjects={subjects}
       viewerRole={user.role}
       enrollmentMode={COURSE_ENROLLMENT_MODE}
       studentStage={studentStage?.toLowerCase() ?? null}

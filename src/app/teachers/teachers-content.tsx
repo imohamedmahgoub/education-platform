@@ -15,17 +15,24 @@ type SubjectOption = {
 type Teacher = {
   id: string;
   name: string;
+  bio: string;
+  avatarUrl: string | null;
+  qualification: string;
+  experienceYears: number | null;
+  courseCount: number;
   subjects: { slug: string; ar: string; en: string }[];
 };
 
 type TeachersPageProps = {
   teachers: Teacher[];
   subjects: SubjectOption[];
+  isStudent: boolean;
 };
 
 export default function TeachersPage({
   teachers,
   subjects,
+  isStudent,
 }: TeachersPageProps) {
   const subjectOptions = [
     { value: "all", ar: "كل المواد", en: "All Subjects" },
@@ -37,14 +44,16 @@ export default function TeachersPage({
 
   const isArabic = language === "ar";
   const t = useTranslations("teachers");
+  const homeHref = isStudent ? "/student" : "/";
+  const homeLabel = isStudent ? (isArabic ? "لوحة الطالب" : "Student Dashboard") : t.home;
 
   const filteredTeachers = useMemo(() => {
     const term = search.trim().toLowerCase();
 
     return teachers.filter((teacher) => {
       const name = teacher.name.toLowerCase();
-      const teacherSubjects = teacher.subjects.map(
-        (subject) => subject[language].toLowerCase(),
+      const teacherSubjects = teacher.subjects.map((subject) =>
+        `${subject.ar} ${subject.en}`.toLowerCase(),
       );
 
       return (
@@ -55,7 +64,7 @@ export default function TeachersPage({
           teacher.subjects.some((subject) => subject.slug === selectedSubject))
       );
     });
-  }, [language, search, selectedSubject, teachers]);
+  }, [search, selectedSubject, teachers]);
 
   const hasFilters =
     search.trim() !== "" || selectedSubject !== "all";
@@ -80,10 +89,10 @@ export default function TeachersPage({
 
           <div className="flex h-full items-center gap-4 sm:gap-6">
             <Link
-              href="/"
-              className="hidden text-sm font-bold text-slate-600 transition hover:text-[#08736f] sm:inline-flex"
+              href={homeHref}
+              className="text-sm font-bold text-slate-600 transition hover:text-[#08736f]"
             >
-              {t.home}
+              {homeLabel}
             </Link>
 
             <button
@@ -186,16 +195,62 @@ export default function TeachersPage({
             {filteredTeachers.map((teacher) => (
               <article
                 key={teacher.id}
-                className="flex h-full min-h-[250px] flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
               >
-                <h3 className="text-lg font-black">
-                  {teacher.name}
-                </h3>
-                <p className="mt-2 text-sm font-bold text-[#00A6A6]">
-                  {teacher.subjects
-                    .map((subject) => subject[language])
-                    .join(isArabic ? "، " : ", ")}
+                <div className="flex items-center gap-4">
+                  {teacher.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={teacher.avatarUrl}
+                      alt={teacher.name}
+                      className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-2xl font-black text-teal-700">
+                      {teacher.name.trim().charAt(0)}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="break-words text-lg font-black">{teacher.name}</h3>
+                    {teacher.experienceYears !== null && (
+                      <p className="mt-1 text-xs font-semibold text-slate-500">
+                        {isArabic
+                          ? `سنوات الخبرة: ${teacher.experienceYears}`
+                          : `Years of experience: ${teacher.experienceYears}`}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {teacher.subjects.map((subject) => (
+                    <span key={subject.slug} className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+                      {subject[language]}
+                    </span>
+                  ))}
+                </div>
+
+                {teacher.qualification && (
+                  <p className="mt-3 text-sm font-bold text-slate-600">🎓 {teacher.qualification}</p>
+                )}
+                <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-slate-500">
+                  {teacher.bio || (isArabic ? "مدرس معتمد على EduHub" : "Approved EduHub teacher")}
                 </p>
+
+                <div className="mt-5 border-t border-slate-100 pt-4">
+                  {teacher.courseCount > 0 ? (
+                    <Link
+                      href={`/courses?search=${encodeURIComponent(teacher.name)}`}
+                      className="flex min-h-12 items-center justify-center rounded-xl bg-[#08736f] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-teal-800"
+                    >
+                      {isArabic ? `عرض الكورسات (${teacher.courseCount})` : `View courses (${teacher.courseCount})`}
+                    </Link>
+                  ) : (
+                    <p className="flex min-h-12 items-center justify-center text-center text-sm font-bold text-slate-400">
+                      {isArabic ? "لسه مفيش كورسات منشورة" : "No published courses yet"}
+                    </p>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -233,10 +288,10 @@ export default function TeachersPage({
         {/* Back */}
         <div className="mt-10 flex justify-center">
           <Link
-            href="/"
+            href={homeHref}
             className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-7 text-sm font-bold text-[#123534] transition hover:border-[#00A6A6] hover:text-[#008F8F]"
           >
-            {t.back}
+            {isStudent ? (isArabic ? "العودة إلى لوحة الطالب" : "Back to Student Dashboard") : t.back}
           </Link>
         </div>
       </section>

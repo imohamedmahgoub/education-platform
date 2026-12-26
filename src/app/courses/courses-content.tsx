@@ -12,6 +12,8 @@ type SubjectOption = {
   value: string;
   ar: string;
   en: string;
+  icon: string;
+  teacherCount: number;
 };
 
 type Course = {
@@ -88,6 +90,19 @@ export default function CoursesPage({
   }, [courses, language, search, selectedSubject]);
 
   const hasFilters = search.trim() !== "" || selectedSubject !== "all";
+
+  // Subjects that still have no published course get their own card
+  const emptySubjects = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    const withCourses = new Set(courses.map((course) => course.subject));
+
+    return subjects.filter(
+      (subject) =>
+        !withCourses.has(subject.value) &&
+        (!term || subject[language].toLowerCase().includes(term)) &&
+        (selectedSubject === "all" || subject.value === selectedSubject),
+    );
+  }, [courses, subjects, language, search, selectedSubject]);
 
   const resetFilters = () => {
     setSearch("");
@@ -242,7 +257,7 @@ export default function CoursesPage({
             </div>
           </div>
 
-          {filteredCourses.length > 0 ? (
+          {filteredCourses.length + emptySubjects.length > 0 ? (
             <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filteredCourses.map((course) => (
                 <article
@@ -335,6 +350,40 @@ export default function CoursesPage({
                       <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
                     </Link>
                   </div>
+                </article>
+              ))}
+
+              {emptySubjects.map((subject) => (
+                <article
+                  key={subject.value}
+                  className="flex h-full flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center"
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-3xl">
+                    {subject.icon || "📚"}
+                  </span>
+                  <h3 className="mt-4 text-lg font-black text-[#123534]">
+                    {subject[language]}
+                  </h3>
+                  <p className="mt-3 rounded-full bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-800">
+                    {isArabic ? "لسه مفيش كورسات" : "No courses yet"}
+                  </p>
+                  <p className="mt-3 flex-1 text-sm leading-7 text-slate-500">
+                    {subject.teacherCount === 0
+                      ? isArabic
+                        ? "لسه مفيش مدرسين للمادة دي. هنعرض الكورسات أول ما تنزل."
+                        : "There are no teachers for this subject yet. Courses will appear here once published."
+                      : isArabic
+                        ? "فيه مدرسين للمادة دي، ولسه منشروش كورسات."
+                        : "This subject has teachers, but they have not published courses yet."}
+                  </p>
+                  {isStudent && (
+                    <Link
+                      href={`/subjects/${subject.value}`}
+                      className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-extrabold text-[#08736f] transition hover:border-[#0FBAA6]"
+                    >
+                      {isArabic ? "صفحة المادة" : "Subject Page"}
+                    </Link>
+                  )}
                 </article>
               ))}
             </div>
