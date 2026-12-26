@@ -174,6 +174,8 @@ export default function AdminContent(props: Props) {
         );
 
   const eligibleCurriculumEntries = props.curriculumEntries.filter(entry => {
+    if (entry.category !== "MAIN") return false;
+
     if (
       entry.stage !== curriculumStage ||
       entry.grade !== Number(curriculumGrade) ||
@@ -188,6 +190,13 @@ export default function AdminContent(props: Props) {
   const currentCurriculumEntryIds = new Set(
     editingCurriculum?.entries.map(entry => entry.id) ?? []
   );
+
+  const coreSubjectIds = new Set(
+    props.curriculumEntries
+      .filter(entry => entry.category === "MAIN")
+      .map(entry => entry.subjectId)
+  );
+  const coreSubjects = props.subjects.filter(subject => coreSubjectIds.has(subject.id));
 
   const subjectsForStage = props.subjects.filter(subject => {
     const subjectEntries = props.curriculumEntries.filter(
@@ -322,6 +331,8 @@ export default function AdminContent(props: Props) {
     const groups = new Map<string, CurriculumEntry[]>();
 
     for (const entry of props.curriculumEntries) {
+      if (entry.category !== "MAIN") continue;
+
       const key = JSON.stringify([
         entry.subjectId,
         entry.stage,
@@ -686,14 +697,14 @@ export default function AdminContent(props: Props) {
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المادة", "Save subject")}</button>{editingSubject && <button type="button" onClick={() => setEditingSubject(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
               </form>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {props.subjects.map(s => <article key={s.id} className={`${panel} p-5 transition hover:-translate-y-0.5 hover:shadow-md`}>
+                {coreSubjects.map(s => <article key={s.id} className={`${panel} p-5 transition hover:-translate-y-0.5 hover:shadow-md`}>
                   <div className="flex items-start justify-between gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">{s.icon}</span><span className="rounded-lg bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-400">{s.slug}</span></div>
                   <h3 className="mt-4 font-black">{ar ? s.nameAr : s.nameEn}</h3><p className="mt-1 line-clamp-2 min-h-9 text-xs leading-5 text-slate-400">{ar ? s.descriptionAr : s.descriptionEn}</p>
                   <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4 text-[11px] font-bold text-slate-500"><span>{s._count.courses} {t("كورس", "courses")}</span><span>·</span><span>{s._count.teachers} {t("مدرس", "teachers")}</span><span>·</span><span>{s._count.curriculum} {t("وحدة", "units")}</span></div>
                   <div className="mt-4 flex gap-2"><button onClick={() => { setEditingSubject(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`${secondary} flex-1`}>{t("تعديل", "Edit")}</button><form action={deleteSubjectAction} onSubmit={e => { if (!window.confirm(t("حذف المادة؟ المواد المرتبطة بكورسات أو مدرسين لا يمكن حذفها.", "Delete subject? Subjects linked to courses or teachers cannot be deleted."))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></form></div>
                 </article>)}
               </div>
-              {props.subjects.length === 0 && <div className={panel}><Empty>{t("لم تتم إضافة مواد بعد", "No subjects added yet")}</Empty></div>}
+              {coreSubjects.length === 0 && <div className={panel}><Empty>{t("لا توجد مواد أساسية في المنهج بعد", "No core subjects are assigned to the curriculum yet")}</Empty></div>}
             </>}
 
             {tab === "curriculum" && <>
@@ -944,7 +955,7 @@ export default function AdminContent(props: Props) {
                   <input name="title" required placeholder={t("عنوان الكورس", "Course title")} defaultValue={editingCourse?.title ?? ""} className={input}/>
                   <input name="price" type="number" min="0" step="0.01" placeholder={t("السعر", "Price")} defaultValue={editingCourse?.price ?? "0"} className={input}/>
                   <select name="teacherId" required defaultValue={editingCourse?.teacherId ?? ""} className={input}><option value="">{t("اختر المدرس", "Select teacher")}</option>{props.teachers.filter(x => x.applicationStatus === "APPROVED").map(x => <option key={x.id} value={x.id}>{x.user.name}</option>)}</select>
-                  <select name="subjectId" required defaultValue={editingCourse?.subjectId ?? ""} className={input}><option value="">{t("اختر المادة", "Select subject")}</option>{props.subjects.map(s => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}</select>
+                  <select name="subjectId" required defaultValue={editingCourse?.subjectId ?? ""} className={input}><option value="">{t("اختر المادة", "Select subject")}</option>{coreSubjects.map(s => <option key={s.id} value={s.id}>{ar ? s.nameAr : s.nameEn}</option>)}</select>
                   <select name="stage" defaultValue={editingCourse?.stage ?? "PREPARATORY"} className={input}><option value="PREPARATORY">{t("إعدادي", "Preparatory")}</option><option value="SECONDARY">{t("ثانوي", "Secondary")}</option></select>
                   <select name="grade" defaultValue={String(editingCourse?.grade ?? 1)} className={input}><option value="1">{t("الصف الأول", "Grade 1")}</option><option value="2">{t("الصف الثاني", "Grade 2")}</option><option value="3">{t("الصف الثالث", "Grade 3")}</option></select>
                   <textarea name="description" placeholder={t("وصف الكورس", "Course description")} defaultValue={editingCourse?.description ?? ""} className={`${input} min-h-12 lg:col-span-2`}/>
