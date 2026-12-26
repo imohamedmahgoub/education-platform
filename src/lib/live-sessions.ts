@@ -9,5 +9,5 @@ export function isLiveSessionAvailable(session: LiveSessionTiming, now: Date | n
 }
 export function isLiveSessionInProgress(session: LiveSessionTiming, now: Date | number = new Date()): boolean {
   const nowTime = typeof now === "number" ? now : now.getTime();
-  return isLiveSessionAvailable(session, nowTime) && new Date(session.startsAt).getTime() <= nowTime;
+  return isLiveSessionAvailable(session, nowTime) && (session.status === "LIVE" || new Date(session.startsAt).getTime() <= nowTime);
 }
