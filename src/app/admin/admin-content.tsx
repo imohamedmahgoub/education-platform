@@ -321,7 +321,7 @@ export default function AdminContent(props: Props) {
   ];
   const activeTab = tabs.find(x => x.key === tab) ?? tabs[0];
 
-  const filteredUsers = useMemo(() => props.users.filter(u =>
+  const filteredUsers = useMemo(() => props.users.filter(u => u.role === "STUDENT" &&
     `${u.name} ${u.email ?? ""} ${u.phone ?? ""} ${u.role}`.toLowerCase().includes(query.toLowerCase())
   ), [props.users, query]);
   const filteredTeachers = useMemo(() => props.teachers.filter(x =>
@@ -402,7 +402,7 @@ export default function AdminContent(props: Props) {
   }
 
   return (
-    <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="min-h-screen bg-background text-foreground">
+    <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="admin-shell min-h-screen bg-background text-foreground">
       <div className="min-h-screen lg:flex">
         <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
@@ -575,14 +575,14 @@ export default function AdminContent(props: Props) {
             </>}
 
             {tab === "users" && <>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">{t("جميع المستخدمين", "All users")}</h2><p className="mt-1 text-xs text-slate-400">{t("عرض أحدث 300 حساب مسجل", "Showing the latest 300 accounts")}</p></div><span className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{filteredUsers.length} {t("مستخدم", "users")}</span></div>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">{t("الطلاب", "Students")}</h2><p className="mt-1 text-xs text-slate-400">{t("الطلاب من أحدث 300 حساب مسجل", "Students among the latest 300 accounts")}</p></div><span className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{filteredUsers.length} {t("طالب", "students")}</span></div>
               <div className={`${panel} overflow-hidden`}>
-                <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-start">
-                  <thead className={tableHead}><tr><th className={cell}>{t("المستخدم", "User")}</th><th className={cell}>{t("التواصل", "Contact")}</th><th className={cell}>{t("نوع الحساب", "Account type")}</th><th className={cell}>{t("تفاصيل", "Details")}</th><th className={cell}>{t("تاريخ التسجيل", "Joined")}</th><th className={cell}>{t("إجراءات", "Actions")}</th></tr></thead>
+                <div className="overflow-x-auto"><table className="neat-table w-full min-w-[760px] text-start">
+                  <thead className={tableHead}><tr><th className={cell}>{t("المستخدم", "User")}</th><th className={cell}>{t("التواصل", "Contact")}</th><th className={cell}>{t("الحالة", "Status")}</th><th className={cell}>{t("تفاصيل", "Details")}</th><th className={cell}>{t("تاريخ التسجيل", "Joined")}</th><th className={cell}>{t("إجراءات", "Actions")}</th></tr></thead>
                   <tbody>{filteredUsers.map(u => <tr key={u.id} className="border-t border-slate-100 hover:bg-slate-50/70">
-                    <td className={cell}><p className="font-bold">{u.name}</p><p className="mt-1 max-w-40 truncate text-[10px] text-slate-400">{u.id}</p></td>
+                    <td className={cell}><p className="font-bold">{u.name}</p></td>
                     <td className={`${cell} text-slate-500`}>{u.email ?? u.phone ?? "—"}</td>
-                    <td className={cell}><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold">{u.role === "STUDENT" ? t("طالب", "Student") : u.role === "TEACHER" ? t("مدرس", "Teacher") : t("مدير", "Admin")}</span><div className={`mt-2 text-[10px] font-bold ${u.isActive ? "text-emerald-600" : "text-red-500"}`}>{u.isActive ? t("نشط", "Active") : t("معطّل", "Disabled")}</div></td>
+                    <td className={cell}><span className={`rounded-full px-3 py-1.5 text-xs font-bold ${u.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}>{u.isActive ? t("نشط", "Active") : t("معطّل", "Disabled")}</span></td>
                     <td className={cell}>{u.studentProfile ? `${u.studentProfile.stage === "PREPARATORY" ? t("إعدادي", "Preparatory") : t("ثانوي", "Secondary")} · ${u.studentProfile.grade}` : u.teacherProfile ? <Status value={u.teacherProfile.applicationStatus} ar={ar}/> : "—"}</td>
                     <td className={`${cell} text-slate-500`}>{new Date(u.createdAt).toLocaleDateString(ar ? "ar-EG" : "en-US")}</td>
                     <td className={cell}>

@@ -2328,3 +2328,37 @@ html main.subject-page nav :is(a, span) { color: rgba(255, 255, 255, 0.9) !impor
 @media (prefers-reduced-motion: reduce) {
   .subject-sky * { animation: none !important; }
 }
+
+/* Role themes: clean cards, soft colour wash. Admin = blue, teacher = violet */
+.admin-shell, .admin-home { --a: #2563eb; --soft: #e8f0fe; --w1: #bfd7ff; --w2: #c7f0ea; }
+.teacher-shell, .teacher-home { --a: #7c3aed; --soft: #f1ebff; --w1: #dccbff; --w2: #ffd9e6; }
+:is(.admin-shell, .admin-home, .teacher-shell, .teacher-home) { --page: #f7f8fc; --card: #fff; --line: #e8eaf2; --txt: #1f2937; }
+html[data-theme="dark"] :is(.admin-shell, .admin-home, .teacher-shell, .teacher-home) { --page: #101218; --card: #1a1d26; --line: #2b303d; --txt: #e8eaed; --soft: #252a3a; --w1: #1d2547; --w2: #2a1d38; }
+html main:is(.admin-shell, .admin-home, .teacher-shell, .teacher-home) {
+  background: radial-gradient(40rem 30rem at 100% 0, var(--w1), transparent 70%), radial-gradient(36rem 28rem at 0 100%, var(--w2), transparent 70%), var(--page) !important;
+  background-attachment: fixed !important;
+}
+/* Light sidebars with a soft active pill */
+html .admin-shell aside, html .teacher-shell .teacher-sidebar { background: var(--card) !important; color: var(--txt) !important; border-inline-end: 1px solid var(--line); }
+.admin-shell aside :is(div, span, button, a, p), .teacher-shell .teacher-sidebar :is(div, span, strong, small, a, p, button) { color: var(--txt) !important; }
+.admin-shell aside nav button, .teacher-shell .teacher-nav-item { min-height: 3rem; border-radius: 1rem; }
+.admin-shell aside nav button[class~="bg-[#0FBAA6]"], .teacher-shell .teacher-nav-item.active { background: var(--soft) !important; box-shadow: inset 0 0 0 2px var(--a); }
+.admin-shell aside [class~="bg-[#0FBAA6]"]:not(button), .teacher-shell .teacher-brand-mark { background: var(--a) !important; color: #fff !important; }
+.teacher-shell .teacher-welcome, .admin-home section[class*="bg-gradient"], .teacher-home section[class~="bg-[#123534]"] {
+  background: linear-gradient(120deg, #172554, var(--a)) !important; border-radius: 1.75rem;
+}
+.teacher-shell :is(.teacher-panel, .teacher-stat-card, .teacher-action:not(.primary)) { border-radius: 1.5rem; border-color: var(--line) !important; box-shadow: 0 8px 24px rgba(30, 41, 90, 0.06); }
+/* Tidy table */
+.neat-table th { background: var(--soft); text-align: start; white-space: nowrap; }
+.neat-table :is(th, td) { padding: 0.9rem 1rem; vertical-align: middle; }
+.neat-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--soft) 40%, transparent); }
+/* Easy forms */
+.tcard { border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card); padding: 0.5rem; margin-bottom: 0.75rem; }
+.tcard > summary { cursor: pointer; padding: 0.85rem 1rem; border-radius: 1rem; background: var(--soft); font-weight: 800; }
+.tcard[open] > summary { margin-bottom: 0.75rem; }
+.tcard form { border: 0 !important; background: transparent !important; }
+.tfield { display: flex; flex-direction: column; gap: 0.35rem; font-weight: 700; font-size: 0.85rem; }
+.tfield i { font-style: normal; }
+.tfield :is(input, select, textarea) { width: 100%; min-height: 3rem; font-size: 0.95rem; font-weight: 400; }
+.tbig { display: block; margin-bottom: 0.75rem; padding: 0.9rem 1rem; border-radius: 1rem; border: 2px dashed var(--a); background: var(--soft); font-weight: 800; }
+.tdrop { display: block; width: 100%; margin-top: 0.5rem; padding: 1.5rem; border: 2px dashed #7c3aed; border-radius: 1.25rem; background: rgba(124, 58, 237, 0.06); cursor: pointer; }

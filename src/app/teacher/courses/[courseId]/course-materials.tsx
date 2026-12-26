@@ -62,7 +62,7 @@ function PdfUpload({ lessonId }: { lessonId: string }) {
   return (
     <label className="block text-xs font-bold text-slate-500">
       {busy ? (ar ? "جاري الرفع..." : "Uploading...") : (ar ? "إضافة ملف PDF (حتى 4 ميجابايت)" : "Add a PDF (up to 4 MB)")}
-      <input type="file" accept="application/pdf" disabled={busy} onChange={upload} className="mt-2 block w-full text-xs" />
+      <input type="file" accept="application/pdf" disabled={busy} onChange={upload} className="tdrop" />
       {error && <span role="alert" className="mt-1 block text-red-600">{error}</span>}
     </label>
   );

@@ -66,7 +66,7 @@ export default function AdminHomeContent(props: Props) {
   ];
 
   return (
-    <main dir={ar ? "rtl" : "ltr"} className="min-h-screen bg-[#F4F7FB] text-slate-800">
+    <main dir={ar ? "rtl" : "ltr"} className="admin-home min-h-screen bg-[#F4F7FB] text-slate-800">
       <header className="border-b border-slate-200 bg-[#123534] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div>

@@ -642,24 +642,45 @@ export default function TeacherDashboardContent(props: Props) {
               </div>
             ) : (
               <>
+<details className="tcard">
+<summary>{isArabic ? "➕ خطوة ١: كورس جديد" : "➕ Step 1: New course"}</summary>
                 <form action={saveTeacherCourseAction} className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
                   <h3 className="md:col-span-2 text-sm font-extrabold">{t.createFirstCourse}</h3>
-                  <input name="title" required minLength={3} maxLength={120} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
-                  <select name="subjectId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                  <label className="tfield">
+                    <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                    <input name="title" required minLength={3} maxLength={120} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">📚</i> {isArabic ? "المادة" : "Subject"}</span>
+                    <select name="subjectId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
                     <option value="" disabled>{t.chooseSubject}</option>
                     {props.subjects.map((subject) => <option key={subject.id} value={subject.id}>{isArabic ? subject.nameAr : subject.nameEn}</option>)}
                   </select>
-                  <textarea name="description" maxLength={3000} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm md:col-span-2" />
-                  <select name="stage" defaultValue="SECONDARY" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                  </label>
+                  <label className="tfield md:col-span-2">
+                    <span><i aria-hidden="true">💬</i> {isArabic ? "وصف مختصر" : "Short description"}</span>
+                    <textarea name="description" maxLength={3000} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm md:col-span-2" />
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">🏫</i> {isArabic ? "المرحلة" : "Stage"}</span>
+                    <select name="stage" defaultValue="SECONDARY" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
                     <option value="PREPARATORY">{t.preparatory}</option>
                     <option value="SECONDARY">{t.secondary}</option>
                   </select>
-                  <select name="grade" defaultValue="1" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">🎓</i> {isArabic ? "الصف" : "Grade"}</span>
+                    <select name="grade" defaultValue="1" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
                     <option value="1">{t.grade} 1</option><option value="2">{t.grade} 2</option><option value="3">{t.grade} 3</option>
                   </select>
-                  <input name="price" type="number" min="0" step="0.01" defaultValue="0" placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">💰</i> {isArabic ? "السعر (0 = مجاني)" : "Price (0 = free)"}</span>
+                    <input name="price" type="number" min="0" step="0.01" defaultValue="0" placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
                   <button type="submit" className="teacher-action primary justify-center">{t.saveCourse}</button>
                 </form>
+</details>
 
                 <div className="mt-5 grid gap-4">
                   {props.courses.map((course) => (
@@ -677,26 +698,44 @@ export default function TeacherDashboardContent(props: Props) {
 
                       {course.isPublished && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{t.publishedLocked}</p>}
 
-                      <Link href={`/teacher/courses/${course.id}`} className="mb-3 block rounded-lg bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800">
-                        {isArabic ? "ملفات الدروس والاختبارات والواجبات ←" : "Lesson files, quizzes and homework →"}
+                      <Link href={`/teacher/courses/${course.id}`} className="tbig">
+                        {isArabic ? "📎 خطوة ٣: ارفع الملفات واعمل اختبار أو واجب ←" : "📎 Step 3: Files, quizzes and homework →"}
                       </Link>
 
                       <details>
                         <summary className="cursor-pointer rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">{t.updateCourse}</summary>
                         <form action={saveTeacherCourseAction} className="mt-3 grid gap-3 md:grid-cols-2">
                           <input type="hidden" name="id" value={course.id} />
-                          <input name="title" required minLength={3} maxLength={120} defaultValue={course.title} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
-                          <select name="subjectId" required defaultValue={course.subjectId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                          <label className="tfield">
+                            <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                            <input name="title" required minLength={3} maxLength={120} defaultValue={course.title} placeholder={t.courseTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">📚</i> {isArabic ? "المادة" : "Subject"}</span>
+                            <select name="subjectId" required defaultValue={course.subjectId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
                             {props.subjects.map((subject) => <option key={subject.id} value={subject.id}>{isArabic ? subject.nameAr : subject.nameEn}</option>)}
                           </select>
-                          <textarea name="description" maxLength={3000} defaultValue={course.description} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm md:col-span-2" />
-                          <select name="stage" defaultValue={course.stage} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                          </label>
+                          <label className="tfield md:col-span-2">
+                            <span><i aria-hidden="true">💬</i> {isArabic ? "وصف مختصر" : "Short description"}</span>
+                            <textarea name="description" maxLength={3000} defaultValue={course.description} placeholder={t.courseDescription} className="min-h-20 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm md:col-span-2" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">🏫</i> {isArabic ? "المرحلة" : "Stage"}</span>
+                            <select name="stage" defaultValue={course.stage} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
                             <option value="PREPARATORY">{t.preparatory}</option><option value="SECONDARY">{t.secondary}</option>
                           </select>
-                          <select name="grade" defaultValue={String(course.grade)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">🎓</i> {isArabic ? "الصف" : "Grade"}</span>
+                            <select name="grade" defaultValue={String(course.grade)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
                             <option value="1">{t.grade} 1</option><option value="2">{t.grade} 2</option><option value="3">{t.grade} 3</option>
                           </select>
-                          <input name="price" type="number" min="0" step="0.01" defaultValue={course.price} placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">💰</i> {isArabic ? "السعر (0 = مجاني)" : "Price (0 = free)"}</span>
+                            <input name="price" type="number" min="0" step="0.01" defaultValue={course.price} placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
                           <button type="submit" className="teacher-action primary justify-center">{t.updateCourse}</button>
                         </form>
                         <form action={deleteTeacherCourseAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteConfirm)) event.preventDefault(); }}>
@@ -710,14 +749,24 @@ export default function TeacherDashboardContent(props: Props) {
                         {course.lessonsList.length === 0 ? <p className="mb-3 text-xs text-slate-500">{t.noLessonsYet}</p> : (
                           <div className="mb-4 grid gap-3">
                             {course.lessonsList.map((lesson, index) => (
-                              <div key={lesson.id} className="grid gap-2 rounded-xl bg-slate-50 p-3 md:grid-cols-2">
+                              <details key={lesson.id} className="tcard">
+<summary>✏️ {index + 1}. {lesson.title}</summary>
+<div className="grid gap-2 md:grid-cols-2">
                                 <form action={updateTeacherLessonAction} className="grid gap-2 md:col-span-2 md:grid-cols-2">
                                   <input type="hidden" name="courseId" value={course.id} />
                                   <input type="hidden" name="lessonId" value={lesson.id} />
-                                  <div className="md:col-span-2 text-xs font-bold text-slate-500">{index + 1}. {lesson.title}</div>
-                                  <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="videoUrl" type="url" inputMode="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
-                                  <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  <label className="tfield">
+                                    <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                                    <input name="title" required minLength={2} maxLength={160} defaultValue={lesson.title} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  </label>
+                                  <label className="tfield">
+                                    <span><i aria-hidden="true">▶️</i> {isArabic ? "لينك الفيديو" : "Video link"}</span>
+                                    <input name="videoUrl" type="url" inputMode="url" defaultValue={lesson.videoUrl ?? ""} placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  </label>
+                                  <label className="tfield">
+                                    <span><i aria-hidden="true">⏱</i> {isArabic ? "المدة بالدقائق" : "Minutes"}</span>
+                                    <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
+                                  </label>
                                   <button type="submit" className="w-fit rounded-lg bg-[#123534] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
                                 </form>
                                 <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
@@ -726,17 +775,30 @@ export default function TeacherDashboardContent(props: Props) {
                                   <button type="submit" className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{t.deleteLesson}</button>
                                 </form>
                               </div>
+</details>
                             ))}
                           </div>
                         )}
+<details className="tcard">
+<summary>{isArabic ? "➕ خطوة ٢: أضف درس (عنوان + لينك فيديو)" : "➕ Step 2: Add a lesson"}</summary>
                         <form action={createTeacherLessonAction} className="grid gap-2 rounded-xl border border-dashed border-slate-300 p-3 md:grid-cols-2">
                           <input type="hidden" name="courseId" value={course.id} />
-                          <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                          <input name="videoUrl" type="url" inputMode="url" placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-                          <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          <label className="tfield">
+                            <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                            <input name="title" required minLength={2} maxLength={160} placeholder={t.lessonTitle} aria-label={t.lessonTitle} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">▶️</i> {isArabic ? "لينك الفيديو" : "Video link"}</span>
+                            <input name="videoUrl" type="url" inputMode="url" placeholder={t.videoLink} aria-label={t.videoLink} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">⏱</i> {isArabic ? "المدة بالدقائق" : "Minutes"}</span>
+                            <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+                          </label>
                           <button type="submit" className="teacher-action primary justify-center">{t.addLesson}</button>
                           <p className="text-[11px] leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
                         </form>
+</details>
                       </div>
                     </article>
                   ))}
@@ -760,26 +822,47 @@ export default function TeacherDashboardContent(props: Props) {
                   {t.noCoursesForSession}
                 </p>
               ) : (
+<details className="tcard">
+<summary>{isArabic ? "📅 حصة مباشرة جديدة" : "📅 New live session"}</summary>
                 <form action={saveTeacherSessionAction} className="mb-5 grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
                   <h3 className="md:col-span-2 text-sm font-extrabold">{t.createSession}</h3>
-                  <input name="title" required minLength={1} maxLength={160} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
-                  <select name="courseId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+                  <label className="tfield">
+                    <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                    <input name="title" required minLength={1} maxLength={160} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">📘</i> {isArabic ? "الكورس" : "Course"}</span>
+                    <select name="courseId" required defaultValue="" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
                     <option value="" disabled>{t.chooseCourse}</option>
                     {props.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
                   </select>
+                  </label>
                   <label className="grid gap-1 text-xs font-semibold text-slate-600">
                     {t.sessionDate}
-                    <input name="startsAt" type="datetime-local" required className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                    <label className="tfield">
+                      <span><i aria-hidden="true">📅</i> {isArabic ? "ميعاد البداية" : "Starts at"}</span>
+                      <input name="startsAt" type="datetime-local" required className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                    </label>
                     <input type="hidden" name="timezoneOffset" value={String(new Date().getTimezoneOffset())} />
                   </label>
                   <label className="grid gap-1 text-xs font-semibold text-slate-600">
                     {t.duration}
-                    <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue="60" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                    <label className="tfield">
+                      <span><i aria-hidden="true">⏱</i> {isArabic ? "المدة بالدقائق" : "Minutes"}</span>
+                      <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue="60" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-normal text-slate-900" />
+                    </label>
                   </label>
-                  <input name="meetingUrl" type="url" placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
-                  <input name="recordingUrl" type="url" placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  <label className="tfield">
+                    <span><i aria-hidden="true">🔗</i> {isArabic ? "لينك الاجتماع" : "Meeting link"}</span>
+                    <input name="meetingUrl" type="url" placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
+                  <label className="tfield">
+                    <span><i aria-hidden="true">🎬</i> {isArabic ? "لينك التسجيل" : "Recording link"}</span>
+                    <input name="recordingUrl" type="url" placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                  </label>
                   <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
                 </form>
+</details>
               )}
 
               {props.sessions.length === 0 ? (
@@ -826,21 +909,39 @@ export default function TeacherDashboardContent(props: Props) {
                         <summary className="cursor-pointer text-xs font-bold text-slate-700">{t.editSession}</summary>
                         <form action={saveTeacherSessionAction} className="mt-3 grid gap-3 md:grid-cols-2">
                           <input type="hidden" name="id" value={session.id} />
-                          <input name="title" required minLength={1} maxLength={160} defaultValue={session.title} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
-                          <select name="courseId" required defaultValue={session.courseId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
+                          <label className="tfield">
+                            <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
+                            <input name="title" required minLength={1} maxLength={160} defaultValue={session.title} placeholder={t.sessionTitle} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">📘</i> {isArabic ? "الكورس" : "Course"}</span>
+                            <select name="courseId" required defaultValue={session.courseId} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm">
                             {props.courses.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
                           </select>
+                          </label>
                           <label className="grid gap-1 text-xs font-semibold text-slate-600">
                             {t.sessionDate}
-                            <input name="startsAt" type="datetime-local" required defaultValue={toDateTimeLocal(session.startsAt)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                            <label className="tfield">
+                              <span><i aria-hidden="true">📅</i> {isArabic ? "ميعاد البداية" : "Starts at"}</span>
+                              <input name="startsAt" type="datetime-local" required defaultValue={toDateTimeLocal(session.startsAt)} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                            </label>
                             <input type="hidden" name="timezoneOffset" value={String(new Date().getTimezoneOffset())} />
                           </label>
                           <label className="grid gap-1 text-xs font-semibold text-slate-600">
                             {t.duration}
-                            <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue={session.durationMinutes} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                            <label className="tfield">
+                              <span><i aria-hidden="true">⏱</i> {isArabic ? "المدة بالدقائق" : "Minutes"}</span>
+                              <input name="durationMinutes" type="number" min="1" max="1440" required defaultValue={session.durationMinutes} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm font-normal text-slate-900" />
+                            </label>
                           </label>
-                          <input name="meetingUrl" type="url" defaultValue={session.meetingUrl ?? ""} placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
-                          <input name="recordingUrl" type="url" defaultValue={session.recordingUrl ?? ""} placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          <label className="tfield">
+                            <span><i aria-hidden="true">🔗</i> {isArabic ? "لينك الاجتماع" : "Meeting link"}</span>
+                            <input name="meetingUrl" type="url" defaultValue={session.meetingUrl ?? ""} placeholder={t.meetingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
+                          <label className="tfield">
+                            <span><i aria-hidden="true">🎬</i> {isArabic ? "لينك التسجيل" : "Recording link"}</span>
+                            <input name="recordingUrl" type="url" defaultValue={session.recordingUrl ?? ""} placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
+                          </label>
                           <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
                         </form>
                         <form action={deleteTeacherSessionAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteSessionConfirm)) event.preventDefault(); }}>
