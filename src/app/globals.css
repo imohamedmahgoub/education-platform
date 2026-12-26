@@ -2474,3 +2474,66 @@ html main.admin-shell header.admin-bar { position: sticky; top: 0; z-index: 20; 
 .admin-user { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; font-weight: 800; }
 .admin-user b { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #173f4f; color: #fff; }
 .admin-user small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.65; }
+
+/* Teacher: same layout as admin, burgundy and coral */
+html main.teacher-shell { --a: #d9694c; --page: #f6efed; --card: #ffffff; --soft: #f5e4df; --line: #ecdcd7; --side: #5b2a3c; --c1: #7d3b52; --c2: #e39a6b; background: var(--page) !important; }
+html[data-theme="dark"] main.teacher-shell { --page: #1a1114; --card: #27191f; --soft: #36222a; --line: #46303a; --side: #3d1d29; }
+html .teacher-shell .teacher-sidebar .teacher-nav-item { position: relative; color: #f6efed !important; }
+html .teacher-shell .teacher-sidebar { border-radius: 0; }
+@media (min-width: 1024px) {
+  html .teacher-shell .teacher-sidebar .teacher-nav-item.active { margin-inline-end: -18px; border-radius: 0; border-start-start-radius: 2rem; border-end-start-radius: 2rem; position: relative; }
+  .teacher-shell .teacher-nav-item.active::before, .teacher-shell .teacher-nav-item.active::after { content: ""; position: absolute; inset-inline-end: 0; width: 1.25rem; height: 1.25rem; }
+  .teacher-shell .teacher-nav-item.active::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 1.25rem, var(--page) 1.3rem); }
+  .teacher-shell .teacher-nav-item.active::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 1.25rem, var(--page) 1.3rem); }
+  [dir="rtl"] .teacher-nav-item.active::before { background: radial-gradient(circle at 100% 0, transparent 1.25rem, var(--page) 1.3rem) !important; }
+  [dir="rtl"] .teacher-nav-item.active::after { background: radial-gradient(circle at 100% 100%, transparent 1.25rem, var(--page) 1.3rem) !important; }
+}
+html .teacher-shell .teacher-sidebar .teacher-nav-item.active { background: var(--page) !important; box-shadow: none !important; }
+html .teacher-shell .teacher-sidebar .teacher-nav-item.active span { color: var(--side) !important; }
+html[data-theme="dark"] .teacher-shell .teacher-sidebar .teacher-nav-item.active span { color: #f6efed !important; }
+.teacher-shell .teacher-nav-indicator { display: none; }
+html .teacher-shell .teacher-sidebar { overflow-y: auto; overflow-x: hidden; }
+.side-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+html main.teacher-shell header.teacher-topbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 0.75rem 0.75rem 0; padding: 0.85rem 1.25rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card) !important; }
+.teacher-shell .kpi { --k: #7d3b52; display: flex; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--card); border: 1px solid var(--line); border-inline-start: 6px solid var(--k); color: #4a2231; }
+html[data-theme="dark"] .teacher-shell .kpi { color: #f6efed; }
+.teacher-shell .kpi:hover { translate: 0 -3px; }
+.teacher-shell .kpi-1 { --k: #2f8f83; }
+.teacher-shell .kpi-2 { --k: #d9694c; }
+.teacher-shell .kpi-3 { --k: #c28a1e; }
+.teacher-shell .kpi-4 { --k: #5668a8; }
+.teacher-shell .kpi-5 { --k: #b83b5e; }
+.teacher-shell .bars span { background: linear-gradient(var(--c2), var(--c1)); }
+.teacher-shell .side-avatar, .teacher-shell .side-users b { border-color: var(--a); }
+.teacher-shell .side-users b { background: var(--a); }
+.teacher-shell .side-users span { background: #8a5566; }
+html .teacher-shell .teacher-welcome { background: linear-gradient(120deg, #5b2a3c, #a8506a) !important; }
+.teacher-shell .teacher-content { padding-bottom: 16rem; }
+
+/* Teacher: navy and gold, roomier layout */
+html main.teacher-shell { --a: #d9a441; --page: #eef0f6; --soft: #e6e9f4; --line: #dde1ee; --side: #2c3559; --c1: #3f4d84; --c2: #d9a441; }
+html[data-theme="dark"] main.teacher-shell { --page: #10131f; --card: #1a1f31; --soft: #252c45; --line: #333b59; --side: #1c2340; }
+html .teacher-shell .teacher-welcome { background: linear-gradient(120deg, #2c3559, #4a5a9a) !important; }
+.teacher-shell .side-users span { background: #56628f; }
+.teacher-shell .kpi { color: #2c3559; }
+html[data-theme="dark"] .teacher-shell .kpi { color: #eef0f6; }
+.teacher-shell .kpi-0 { --k: #3f4d84; }
+.teacher-shell .kpi-2 { --k: #c98a3a; }
+.teacher-shell .kpi-5 { --k: #7a62b3; }
+.teacher-shell [class~="bg-rose-600"] { background: #d9a441 !important; color: #1f2742 !important; }
+.teacher-shell .teacher-logout:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.teacher-shell .side-profile { padding-top: 0; }
+.teacher-shell .teacher-brand { justify-content: center; margin-block: 0.5rem 1rem; }
+
+/* Header */
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.top-pill { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1.1rem; border-radius: 999px; background: var(--soft); font-size: 0.85rem; font-weight: 800; }
+.top-pill:hover { box-shadow: inset 0 0 0 2px var(--a); }
+
+/* Space between cards */
+.teacher-shell .teacher-content { display: flex; flex-direction: column; gap: 2rem; padding-top: 1.75rem; }
+.teacher-shell .teacher-content > * { margin: 0; }
+.teacher-shell :is(.kpi-grid, .teacher-two-columns, .teacher-action-list) { gap: 1.5rem; }
+.teacher-shell .teacher-content .grid.lg\:grid-cols-2 { gap: 1.75rem; }
+.teacher-shell :is(.teacher-panel, .chart-card) { padding: 1.75rem; }
+.teacher-shell .tcard { margin-bottom: 1.25rem; }

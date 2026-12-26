@@ -1,6 +1,6 @@
 "use client";
 
-import RoleArt from "@/components/shared/RoleArt";
+import { DeveloperArt } from "@/app/admin/admin-visuals";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
@@ -430,8 +430,19 @@ export default function TeacherDashboardContent(props: Props) {
       dir={isArabic ? "rtl" : "ltr"}
       className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#123534]"
     >
-      <RoleArt role="teacher" />
+      <DeveloperArt />
       <aside className="teacher-sidebar">
+        <div className="side-profile">
+          <span className="side-avatar">
+            {props.profile.avatarUrl
+              // eslint-disable-next-line @next/next/no-img-element
+              ? <img src={props.profile.avatarUrl} alt="" />
+              : props.name.trim().charAt(0)}
+          </span>
+          <strong>{props.name}</strong>
+          <small dir="ltr">{props.email}</small>
+        </div>
+
         <Link href="/teacher" className="teacher-brand">
           <span className="teacher-brand-mark">E</span>
           <span>
@@ -440,10 +451,9 @@ export default function TeacherDashboardContent(props: Props) {
           </span>
         </Link>
 
-        <Link href="/" className="teacher-nav-item">
-          <span className="teacher-nav-icon">⌂</span>
-          <span>{isArabic ? "الرئيسية" : "Home"}</span>
-        </Link>
+        
+
+        
 
         <div className="teacher-nav-label">{t.menu}</div>
         <nav className="teacher-nav">
@@ -477,10 +487,12 @@ export default function TeacherDashboardContent(props: Props) {
         </nav>
 
         <div className="teacher-sidebar-bottom">
-          <div className="teacher-sidebar-tip">
-            <span className="text-2xl">✦</span>
-            <strong>{t.greeting}</strong>
-            <p>{t.subtitle}</p>
+          <div className="side-users">
+            <p>{isArabic ? "أحدث الطلاب" : "Newest students"}</p>
+            <div>
+              {props.enrollments.slice(0, 4).map((e) => <span key={e.id} title={e.studentName}>{e.studentName.trim().charAt(0)}</span>)}
+              {props.stats.totalEnrollments > 4 && <b>+{props.stats.totalEnrollments - 4}</b>}
+            </div>
           </div>
           <form action={logoutAction}>
             <button className="teacher-logout" type="submit">
@@ -496,9 +508,10 @@ export default function TeacherDashboardContent(props: Props) {
             <span className="teacher-topbar-caption">{t.workspace}</span>
             <div className="teacher-topbar-title">{t.dashboard}</div>
           </div>
-<div className="flex items-center gap-3">
-            <Link href="/messages" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-teal-800">{isArabic ? "الرسائل" : "Messages"}</Link>
-            <Link href="/teacher/reviews" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-teal-800">{isArabic ? "التقييمات" : "Reviews"}</Link>
+<div className="top-actions">
+            <Link href="/" className="top-pill">⌂ {isArabic ? "الرئيسية" : "Home"}</Link>
+            <Link href="/messages" className="top-pill">{isArabic ? "الرسائل" : "Messages"}</Link>
+            <Link href="/teacher/reviews" className="top-pill">{isArabic ? "التقييمات" : "Reviews"}</Link>
             <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
               {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
@@ -506,7 +519,7 @@ export default function TeacherDashboardContent(props: Props) {
             <button
               type="button"
               onClick={() => setLanguage(language === "ar" ? "en" : "ar")}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#123534] transition hover:bg-slate-50"
+              className="top-pill"
               aria-label={t.switchLanguage}
             >
               {t.switchLanguage}
@@ -515,20 +528,7 @@ export default function TeacherDashboardContent(props: Props) {
               <span>◷</span>
               {formatDate(new Date().toISOString(), language)}
             </div>
-            <div className="teacher-user">
-              <div className="teacher-avatar">
-                {props.profile.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={props.profile.avatarUrl} alt={props.name} />
-                ) : (
-                  props.name.trim().charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="hidden sm:block">
-                <strong>{props.name}</strong>
-                <small>{props.email ?? t.workspace}</small>
-              </div>
-            </div>
+            
           </div>
         </header>
 
@@ -553,17 +553,43 @@ export default function TeacherDashboardContent(props: Props) {
             </div>
           </section>
 
-          <section className="teacher-stats-grid">
+          <section className="kpi-grid">
             {statItems.map((item, index) => (
-              <Link key={item.label} href={item.href} className="block rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><article className={`teacher-stat-card teacher-enter teacher-delay-${index + 1} h-full cursor-pointer transition hover:-translate-y-1 hover:shadow-lg`}>
-                <div className={`teacher-stat-icon ${item.color}`}>{item.icon}</div>
-                <div className="teacher-stat-value">{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</div>
-                <div className="teacher-stat-label">{item.label}</div>
-                <span className="teacher-stat-decoration" />
-              </article>
+              <Link key={item.label} href={item.href} className={`kpi kpi-${index}`}>
+                <span className="kpi-icon" aria-hidden="true">{item.icon}</span>
+                <span className="kpi-text">
+                  <span className="kpi-label">{item.label}</span>
+                  <strong>{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</strong>
+                </span>
               </Link>
             ))}
           </section>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="chart-card">
+              <h3>{isArabic ? "الطلاب في كل كورس" : "Students per course"}</h3>
+              {props.courses.length === 0 && <p>{isArabic ? "لسه مفيش كورسات" : "No courses yet"}</p>}
+              <div className="bars" dir="ltr">
+                {props.courses.slice(0, 6).map((course) => (
+                  <div key={course.id} title={course.title}>
+                    <b>{course.students}</b>
+                    <span style={{ height: `${(course.students / Math.max(1, ...props.courses.map((c) => c.students))) * 8}rem` }} />
+                    <small className="max-w-16 truncate">{course.title}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="chart-card">
+              <h3>{isArabic ? "حالة الكورسات" : "Course status"}</h3>
+              <div className="donut-row">
+                <div className="donut" style={{ background: `conic-gradient(var(--c1) 0 ${(props.stats.publishedCourses / Math.max(1, props.stats.totalCourses)) * 100}%, var(--c2) 0)` }} />
+                <ul>
+                  <li><i style={{ background: "var(--c1)" }} />{t.published}: <b>{props.stats.publishedCourses}</b></li>
+                  <li><i style={{ background: "var(--c2)" }} />{t.draft}: <b>{props.stats.totalCourses - props.stats.publishedCourses}</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
 
           <section className="teacher-quick-actions">
             <div>
