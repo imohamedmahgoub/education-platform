@@ -152,7 +152,6 @@ async function StudentDashboard() {
         ar: subject.ar,
         en: subject.en,
         icon: subject.icon,
-        category: subject.category,
       }))}
       onLogout={logoutAction}
     />
