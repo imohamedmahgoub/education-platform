@@ -190,7 +190,7 @@ function RegisterFormFields({
     setStage(value);
     setGrade("1");
     setSystem("GENERAL");
-    setTrack("");
+    setTrack(value === "SECONDARY" ? "ALL" : "");
   }
 
   function changeGrade(value: string) {
@@ -199,6 +199,7 @@ function RegisterFormFields({
       setSystem("GENERAL");
       setTrack("ALL");
     } else if (stage === "SECONDARY" && value === "3") {
+      setSystem("GENERAL");
       setTrack("SCIENCE");
     } else if (stage === "SECONDARY" && value === "2") {
       setTrack(system === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE");
@@ -375,7 +376,8 @@ const teacherText = {
     submit: "إرسال طلب الانضمام",
     errors: {
       name: "اكتب اسمك بشكل صحيح.",
-      identifier: "اكتب بريدًا إلكترونيًا أو رقم موبايل مصري صحيحًا.",
+      email: "اكتب بريدًا إلكترونيًا صحيحًا.",
+      phone: "اكتب رقم موبايل مصري صحيحًا.",
       password: "كلمة المرور يجب أن تكون من 8 إلى 128 حرفًا.",
       qualification: "اكتب مؤهلك العلمي.",
       experience: "سنوات الخبرة يجب أن تكون رقمًا من 0 إلى 60.",
@@ -394,7 +396,8 @@ const teacherText = {
     submit: "Submit application",
     errors: {
       name: "Enter a valid name.",
-      identifier: "Enter a valid email or Egyptian mobile number.",
+      email: "Enter a valid email address.",
+      phone: "Enter a valid Egyptian mobile number.",
       password: "Password must be 8 to 128 characters.",
       qualification: "Enter your academic qualification.",
       experience: "Experience must be a number from 0 to 60.",
@@ -439,6 +442,7 @@ export function TeacherRegisterForm({
             required
             minLength={2}
             maxLength={80}
+            defaultValue={state.values?.name}
             className={inputClass}
           />
         </label>
