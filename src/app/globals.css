@@ -2065,3 +2065,82 @@ html[data-theme="dark"] [class~="text-amber-800"],
 html[data-theme="dark"] [class~="text-amber-900"] { color: #f5d183 !important; }
 html[data-theme="dark"] .bg-primary { color: #06201e !important; }
 html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background-color: #242830; color: #e8eaed; border-color: #30353f; }
+
+/* Login and register: glass card over a landscape.
+   Drop your own photo at public/auth-bg.jpg to replace the drawing. */
+.auth-screen {
+  background: url("/auth-bg.jpg") center / cover, url("/auth-bg.svg") center / cover, #123534 !important;
+}
+.auth-glass {
+  border-radius: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(18, 53, 52, 0.45);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+}
+.auth-glass :is(h1, p, label, label > span, p > a, div > a) { color: #fff !important; }
+.auth-glass p > a { color: #ffc2ae !important; font-weight: 800; }
+.auth-glass :is(input, select, textarea) {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  border-radius: 1rem;
+  color: #fff !important;
+  min-height: 3.25rem;
+}
+.auth-glass option { color: #1f2937; }
+.auth-field { display: block; position: relative; }
+.auth-field input { padding-left: 3rem; padding-right: 3rem; }
+.auth-icon, .auth-eye {
+  position: absolute;
+  top: calc(50% + 0.25rem);
+  transform: translateY(-50%);
+  color: rgba(255, 255, 255, 0.85);
+}
+.auth-icon { left: 1rem; width: 1.25rem; height: 1.25rem; pointer-events: none; }
+.auth-eye { right: 0.25rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
+.auth-eye svg { width: 1.25rem; height: 1.25rem; }
+.auth-glass button[type="submit"] {
+  min-height: 3.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #0f9b95, #08736f) !important;
+  color: #fff !important;
+  font-size: 1rem;
+}
+.auth-glass .bg-red-50 { background: #fef2f2 !important; color: #991b1b !important; }
+
+/* Dropdowns */
+select {
+  appearance: none;
+  min-height: 2.75rem;
+  cursor: pointer;
+  padding-inline: 1rem 2.75rem !important;
+  border-radius: 0.875rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-size: 1rem !important;
+  background-position: right 0.9rem center !important;
+}
+[dir="rtl"] select { background-position: left 0.9rem center !important; }
+
+/* Browsers that can also style the opened list */
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { background-image: none !important; padding-inline: 1rem !important; justify-content: space-between; align-items: center; }
+  select::picker-icon { transition: rotate 0.2s ease; }
+  select:open::picker-icon { rotate: 180deg; }
+  ::picker(select) {
+    margin-block: 0.35rem;
+    padding: 0.4rem;
+    max-height: 18rem;
+    border: 1px solid var(--eduhub-border);
+    border-radius: 1rem;
+    background: var(--eduhub-surface);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  }
+  select option { padding: 0.65rem 0.85rem; border-radius: 0.65rem; color: var(--eduhub-ink); background: transparent; }
+  select option:hover, select option:focus-visible, select option:checked { background: var(--eduhub-surface-muted); }
+  select option:checked { font-weight: 700; }
+}
+html[data-theme="dark"] .auth-screen {
+  box-shadow: inset 0 0 0 100vmax rgba(5, 12, 14, 0.45);
+}

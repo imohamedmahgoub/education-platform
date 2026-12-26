@@ -30,16 +30,19 @@ function Shell({
   return (
     <main
       dir={language === "ar" ? "rtl" : "ltr"}
-      className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-10 text-[#123534]"
+      className="auth-screen flex min-h-screen items-center justify-center px-4 py-10"
     >
-      <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-7 shadow-xl shadow-teal-950/5 sm:p-9">
+      <div className="auth-glass w-full max-w-md p-7 sm:p-10">
         <Link href="/" className="mb-6 flex items-center gap-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
             E
           </span>
           <span className="text-xl font-extrabold">EduHub</span>
         </Link>
-        <h1 className="mb-6 text-2xl font-black">{title}</h1>
+        <h1 className="text-center text-4xl font-black">{title}</h1>
+        <p className="mb-8 mt-2 text-center text-sm">
+          {language === "ar" ? "أهلاً بيك في EduHub، كمّل رحلتك التعليمية." : "Welcome to EduHub. Continue your learning."}
+        </p>
         {children}
       </div>
     </main>
@@ -66,6 +69,8 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
     {}
   );
 
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
     <Shell title={t.loginTitle}>
       <form action={action} className="space-y-5">
@@ -74,6 +79,8 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
 
         <label className={labelClass}>
           {t.identifier}
+          <span className="auth-field">
+          <svg aria-hidden="true" className="auth-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm-9 9c0-8 18-8 18 0z" /></svg>
           <input
             name="identifier"
             type="text"
@@ -83,18 +90,35 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
             defaultValue={state.values?.identifier}
             className={inputClass}
           />
+          </span>
         </label>
 
         <label className={labelClass}>
           {t.password}
+          <span className="auth-field" dir="ltr">
+          <svg aria-hidden="true" className="auth-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1112 0v2h1v12H5V10zm2 0h8V8a4 4 0 00-8 0z" /></svg>
           <input
             name="password"
-            type="password"
+            type={showPassword ? "text" : "password"}
             dir="ltr"
             autoComplete="current-password"
             required
             className={inputClass}
           />
+          <button
+            type="button"
+            className="auth-eye"
+            aria-pressed={showPassword}
+            aria-label={language === "ar" ? "إظهار كلمة السر" : "Show password"}
+            onClick={() => setShowPassword((v) => !v)}
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+              {!showPassword && <path d="M4 4l16 16" />}
+            </svg>
+          </button>
+          </span>
         </label>
 
         <button
