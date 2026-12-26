@@ -2144,3 +2144,141 @@ select {
 html[data-theme="dark"] .auth-screen {
   box-shadow: inset 0 0 0 100vmax rgba(5, 12, 14, 0.45);
 }
+
+/* Subject pages: artwork and motion */
+.subject-hero { position: relative; isolation: isolate; }
+.subject-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 1rem;
+  inset-inline-end: 1.5rem;
+  width: min(40%, 18rem);
+  background: var(--art) center / contain no-repeat;
+  opacity: 0.35;
+  animation: subject-float 7s ease-in-out infinite;
+}
+@keyframes subject-float {
+  50% { translate: 0 -12px; rotate: 4deg; }
+}
+@keyframes subject-rise {
+  from { opacity: 0; translate: 0 24px; }
+}
+.subject-page section { animation: subject-rise 0.6s ease-out backwards; }
+.subject-page section ~ section { animation-delay: 0.12s; }
+.subject-page :is(article, .rounded-2xl) {
+  transition: translate 0.25s ease, box-shadow 0.25s ease;
+}
+.subject-page :is(article, .rounded-2xl):hover {
+  translate: 0 -6px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.14);
+}
+.subject-page :is(button, a[class*="rounded"]) {
+  transition: scale 0.18s ease, filter 0.18s ease;
+}
+.subject-page :is(button, a[class*="rounded"]):not(:disabled):hover { scale: 1.04; filter: brightness(1.08); }
+.subject-page :is(button, a[class*="rounded"]):not(:disabled):active { scale: 0.96; }
+@media (prefers-reduced-motion: reduce) {
+  .subject-page *, .subject-hero::after { animation: none !important; transition: none !important; }
+}
+
+/* Animated subject scholar */
+.scholar { width: 9rem; margin-block-start: 1rem; margin-inline-start: auto; text-align: center; }
+.scholar figcaption { font-weight: 800; color: #fff; }
+.scholar-leg, .scholar-arm, .scholar-body { transform-box: view-box; }
+.scholar-leg { transform-origin: 50px 138px; animation: scholar-step 1s ease-in-out infinite alternate; }
+.scholar-leg-2 { transform-origin: 70px 138px; animation-direction: alternate-reverse; }
+.scholar-arm { transform-origin: 80px 90px; animation: scholar-wave 1.2s ease-in-out infinite alternate; }
+.scholar-body { animation: scholar-bob 0.5s ease-in-out infinite alternate; }
+@keyframes scholar-step { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+@keyframes scholar-wave { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
+@keyframes scholar-bob { to { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+  .scholar * { animation: none !important; }
+}
+
+/* Night-sky background on subject pages (not inside the cards) */
+.subject-hero::after { display: none; }
+html main.subject-page.min-h-screen { background: transparent !important; position: relative; isolation: isolate; }
+.subject-sky {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 30% 35%, #2b5b8f 0%, #10294d 45%, #050d1f 100%);
+}
+.sky-photo { position: absolute; inset: 0; z-index: 1; background: center / cover no-repeat; }
+.star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #dff1ff; animation: twinkle 3.5s ease-in-out infinite; }
+.star-big { width: 4px; height: 4px; box-shadow: 0 0 8px 2px #8fd0ff; }
+.sky-formula {
+  position: absolute; color: #bfe6ff; font: italic 600 clamp(1rem, 2.4vw, 2rem) Georgia, serif;
+  text-shadow: 0 0 6px #5fc0ff, 0 0 18px #2f8fe0; opacity: 0.75; white-space: nowrap;
+  animation: drift 8s ease-in-out infinite;
+}
+.sky-scholar {
+  position: absolute; right: -1rem; bottom: 0; height: min(75vh, 40rem); max-width: 60%;
+  fill: #0a1730; filter: drop-shadow(-4px -2px 6px #6fc4ff);
+  animation: breathe 6s ease-in-out infinite; transform-origin: bottom center;
+}
+.sky-scholar .sky-hair { fill: #9fb8d4; }
+@keyframes twinkle { 50% { opacity: 0.25; } }
+@keyframes drift { 50% { translate: 0 -14px; opacity: 1; } }
+@keyframes breathe { 50% { scale: 1.015; } }
+.subject-page section > div.mb-6 :is(h2, p) { color: #fff; text-shadow: 0 1px 8px #000; }
+@media (prefers-reduced-motion: reduce) {
+  .subject-sky * { animation: none !important; }
+}
+
+/* A different scene and motion per subject */
+.sky-formula { color: currentColor; text-shadow: 0 0 10px currentColor; font-size: clamp(1rem, 2vw, 1.75rem); opacity: 0.55; }
+.star { background: currentColor; }
+.star-big { box-shadow: 0 0 8px 2px currentColor; }
+.sky-ground { position: absolute; bottom: 0; width: 100%; height: 30vh; fill: rgba(0, 0, 0, 0.4); }
+.sky-scholar { filter: drop-shadow(-4px -2px 6px currentColor); }
+.scene-math, .scene-programming, .scene-statistics, .scene-accounting {
+  background-color: #000;
+}
+.scene-math::after, .scene-accounting::after, .scene-statistics::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
+  background-size: 48px 48px; opacity: 0.1;
+}
+.move-twinkle { animation: drift 8s ease-in-out infinite; }
+.move-float { animation: m-float 11s ease-in-out infinite; }
+.move-spin { animation: m-spin 14s linear infinite; }
+.move-rise { animation: m-rise 14s linear infinite; }
+.move-fall { animation: m-fall 9s linear infinite; }
+.move-sway { animation: m-sway 6s ease-in-out infinite alternate; }
+.move-drift-side { animation: m-side 18s linear infinite; }
+.move-pulse { animation: m-pulse 5s ease-in-out infinite; }
+.move-grow { animation: m-grow 7s ease-in-out infinite; }
+.move-bounce { animation: m-bounce 1.6s cubic-bezier(.3,0,.7,1) infinite alternate; }
+@keyframes m-float { 33% { translate: 24px -30px; rotate: 12deg; } 66% { translate: -20px 14px; rotate: -10deg; } }
+@keyframes m-spin { to { rotate: 360deg; } }
+@keyframes m-rise { from { translate: 0 60vh; opacity: 0; } 30% { opacity: .7; } to { translate: 0 -60vh; opacity: 0; } }
+@keyframes m-fall { from { translate: 0 -60vh; opacity: 0; } 30% { opacity: .7; } to { translate: 0 60vh; opacity: 0; } }
+@keyframes m-sway { from { translate: -22px 0; rotate: -12deg; } to { translate: 22px -8px; rotate: 12deg; } }
+@keyframes m-side { from { translate: -50vw 0; opacity: 0; } 30% { opacity: .7; } to { translate: 50vw -30px; opacity: 0; } }
+@keyframes m-pulse { 50% { scale: 1.7; opacity: .1; } }
+@keyframes m-grow { from { translate: 0 40px; scale: .5; opacity: 0; } 50% { opacity: .75; } to { translate: 0 -60px; scale: 1.3; opacity: 0; } }
+@keyframes m-bounce { to { translate: 0 -80px; rotate: 90deg; } }
+
+/* Shorter subject banner and cards */
+.subject-page .subject-hero { padding: 1.25rem 1.5rem; }
+.subject-hero [class~="h-16"] { width: 3rem; height: 3rem; font-size: 1.5rem; }
+.subject-hero h1 { margin-top: 0.5rem; font-size: 1.75rem; }
+.subject-hero p { margin-top: 0.25rem; }
+.subject-card { padding-block: 0.75rem !important; }
+
+/* Physics: solar system */
+.solar { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: max(100vw, 100vh); height: max(100vw, 100vh); opacity: 0.8; }
+.orbit { transform-origin: 500px 500px; animation: m-spin linear infinite; }
+.sun { filter: drop-shadow(0 0 30px #ffb020); }
+
+/* Chemistry: pour, then bang (6s loop) */
+.lab { position: absolute; left: 0; bottom: 0; width: min(100%, 48rem); max-height: 85vh; opacity: 0.85; }
+.drops { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 4 26; animation: drip 6s linear infinite; }
+.mix { fill: #b77bff; transform-origin: 300px 455px; animation: fill-up 6s ease-in infinite; }
+.pour { animation: tip 6s ease-in-out infinite; }
+.boom { transform-origin: 300px 325px; animation: boom 6s ease-out infinite; opacity: 0; }
+@keyframes drip { 0% { opacity: 0; stroke-dashoffset: 0; } 10%, 60% { opacity: 1; } 70%, 100% { opacity: 0; stroke-dashoffset: -600; } }
+@keyframes fill-up { 0%, 10% { transform: scaleY(.15); } 65% { transform: scaleY(1.2); } 80%, 100% { transform: scaleY(.15); } }
+@keyframes tip { 0%, 100% { rotate: 0deg; } 15%, 65% { translate: 0 -12px; } }
+@keyframes boom { 0%, 64% { opacity: 0; scale: .1; } 70% { opacity: 1; scale: 1; } 85% { opacity: .5; scale: 1.5; } 92%, 100% { opacity: 0; scale: 1.8; } }

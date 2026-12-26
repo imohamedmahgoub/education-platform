@@ -125,10 +125,10 @@ export default function SubjectsContent({
     <Link
       key={subject.id}
       href={`/subjects/${subject.id}?stage=${stage}&grade=${grade}&system=${secondarySystem}&track=${track}`}
-      className="group flex min-h-[175px] flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-teal-200 hover:shadow-xl hover:shadow-teal-100/60 sm:p-6"
+      className="group flex min-h-[120px] flex-col rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:border-teal-200 hover:shadow-xl hover:shadow-teal-100/60 "
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-50 text-2xl transition group-hover:bg-teal-100">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-2xl transition group-hover:bg-teal-100">
           {subject.icon}
         </span>
 
@@ -137,11 +137,11 @@ export default function SubjectsContent({
         </span>
       </div>
 
-      <h3 className="mt-5 text-base font-extrabold text-[#123534] transition group-hover:text-[#08736f] sm:text-lg">
+      <h3 className="mt-2 text-base font-extrabold text-[#123534] transition group-hover:text-[#08736f] sm:text-lg">
         {isArabic ? subject.ar : subject.en}
       </h3>
 
-      <div className="mt-auto flex items-center justify-between pt-4">
+      <div className="mt-auto flex items-center justify-between pt-2">
         <span className="text-xs font-semibold text-slate-400">
           {t.explore}
         </span>

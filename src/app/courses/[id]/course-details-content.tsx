@@ -43,6 +43,9 @@ type Props = {
   existingRating: number | null;
 };
 
+import Scholar from "@/components/shared/Scholar";
+import { getSubjectTheme } from "@/lib/subject-theme";
+
 export default function CourseDetailsContent({
   course,
   viewerRole,
@@ -86,8 +89,9 @@ export default function CourseDetailsContent({
   return (
     <main
       dir={isArabic ? "rtl" : "ltr"}
-      className="min-h-screen bg-background text-foreground"
+      className="subject-page min-h-screen bg-background text-foreground"
     >
+      <Scholar slug={course.subject.slug} />
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-[72px] items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
@@ -144,7 +148,7 @@ export default function CourseDetailsContent({
           </div>
         )}
 
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#123534] to-[#05504d] p-7 text-white shadow-xl shadow-teal-950/10 sm:p-12">
+        <section style={getSubjectTheme(course.subject.slug)?.hero} className="subject-hero overflow-hidden rounded-3xl bg-gradient-to-br from-[#123534] to-[#05504d] p-7 text-white shadow-xl shadow-teal-950/10 sm:p-12">
           <div className="max-w-3xl">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-4xl">
               {course.subject.icon || "📚"}
