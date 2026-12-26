@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { getLiveSessionEndAt } from "@/lib/live-sessions";
@@ -36,6 +37,7 @@ const copy = {
 };
 
 export default function LiveSessionRoomContent({ session, initialNow, endAt }: Props) {
+  const router = useRouter();
   const { language } = useLanguage();
   const t = copy[language];
   const isArabic = language === "ar";
@@ -43,8 +45,16 @@ export default function LiveSessionRoomContent({ session, initialNow, endAt }: P
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 5_000);
-    return () => window.clearInterval(interval);
-  }, []);
+    const startDelay = new Date(session.startsAt).getTime() - initialNow;
+    const endDelay = endAt - initialNow;
+    const startRefresh = startDelay > 0 ? window.setTimeout(() => router.refresh(), startDelay) : null;
+    const endRefresh = endDelay > 0 ? window.setTimeout(() => router.refresh(), endDelay) : null;
+    return () => {
+      window.clearInterval(interval);
+      if (startRefresh) window.clearTimeout(startRefresh);
+      if (endRefresh) window.clearTimeout(endRefresh);
+    };
+  }, [endAt, initialNow, router, session.startsAt]);
 
   const available = (session.status === "LIVE" || session.status === "SCHEDULED") && endAt > now;
   const inProgress = available && (session.status === "LIVE" || new Date(session.startsAt).getTime() <= now);
