@@ -15,7 +15,7 @@ type Props = { session: Session; initialNow: number; endAt: number };
 const copy = {
   ar: {
     back: "كل المحاضرات", eyebrow: "قاعة المحاضرة المباشرة", scheduled: "المحاضرة لسه مبدأتش",
-    live: "المحاضرة متاحة الآن", ended: "المحاضرة انتهت", cancelled: "المحاضرة اتلغت",
+    live: "المحاضرة متاحة الآن", ended: "المحاضرة انتهت", cancelled: "المحاضرة اتلغت", cancelledDescription: "المدرس ألغى المحاضرة دي. تقدر ترجع لقائمة المحاضرات أو تفتح الكورس لمتابعة أي تحديثات.",
     waiting: "تقدر تدخل المحاضرة من هنا بمجرد ما يبدأ موعدها. سيب الصفحة مفتوحة أو ارجع لها وقت المحاضرة.",
     join: "ادخل المحاضرة الآن", notEnrolled: "لازم تشترك في الكورس الأول عشان تقدر تدخل المحاضرة.",
     course: "عرض الكورس", teacher: "المدرس", starts: "موعد البداية", duration: "مدة المحاضرة",
@@ -25,7 +25,7 @@ const copy = {
   },
   en: {
     back: "All live classes", eyebrow: "Live class room", scheduled: "This class hasn't started yet",
-    live: "This class is available now", ended: "This class has ended", cancelled: "This class was cancelled",
+    live: "This class is available now", ended: "This class has ended", cancelled: "This class was cancelled", cancelledDescription: "The teacher cancelled this class. Return to the live classes list or open the course for updates.",
     waiting: "You can join from this page when the scheduled time begins. Keep this page open or return when the class starts.",
     join: "Join live class", notEnrolled: "Enroll in the course first to join this class.",
     course: "View course", teacher: "Teacher", starts: "Start time", duration: "Duration",
@@ -56,8 +56,10 @@ export default function LiveSessionRoomContent({ session, initialNow, endAt }: P
     [session.startsAt, isArabic],
   );
   const statusTitle = cancelled ? t.cancelled : ended ? t.ended : inProgress ? t.live : t.scheduled;
-  const statusDescription = cancelled || ended
-    ? t.expired
+  const statusDescription = cancelled
+    ? t.cancelledDescription
+    : ended
+      ? t.expired
     : !session.isEnrolled
       ? t.notEnrolled
       : inProgress
