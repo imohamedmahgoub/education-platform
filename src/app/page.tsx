@@ -295,7 +295,6 @@ async function HomePageContent() {
         id: session.id, title: session.title, courseId: session.course.id, courseTitle: session.course.title,
         teacherName: session.course.teacher.user.name, startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes,
-        meetingUrl: session.course.enrollments.length ? session.meetingUrl : null,
         isLive: isLiveSessionInProgress(session, now),
       }))}
       onLogout={logoutAction}
