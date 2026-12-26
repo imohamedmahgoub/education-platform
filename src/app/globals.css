@@ -2388,3 +2388,89 @@ html :is(.admin-shell, .teacher-shell) .teacher-action.primary { background: var
 @keyframes art-float { 50% { translate: 0 -22px; rotate: 8deg; } }
 @keyframes art-draw { 0% { stroke-dashoffset: 1; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
 @media (prefers-reduced-motion: reduce) { .role-art * { animation: none !important; } .role-art svg { animation: none !important; } }
+
+/* Admin layout: deep green sidebar, mustard highlights, white cards */
+html main.admin-shell { --a: #c99a2e; --page: #e4eeec; --card: #ffffff; --soft: #eaf2f0; --line: #e1ebe9; --side: #3d5a54; background: radial-gradient(circle at 100% 0, #d5a21f 0 9rem, transparent 9.1rem), var(--page) !important; }
+html[data-theme="dark"] main.admin-shell { --page: #121c1a; --card: #1c2a27; --soft: #243531; --line: #2e423d; --side: #263c37; }
+html .admin-shell aside { border-radius: 0; }
+.side-profile { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 1.5rem 1rem 0.5rem; }
+.side-avatar { display: grid; place-items: center; width: 5rem; height: 5rem; border-radius: 50%; border: 3px solid #c99a2e; font-size: 2rem; font-weight: 800; background: #ffffff1f; }
+html .admin-shell aside nav button { position: relative; color: #e7efed !important; }
+html .admin-shell aside nav button[class~="bg-[#0FBAA6]"] { background: var(--page) !important; box-shadow: none !important; }
+html .admin-shell aside nav button[class~="bg-[#0FBAA6]"] :is(span) { color: var(--a) !important; }
+html .admin-shell aside nav button[class~="bg-[#0FBAA6]"] .truncate { color: var(--side) !important; }
+html[data-theme="dark"] .admin-shell aside nav button[class~="bg-[#0FBAA6]"] .truncate { color: #e7efed !important; }
+@media (min-width: 1024px) {
+  html .admin-shell aside nav button[class~="bg-[#0FBAA6]"] { margin-inline-end: -1.25rem; border-start-end-radius: 0; border-end-end-radius: 0; border-start-start-radius: 2rem; border-end-start-radius: 2rem; }
+  .admin-shell aside nav button[class~="bg-[#0FBAA6]"]::before, .admin-shell aside nav button[class~="bg-[#0FBAA6]"]::after { content: ""; position: absolute; inset-inline-end: 0; width: 1.25rem; height: 1.25rem; }
+  .admin-shell aside nav button[class~="bg-[#0FBAA6]"]::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 1.25rem, var(--page) 1.3rem); }
+  .admin-shell aside nav button[class~="bg-[#0FBAA6]"]::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 1.25rem, var(--page) 1.3rem); }
+  [dir="rtl"].admin-shell aside nav button[class~="bg-[#0FBAA6]"]::before { background: radial-gradient(circle at 100% 0, transparent 1.25rem, var(--page) 1.3rem); }
+  [dir="rtl"].admin-shell aside nav button[class~="bg-[#0FBAA6]"]::after { background: radial-gradient(circle at 100% 100%, transparent 1.25rem, var(--page) 1.3rem); }
+}
+.side-users { margin-bottom: 1rem; }
+.side-users p { font-size: 0.75rem; font-weight: 800; margin-bottom: 0.5rem; }
+.side-users div { display: flex; align-items: center; }
+.side-users :is(span, b) { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-inline-end: -0.5rem; border-radius: 50%; border: 2px solid #fff; background: #5d7c75; font-size: 0.75rem; }
+.side-users b { background: #c99a2e; }
+/* Stat cards: mustard first, then green */
+html .admin-shell .kpi-grid > button { background: #3d5a54 !important; border: 0 !important; border-radius: 1rem; }
+html .admin-shell .kpi-grid > button:first-child { background: #c99a2e !important; }
+html .admin-shell .kpi-grid > button * { color: #fff !important; }
+.chart-card { background: var(--card); border-radius: 1rem; padding: 1.25rem; }
+.chart-card h3 { font-weight: 800; }
+.chart-card p { font-size: 0.75rem; opacity: 0.6; }
+.bars { display: flex; align-items: flex-end; justify-content: space-around; height: 12rem; }
+.bars div { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; font-size: 0.75rem; }
+.bars span { width: 0.6rem; min-height: 4px; border-radius: 4px; background: linear-gradient(#c99a2e, #3d5a54); animation: bar-up 0.8s ease-out; transform-origin: bottom; }
+@keyframes bar-up { from { transform: scaleY(0); } }
+.donut-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2rem; margin-top: 1rem; }
+.donut { width: 10rem; height: 10rem; border-radius: 50%; mask: radial-gradient(transparent 55%, #000 56%); }
+.donut-row li { display: flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0; }
+.donut-row i { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+/* Developer drawing behind the page */
+.dev-art { position: fixed; z-index: -1; bottom: 0; inset-inline-end: 0; width: min(34rem, 60vw); pointer-events: none; }
+.admin-shell section.px-4 { padding-bottom: 16rem; }
+.dev-arm, .dev-hand { animation: type 0.28s ease-in-out infinite alternate; }
+.dev-arm-2 { animation-delay: -0.14s; }
+.dev-code path { stroke-dasharray: 110; animation: code 3.5s linear infinite; }
+.dev-code path:nth-child(2) { animation-delay: 0.5s; }
+.dev-code path:nth-child(3) { animation-delay: 1s; }
+.dev-code path:nth-child(4) { animation-delay: 1.5s; }
+@keyframes type { to { translate: 0 -5px; } }
+@keyframes code { 0% { stroke-dashoffset: 110; } 35%, 85% { stroke-dashoffset: 0; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dev-art *, .bars span { animation: none !important; } }
+
+/* Admin colours: petrol blue, amber, soft tints */
+html main.admin-shell { --a: #d9911b; --page: #eef3f5; --card: #ffffff; --soft: #e3eef2; --line: #dbe6ea; --side: #173f4f; background: var(--page) !important; }
+html[data-theme="dark"] main.admin-shell { --page: #0e1a20; --card: #152630; --soft: #1d3440; --line: #27424f; --side: #12313e; }
+.side-avatar, .side-users b { border-color: #d9911b; }
+html .side-users b { background: #d9911b; }
+.bars span { background: linear-gradient(#d9911b, #1f6f86); }
+
+/* Stat cards */
+.kpi-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.admin-shell .kpi { --k: #1f6f86; display: flex; align-items: center; gap: 1rem; padding: 1.25rem; text-align: start; border-radius: 1.25rem; background: var(--card); border: 1px solid var(--line); border-inline-start: 6px solid var(--k); color: #173f4f; box-shadow: 0 6px 18px rgba(23, 63, 79, 0.07); }
+.admin-shell .kpi:hover { translate: 0 -3px; }
+.admin-shell .kpi-1 { --k: #2a9d8f; }
+.admin-shell .kpi-2 { --k: #d9911b; }
+.admin-shell .kpi-3 { --k: #d1603d; }
+.admin-shell .kpi-4 { --k: #6b5ca5; }
+.admin-shell .kpi-5 { --k: #3b7dd8; }
+.kpi-icon { display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem; border-radius: 1rem; background: var(--k); color: #fff; font-size: 1.4rem; }
+.kpi-text { display: flex; flex-direction: column; min-width: 0; }
+.kpi-label { font-size: 0.85rem; font-weight: 700; }
+.kpi-text strong { font-size: 2rem; line-height: 1.2; font-weight: 900; }
+.kpi-text small { font-size: 0.75rem; opacity: 0.7; }
+html[data-theme="dark"] .admin-shell .kpi { color: #e8f1f4; }
+
+/* Header */
+html main.admin-shell header.admin-bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin: 0.75rem 0.75rem 0; padding: 0.85rem 1.25rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card) !important; }
+.admin-title small { font-size: 0.7rem; font-weight: 700; opacity: 0.6; }
+.admin-title h1 { font-size: 1.35rem; font-weight: 900; }
+.admin-search { flex: 1 1 14rem; max-width: 30rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); }
+.admin-actions { display: flex; align-items: center; gap: 0.75rem; margin-inline-start: auto; }
+.admin-home-link { padding: 0.65rem 1rem; border-radius: 999px; background: var(--soft); font-size: 0.8rem; font-weight: 800; }
+.admin-user { display: flex; align-items: center; gap: 0.6rem; font-size: 0.85rem; font-weight: 800; }
+.admin-user b { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #173f4f; color: #fff; }
+.admin-user small { display: block; font-size: 0.7rem; font-weight: 500; opacity: 0.65; }

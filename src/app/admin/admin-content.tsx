@@ -1,6 +1,6 @@
 "use client";
 
-import RoleArt from "@/components/shared/RoleArt";
+import { AdminCharts, DeveloperArt } from "./admin-visuals";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -103,6 +103,7 @@ type Props = {
   stats: Stats; applications: Application[]; teachers: Teacher[];
   users: User[]; subjects: Subject[]; curriculumEntries: CurriculumEntry[]; courses: Course[];
   liveSessions: LiveSession[];
+  admin: { name: string; email: string | null };
 };
 
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10";
@@ -404,7 +405,7 @@ export default function AdminContent(props: Props) {
 
   return (
     <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="admin-shell min-h-screen bg-background text-foreground">
-      <RoleArt role="admin" />
+      <DeveloperArt />
       <div className="min-h-screen lg:flex">
         <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
@@ -418,7 +419,13 @@ export default function AdminContent(props: Props) {
             <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-teal-300">ADMIN</span>
           </div>
 
-          <div className="px-5 pb-3 pt-7">
+          <div className="side-profile">
+            <span className="side-avatar">{props.admin.name.trim().charAt(0)}</span>
+            <strong>{props.admin.name}</strong>
+            <small dir="ltr">{props.admin.email}</small>
+          </div>
+
+          <div className="px-5 pb-3 pt-4">
             <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">{t("القائمة الرئيسية", "MAIN MENU")}</p>
             <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
               {tabs.map(item => (
@@ -434,9 +441,12 @@ export default function AdminContent(props: Props) {
           </div>
 
           <div className="mt-auto px-5 pb-6 pt-5 lg:pt-8">
-            <div className="mb-4 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-              <div className="flex items-center gap-2 text-xs font-bold text-teal-300"><span className="h-2 w-2 rounded-full bg-teal-400" />{t("النظام يعمل", "System operational")}</div>
-              <p className="mt-2 text-xs leading-5 text-slate-400">{t("إدارة منصة EduHub التعليمية من مكان واحد.", "Manage your EduHub platform from one place.")}</p>
+            <div className="side-users">
+              <p>{t("أحدث المستخدمين", "Newest users")}</p>
+              <div>
+                {props.users.slice(0, 4).map((u) => <span key={u.id} title={u.name}>{u.name.trim().charAt(0)}</span>)}
+                {props.stats.users > 4 && <b>+{props.stats.users - 4}</b>}
+              </div>
             </div>
             <form action={logoutAction}>
               <button className="flex w-full items-center gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-red-400/30 hover:bg-red-400/10 hover:text-red-200">
@@ -448,32 +458,23 @@ export default function AdminContent(props: Props) {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 px-4 py-4 backdrop-blur-xl sm:px-7 lg:px-10">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="text-[11px] font-bold text-slate-400">EduHub <span className="px-1">/</span> Admin <span className="px-1">/</span> <span className="text-teal-700">{activeTab.label}</span></div>
-                <h1 className="mt-1 text-xl font-black tracking-tight sm:text-2xl">{activeTab.label}</h1>
-              </div>
-              <div className="flex items-center gap-3">
-                    <Link
-                  href="/"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-[#123534] transition hover:border-teal-300 hover:bg-teal-50"
-                >
-                  <span aria-hidden="true">⌂</span>
-                  {t("الرئيسية", "Home")}
-                </Link>
-                <div className="hidden items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-500 sm:flex">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />{t("لوحة الإدارة", "Admin workspace")}
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123534] text-sm font-black text-white ring-4 ring-slate-100">A</div>
-              </div>
+          <header className="admin-bar">
+            <div className="admin-title">
+              <small>EduHub / {t("الإدارة", "Admin")}</small>
+              <h1>{activeTab.label}</h1>
             </div>
             {tab !== "overview" && (
-              <div className="relative mt-4 max-w-xl">
-                <span className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400" style={ar ? { right: 14 } : { left: 14 }}>⌕</span>
-                <input className={`${input} !bg-slate-50 ${ar ? "!pr-10" : "!pl-10"}`} placeholder={t("ابحث في هذا القسم...", "Search this section...")} value={query} onChange={e => setQuery(e.target.value)} />
-              </div>
+              <input type="search" className="admin-search" aria-label={t("بحث", "Search")}
+                placeholder={t("ابحث في هذا القسم...", "Search this section...")}
+                value={query} onChange={e => setQuery(e.target.value)} />
             )}
+            <div className="admin-actions">
+              <Link href="/" className="admin-home-link">⌂ {t("الرئيسية", "Home")}</Link>
+              <span className="admin-user">
+                <b aria-hidden="true">{props.admin.name.trim().charAt(0)}</b>
+                <span>{props.admin.name}<small>{t("مدير المنصة", "Administrator")}</small></span>
+              </span>
+            </div>
           </header>
 
           <section className="px-4 py-6 sm:px-7 sm:py-8 lg:px-10 lg:py-9">
@@ -486,21 +487,21 @@ export default function AdminContent(props: Props) {
                 <span className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500">{t("بيانات مباشرة من قاعدة البيانات", "Live database figures")}</span>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="kpi-grid">
                 {stats.map((item, index) => (
-                  <button type="button" key={item.label} onClick={() => changeTab(["users", "users", "teachers", "teachers", "courses", "courses"][index])} className={`${panel} dashboard-enter dashboard-delay-${Math.min(index + 1, 6)} group relative overflow-hidden p-5 text-start transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2`}>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <p className="text-xs font-bold text-slate-500">{item.label}</p>
-                        <p className="mt-3 text-3xl font-black tracking-tight tabular-nums">{item.value.toLocaleString(ar ? "ar-EG" : "en-US")}</p>
-                        <p className="mt-2 text-[11px] font-medium text-slate-400">{item.note}</p>
-                      </div>
-                      <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black ${item.tone}`}>{item.icon}</div>
-                    </div>
-                    <div className={`absolute bottom-0 h-[3px] w-0 bg-[#0FBAA6] transition-all duration-300 group-hover:w-full ${index % 2 ? "right-0" : "left-0"}`} />
+                  <button type="button" key={item.label} className={`kpi kpi-${index}`}
+                    onClick={() => changeTab(["users", "users", "teachers", "teachers", "courses", "courses"][index])}>
+                    <span className="kpi-icon" aria-hidden="true">{item.icon}</span>
+                    <span className="kpi-text">
+                      <span className="kpi-label">{item.label}</span>
+                      <strong>{item.value.toLocaleString(ar ? "ar-EG" : "en-US")}</strong>
+                      <small>{item.note}</small>
+                    </span>
                   </button>
                 ))}
               </div>
+
+              <AdminCharts users={props.users} ar={ar} />
 
               <div className="dashboard-enter dashboard-delay-2 mt-6 grid gap-5 xl:grid-cols-2">
                 <div className={`${panel} p-5 sm:p-6`}>

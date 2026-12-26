@@ -10,7 +10,7 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
-  await requireRole("ADMIN");
+  const admin = await requireRole("ADMIN");
 
   const params = await searchParams;
   const allowedTabs = ["overview", "teachers", "users", "subjects", "curriculum", "courses", "sessions"];
@@ -138,6 +138,7 @@ export default async function AdminPage({
     <div className="border-b bg-white px-6 py-3 text-right"><Link href="/admin/reviews" className="text-sm font-bold text-teal-800">Course review moderation →</Link></div>
     <AdminContent
       initialTab={initialTab}
+      admin={{ name: admin.name, email: admin.email }}
       stats={{
         users: usersCount, students: studentsCount, teachers: teachersCount,
         pending: pendingCount, approved: approvedCount, rejected: rejectedCount,
