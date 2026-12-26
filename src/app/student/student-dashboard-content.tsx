@@ -37,7 +37,6 @@ type Subject = {
   ar: string;
   en: string;
   icon: string;
-  category: "main" | "pass" | "activity";
 };
 
 type Props = {
@@ -212,12 +211,6 @@ export default function StudentDashboardContent({
     engineering: isArabic ? "الهندسة وعلوم الحاسب" : "Engineering and Computer Science",
     business: isArabic ? "الأعمال" : "Business",
     arts: isArabic ? "الآداب والفنون" : "Arts and Humanities",
-  };
-
-  const categoryLabels = {
-    main: t.main,
-    pass: t.pass,
-    activity: t.activity,
   };
 
   return (
@@ -426,32 +419,16 @@ export default function StudentDashboardContent({
             <Link href="/subjects" className="text-sm font-extrabold text-secondary hover:underline">{t.viewAll}</Link>
           </div>
 
-          {subjects.length > 0 && (
-            <div className="mb-5 flex flex-wrap gap-2">
-              {([
-                { key: "main", label: t.mainCount },
-                { key: "pass", label: t.passCount },
-                { key: "activity", label: t.activityCount },
-              ] as const).map(({ key, label }) => (
-                <div key={key} className="rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
-                  <p className="text-xs font-semibold text-slate-500">{label}</p>
-                  <p className="mt-1 text-xl font-black text-primary">{subjects.filter((subject) => subject.category === key).length}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
           {subjects.length === 0 ? (
             <Card className="rounded-2xl py-8 text-center text-sm text-slate-500">{t.noSubjects}</Card>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {subjects.map((subject) => (
-                <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
+                <Link key={subject.slug} href={`/subjects/${subject.slug}`}>
                   <Card hover className="flex h-full items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_20px_rgba(20,33,61,0.04)] hover:shadow-[0_12px_28px_rgba(20,33,61,0.08)]">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#F0F5FA] text-2xl">{subject.icon}</span>
                     <div className="min-w-0">
                       <h3 className="font-extrabold text-primary">{isArabic ? subject.ar : subject.en}</h3>
-                      <p className="mt-1 text-xs text-slate-500">{categoryLabels[subject.category]}</p>
                     </div>
                   </Card>
                 </Link>
