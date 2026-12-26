@@ -16,6 +16,8 @@ export type AuthState = {
   error?:
     | "name"
     | "identifier"
+    | "email"
+    | "phone"
     | "password"
     | "stage"
     | "grade"
@@ -26,6 +28,8 @@ export type AuthState = {
   values?: {
     name?: string;
     identifier?: string;
+    email?: string;
+    phone?: string;
     stage?: string;
     grade?: string;
     system?: string;
@@ -50,7 +54,8 @@ export async function registerAction(
   formData: FormData
 ): Promise<AuthState> {
   const name = String(formData.get("name") ?? "").trim();
-  const rawIdentifier = String(formData.get("identifier") ?? "");
+  const rawEmail = String(formData.get("email") ?? "");
+  const rawPhone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const stage = String(formData.get("stage") ?? "");
   const gradeValue = String(formData.get("grade") ?? "");
@@ -59,7 +64,8 @@ export async function registerAction(
   const trackValue = String(formData.get("track") ?? "");
   const values = {
     name,
-    identifier: rawIdentifier,
+    email: rawEmail,
+    phone: rawPhone,
     stage,
     grade: gradeValue,
     system: systemValue,
@@ -69,8 +75,10 @@ export async function registerAction(
 
   if (name.length < 2 || name.length > 80) return { error: "name", values };
 
-  const identifier = parseIdentifier(rawIdentifier);
-  if (!identifier) return { error: "identifier", values };
+  const emailIdentifier = parseIdentifier(rawEmail);
+  const phoneIdentifier = parseIdentifier(rawPhone);
+  if (!emailIdentifier || emailIdentifier.kind !== "email") return { error: "email", values };
+  if (!phoneIdentifier || phoneIdentifier.kind !== "phone") return { error: "phone", values };
 
   if (
     password.length < PASSWORD_MIN_LENGTH ||
@@ -97,7 +105,11 @@ export async function registerAction(
   let system: "GENERAL" | "BACCALAUREATE" = "GENERAL";
   let track: TrackValue | null = null;
 
-  if (stage === "SECONDARY" && grade === 2) {
+  if (stage === "SECONDARY" && grade === 1) {
+    if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") return { error: "system", values };
+    if (trackValue !== "ALL") return { error: "track", values };
+    system = systemValue;
+  } else if (stage === "SECONDARY" && grade === 2) {
     if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") {
       return { error: "system", values };
     }
@@ -106,7 +118,7 @@ export async function registerAction(
 
     const allowedTracks: string[] =
       system === "GENERAL"
-        ? ["SCIENCE", "LITERATURE"]
+        ? ["SCIENCE", "MATH", "LITERATURE"]
         : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
 
     if (!allowedTracks.includes(trackValue)) {
@@ -115,6 +127,8 @@ export async function registerAction(
 
     track = trackValue as TrackValue;
   } else if (stage === "SECONDARY" && grade === 3) {
+    if (systemValue !== "GENERAL") return { error: "system", values };
+    system = "GENERAL";
     const allowedTracks: string[] = ["SCIENCE", "MATH", "LITERATURE"];
 
     if (!allowedTracks.includes(trackValue)) {
@@ -131,9 +145,8 @@ export async function registerAction(
         name,
         passwordHash,
         role: "STUDENT",
-        ...(identifier.kind === "email"
-          ? { email: identifier.value }
-          : { phone: identifier.value }),
+        email: emailIdentifier.value,
+        phone: phoneIdentifier.value,
         studentProfile: { create: { stage, grade, system, track } },
       },
       select: { id: true },
