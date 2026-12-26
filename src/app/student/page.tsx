@@ -112,7 +112,7 @@ async function StudentDashboard() {
     course.liveSessions.filter((session) => isLiveSessionAvailable(session)).map((session) => ({
       id: session.id, courseId: course.id, title: session.title, courseTitle: course.title,
       startsAt: session.startsAt.toISOString(), durationMinutes: session.durationMinutes,
-      isLive: isLiveSessionInProgress(session), status: session.status, meetingUrl: session.meetingUrl,
+      isLive: isLiveSessionInProgress(session), status: session.status,
     }))
   ).sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 6);
 
