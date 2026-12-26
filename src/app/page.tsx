@@ -12,7 +12,6 @@ export const instant = false;
 
 async function HomePageContent() {
   const user = await getCurrentUser();
-  const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
 
   if (user?.role === "ADMIN") {
     const chartStart = new Date();
@@ -90,6 +89,7 @@ async function HomePageContent() {
   }
 
   if (!user || user.role !== "STUDENT") {
+    const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
     return (
       <HomeContent
         isAuthenticated={!!user}
@@ -106,6 +106,7 @@ async function HomePageContent() {
   });
 
   if (!student?.studentProfile) {
+    const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
     return (
       <HomeContent
         isAuthenticated
