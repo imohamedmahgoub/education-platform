@@ -42,7 +42,6 @@ type Session = {
   teacherName: string;
   startsAt: string;
   durationMinutes: number;
-  meetingUrl: string | null;
   isLive: boolean;
 };
 
