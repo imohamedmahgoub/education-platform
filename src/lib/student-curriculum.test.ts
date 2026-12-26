@@ -8,6 +8,7 @@ import {
   type StudentAcademicProfile,
 } from "./student-curriculum";
 import type { CurriculumItem } from "./curriculum";
+import { getLiveSessionEndAt, isLiveSessionAvailable, isLiveSessionInProgress } from "./live-sessions";
 
 function makeProfile(
   overrides: Partial<StudentAcademicProfile> = {},
@@ -144,5 +145,24 @@ describe("getEligibleSubjectSlugs", () => {
       "mathematics",
       "physics",
     ]);
+  });
+});
+
+
+describe("live session availability", () => {
+  const now = new Date("2026-12-26T12:00:00.000Z");
+  it("keeps upcoming and currently running sessions available", () => {
+    assert.equal(isLiveSessionAvailable({ startsAt: "2026-12-26T12:30:00.000Z", durationMinutes: 60, status: "SCHEDULED" }, now), true);
+    assert.equal(isLiveSessionAvailable({ startsAt: "2026-12-26T11:30:00.000Z", durationMinutes: 60, status: "LIVE" }, now), true);
+    assert.equal(isLiveSessionInProgress({ startsAt: "2026-12-26T11:30:00.000Z", durationMinutes: 60, status: "LIVE" }, now), true);
+  });
+  it("expires a session as soon as its scheduled duration ends", () => {
+    const session = { startsAt: "2026-12-26T10:00:00.000Z", durationMinutes: 60, status: "LIVE" as const };
+    assert.equal(getLiveSessionEndAt(session), new Date("2026-12-26T11:00:00.000Z").getTime());
+    assert.equal(isLiveSessionAvailable(session, now), false);
+  });
+  it("never makes ended or cancelled sessions accessible", () => {
+    assert.equal(isLiveSessionAvailable({ startsAt: "2026-12-26T11:30:00.000Z", durationMinutes: 60, status: "ENDED" }, now), false);
+    assert.equal(isLiveSessionAvailable({ startsAt: "2026-12-26T11:30:00.000Z", durationMinutes: 60, status: "CANCELLED" }, now), false);
   });
 });

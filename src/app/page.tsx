@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { isLiveSessionAvailable, isLiveSessionInProgress } from "@/lib/live-sessions";
 import { logoutAction } from "@/lib/auth/actions";
 import HomeContent from "./home-content";
 import StudentHomeContent from "./student-home-content";
@@ -233,16 +234,9 @@ async function HomePageContent() {
               user: { isActive: true },
             },
           },
-          OR: [
-            { status: "LIVE" },
-            {
-              status: "SCHEDULED",
-              startsAt: { gte: now },
-            },
-          ],
+          status: { in: ["LIVE", "SCHEDULED"] },
         },
         orderBy: { startsAt: "asc" },
-        take: 6,
         include: {
           course: {
             select: {
@@ -297,18 +291,12 @@ async function HomePageContent() {
           en: subject.nameEn,
         })),
       }))}
-      sessions={liveSessions.map((session) => ({
-        id: session.id,
-        title: session.title,
-        courseId: session.course.id,
-        courseTitle: session.course.title,
-        teacherName: session.course.teacher.user.name,
-        startsAt: session.startsAt.toISOString(),
+      sessions={liveSessions.filter((session) => isLiveSessionAvailable(session, now)).slice(0, 6).map((session) => ({
+        id: session.id, title: session.title, courseId: session.course.id, courseTitle: session.course.title,
+        teacherName: session.course.teacher.user.name, startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes,
-        meetingUrl: session.course.enrollments.length
-          ? session.meetingUrl
-          : null,
-        isLive: session.status === "LIVE",
+        meetingUrl: session.course.enrollments.length ? session.meetingUrl : null,
+        isLive: isLiveSessionInProgress(session, now),
       }))}
       onLogout={logoutAction}
     />

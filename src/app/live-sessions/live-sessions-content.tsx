@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
+import { getLiveSessionEndAt } from "@/lib/live-sessions";
 
 type LiveSession = {
   id: string;
@@ -66,14 +67,18 @@ export default function LiveSessionsContent({ sessions }: Props) {
   const t = translations[language];
   const isArabic = language === "ar";
   const [filter, setFilter] = useState<Filter>("all");
-
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setCurrentTime(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const availableSessions = useMemo(() => sessions.filter((session) => getLiveSessionEndAt(session) > currentTime), [sessions, currentTime]);
   const counts = useMemo(() => ({
-    all: sessions.length,
-    live: sessions.filter((session) => session.isLive).length,
-    upcoming: sessions.filter((session) => !session.isLive).length,
-  }), [sessions]);
-
-  const visibleSessions = sessions.filter((session) =>
+    all: availableSessions.length,
+    live: availableSessions.filter((session) => session.isLive).length,
+    upcoming: availableSessions.filter((session) => !session.isLive).length,
+  }), [availableSessions]);
+  const visibleSessions = availableSessions.filter((session) =>
     filter === "all" || (filter === "live" ? session.isLive : !session.isLive)
   );
 
@@ -165,8 +170,8 @@ export default function LiveSessionsContent({ sessions }: Props) {
                     <p>{session.durationMinutes} {t.duration}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5 mt-5">
-                    {session.meetingUrl ? (
-                      <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.join}</a>
+                    {session.meetingUrl && getLiveSessionEndAt(session) > Date.now() ? (
+                      <a href={session.meetingUrl} onClick={(event) => { if (getLiveSessionEndAt(session) <= Date.now()) { event.preventDefault(); setCurrentTime(Date.now()); } }} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.join}</a>
                     ) : (
                       <span className="text-xs font-semibold text-slate-400">{session.isEnrolled ? t.enrolled : t.notEnrolled}</span>
                     )}

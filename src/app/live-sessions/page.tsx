@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
+import { isLiveSessionAvailable, isLiveSessionInProgress } from "@/lib/live-sessions";
 import LiveSessionsContent from "./live-sessions-content";
 
 export const instant = false;
@@ -35,13 +36,7 @@ export default async function LiveSessionsPage() {
           user: { isActive: true },
         },
       },
-      OR: [
-        { status: "LIVE" },
-        {
-          status: "SCHEDULED",
-          startsAt: { gte: now },
-        },
-      ],
+      status: { in: ["LIVE", "SCHEDULED"] },
     },
     orderBy: [{ status: "desc" }, { startsAt: "asc" }],
     include: {
@@ -66,15 +61,10 @@ export default async function LiveSessionsPage() {
 
   return (
     <LiveSessionsContent
-      sessions={sessions.map((session) => ({
-        id: session.id,
-        title: session.title,
-        courseId: session.course.id,
-        courseTitle: session.course.title,
-        teacherName: session.course.teacher.user.name,
-        startsAt: session.startsAt.toISOString(),
-        durationMinutes: session.durationMinutes,
-        isLive: session.status === "LIVE",
+      sessions={sessions.filter((session) => isLiveSessionAvailable(session, now)).map((session) => ({
+        id: session.id, title: session.title, courseId: session.course.id, courseTitle: session.course.title,
+        teacherName: session.course.teacher.user.name, startsAt: session.startsAt.toISOString(),
+        durationMinutes: session.durationMinutes, isLive: isLiveSessionInProgress(session, now),
         isEnrolled: session.course.enrollments.length > 0,
         meetingUrl: session.course.enrollments.length > 0 ? session.meetingUrl : null,
       }))}

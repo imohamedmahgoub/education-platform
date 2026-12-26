@@ -1,11 +1,12 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useLanguage } from "@/app/language-provider";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
 import { Card } from "@/components/ui/Card";
+import { isLiveSessionAvailable } from "@/lib/live-sessions";
 
 type Course = {
   id: string;
@@ -29,6 +30,8 @@ type UpcomingSession = {
   courseTitle: string;
   startsAt: string;
   durationMinutes: number;
+  isLive: boolean;
+  status: "LIVE" | "SCHEDULED" | "ENDED" | "CANCELLED";
   meetingUrl: string | null;
 };
 
@@ -194,7 +197,12 @@ export default function StudentDashboardContent({
   onLogout,
 }: Props) {
   const { language } = useLanguage();
-  const router = useRouter();
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setCurrentTime(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const activeSessions = upcomingSessions.filter((session) => isLiveSessionAvailable(session, currentTime));
   const t = content[language];
   const isArabic = language === "ar";
 
@@ -275,7 +283,7 @@ export default function StudentDashboardContent({
             { label: t.enrolledCourses, value: courses.length, detail: t.enrolledDescription, icon: "📚", tone: "bg-cyan-50 text-cyan-700" },
             { label: t.lessonsCount, value: totalLessons, detail: t.lessons, icon: "▶️", tone: "bg-violet-50 text-violet-700" },
             { label: t.subjectsCount, value: subjects.length, detail: t.mySubjects, icon: "📖", tone: "bg-emerald-50 text-emerald-700" },
-            { label: t.sessionsCount, value: upcomingSessions.length, detail: t.upcomingSessions, icon: "🗓️", tone: "bg-orange-50 text-orange-700" },
+            { label: t.sessionsCount, value: activeSessions.length, detail: t.upcomingSessions, icon: "🗓️", tone: "bg-orange-50 text-orange-700" },
           ].map((stat) => (
             <Link key={stat.label} href={stat.label === t.enrolledCourses || stat.label === t.lessonsCount ? "#my-courses" : stat.label === t.subjectsCount ? "#my-subjects" : "#upcoming-sessions"} className="block rounded-2xl outline-none transition hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><Card padding="sm" className="flex min-h-[126px] h-full items-center gap-3 rounded-2xl border-slate-100 shadow-[0_5px_22px_rgba(20,33,61,0.045)] transition-shadow hover:shadow-[0_12px_28px_rgba(20,33,61,0.09)] sm:gap-4 sm:p-5">
               <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${stat.tone}`}>{stat.icon}</div>
@@ -363,23 +371,32 @@ export default function StudentDashboardContent({
                 <h2 className="text-2xl font-black text-primary">{t.upcomingSessions}</h2>
                 <p className="mt-1 text-sm text-slate-500">{t.upcomingDescription}</p>
               </div>
-              {upcomingSessions.length === 0 ? (
-                <Card className="rounded-2xl border-slate-100 py-8 text-center text-sm text-slate-500">{t.noUpcomingSessions}</Card>
-              ) : (
-                <div className="space-y-3">
-                  {upcomingSessions.map((session) => (
-                    <Card key={session.id} padding="sm" role="link" tabIndex={0} aria-label={session.title} onClick={(event) => { if ((event.target as HTMLElement).closest("a")) return; router.push(`/learn/${session.courseId}`); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/learn/${session.courseId}`); } }} className="cursor-pointer rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)] outline-none transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-secondary">
-                      <p className="text-[11px] font-extrabold text-secondary">{session.courseTitle}</p>
-                      <h3 className="mt-1 font-extrabold leading-5 text-primary"><Link href={`/learn/${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></h3>
-                      <p className="mt-2 text-xs leading-5 text-slate-500">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
-                      <p className="mt-1 text-xs text-slate-400">{session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}</p>
-                      {session.meetingUrl && (
-                        <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-9 items-center rounded-lg bg-secondary px-4 py-2 text-xs font-extrabold text-white hover:bg-[#0D9488]">{t.joinSession}</a>
-                      )}
-                    </Card>
-                  ))}
+              <Link href="/live-sessions" aria-label={isArabic ? "عرض كل المحاضرات المباشرة" : "View all live classes"} className="group relative block overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123534] via-[#08736f] to-[#176B86] p-5 text-white shadow-[0_18px_55px_rgba(8,115,111,0.16)] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_65px_rgba(8,115,111,0.24)] focus-visible:ring-4 focus-visible:ring-teal-300 sm:p-7">
+                <div className="pointer-events-none absolute -end-16 -top-24 h-56 w-56 rounded-full bg-cyan-200/15 blur-3xl" />
+                <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+                  <div className="max-w-xl">
+                    <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100 backdrop-blur">
+                      <span className={`h-2.5 w-2.5 rounded-full ${activeSessions.some((session) => session.isLive) ? "animate-pulse bg-red-400" : "bg-cyan-200"}`} />
+                      {activeSessions.some((session) => session.isLive) ? (isArabic ? "في محاضرة شغالة دلوقتي" : "A class is live now") : (isArabic ? "جدول محاضراتك" : "Your live class schedule")}
+                    </div>
+                    <h3 className="text-2xl font-black leading-tight sm:text-3xl">{t.upcomingSessions}</h3>
+                    <p className="mt-3 max-w-lg text-sm leading-7 text-white/75">{t.upcomingDescription}</p>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                      <span className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold">{activeSessions.length} {isArabic ? "محاضرة متاحة" : "available classes"}</span>
+                      <span className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#08736f] shadow-lg transition group-hover:bg-cyan-50">{isArabic ? "استكشف المحاضرات" : "Explore live classes"} <span aria-hidden="true">{isArabic ? "←" : "→"}</span></span>
+                    </div>
+                  </div>
+                  <div className="grid w-full max-w-md gap-3 sm:grid-cols-2 xl:w-[390px] xl:shrink-0">
+                    {activeSessions.length > 0 ? activeSessions.slice(0, 2).map((session) => (
+                      <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                        <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-bold text-cyan-100">{session.courseTitle}</span>{session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-[10px] font-extrabold text-red-100">{isArabic ? "مباشرة الآن" : "Live now"}</span>}</div>
+                        <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-6 text-white">{session.title}</p>
+                        <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+                      </div>
+                    )) : <div className="flex min-h-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 p-5 text-center text-sm leading-7 text-white/75 backdrop-blur-md sm:col-span-2">{t.noUpcomingSessions}</div>}
+                  </div>
                 </div>
-              )}
+              </Link>
             </section>
 
             <section>

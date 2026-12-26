@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { useLanguage } from "./language-provider";
+import { getLiveSessionEndAt } from "@/lib/live-sessions";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
 
@@ -178,6 +180,12 @@ export default function StudentHomeContent({
 }: Props) {
   const { language } = useLanguage();
   const t = translations[language];
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setCurrentTime(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const activeSessions = sessions.filter((session) => getLiveSessionEndAt(session) > currentTime);
   const isArabic = language === "ar";
 
   const gradeLabels = [t.first, t.second, t.third];
@@ -405,16 +413,16 @@ export default function StudentHomeContent({
               <div className="max-w-xl">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100 backdrop-blur">
                   <span className="relative flex h-2.5 w-2.5">
-                    <span className={`absolute inline-flex h-full w-full rounded-full ${sessions.some((session) => session.isLive) ? "animate-ping bg-red-300 opacity-75" : "bg-cyan-200 opacity-50"}`} />
-                    <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${sessions.some((session) => session.isLive) ? "bg-red-400" : "bg-cyan-200"}`} />
+                    <span className={`absolute inline-flex h-full w-full rounded-full ${activeSessions.some((session) => session.isLive) ? "animate-ping bg-red-300 opacity-75" : "bg-cyan-200 opacity-50"}`} />
+                    <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${activeSessions.some((session) => session.isLive) ? "bg-red-400" : "bg-cyan-200"}`} />
                   </span>
-                  {sessions.some((session) => session.isLive) ? t.liveCount : t.upcoming}
+                  {activeSessions.some((session) => session.isLive) ? t.liveCount : t.upcoming}
                 </div>
                 <h2 className="text-2xl font-black leading-tight sm:text-3xl">{t.upcoming}</h2>
                 <p className="mt-3 max-w-lg text-sm leading-7 text-white/75 sm:text-base">{t.upcomingDescription}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <span className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold">
-                    {sessions.length} {t.sessionsCount}
+                    {activeSessions.length} {t.sessionsCount}
                   </span>
                   <span className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#08736f] shadow-lg transition group-hover:bg-cyan-50">
                     {t.openSessions}
@@ -423,7 +431,7 @@ export default function StudentHomeContent({
                 </div>
               </div>
               <div className="grid w-full max-w-md gap-3 sm:grid-cols-2 lg:w-[390px] lg:shrink-0">
-                {sessions.length > 0 ? sessions.slice(0, 2).map((session) => (
+                {activeSessions.length > 0 ? activeSessions.slice(0, 2).map((session) => (
                   <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold text-cyan-100">{session.courseTitle}</span>
