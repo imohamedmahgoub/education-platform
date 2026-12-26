@@ -157,7 +157,7 @@ function RegisterFormFields({
   const [system, setSystem] = useState<System>(
     (state.values?.system as System) ?? "GENERAL"
   );
-  const [track, setTrack] = useState(state.values?.track ?? "");
+  const [track, setTrack] = useState(state.values?.track ?? (state.values?.stage === "SECONDARY" && state.values?.grade === "1" ? "ALL" : ""));
 
   const isGradeTwo = stage === "SECONDARY" && grade === "2";
   const isGradeThree = stage === "SECONDARY" && grade === "3";
