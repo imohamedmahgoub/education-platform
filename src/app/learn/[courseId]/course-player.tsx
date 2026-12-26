@@ -13,6 +13,7 @@ type Lesson = {
   title: string;
   videoUrl: string | null;
   durationSeconds: number | null;
+  attachments: { id: string; fileName: string }[];
 };
 
 type LessonProgress = {
@@ -31,6 +32,12 @@ type Props = {
     subjectIcon: string;
     teacherName: string;
     lessons: Lesson[];
+    assessments: {
+      id: string;
+      title: string;
+      kind: "QUIZ" | "HOMEWORK";
+      submission: { score: number | null; total: number } | null;
+    }[];
   };
   progress: {
     records: LessonProgress[];
@@ -297,6 +304,14 @@ export default function CoursePlayer({ course, progress }: Props) {
                     ? `${formatDuration(activeLesson.durationSeconds)} ${labels.duration}`
                     : (isArabic ? "مدة الفيديو غير متاحة" : "Video duration unavailable")}
                 </p>
+                {activeLesson.attachments.length > 0 && (
+                  <div className="mt-4 space-y-2">
+                    <p className="text-sm font-extrabold">{isArabic ? "ملفات الدرس" : "Lesson files"}</p>
+                    {activeLesson.attachments.map((file) => (
+                      <a key={file.id} href={`/api/attachments/${file.id}`} className="block break-all rounded-xl bg-slate-50 px-4 py-3 text-sm font-bold text-secondary">📄 {file.fileName}</a>
+                    ))}
+                  </div>
+                )}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
                   <button type="button" disabled={activeIndex === 0} onClick={() => setActiveIndex((index) => Math.max(0, index - 1))} className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:border-secondary hover:text-secondary disabled:cursor-not-allowed disabled:opacity-40">{labels.previous}</button>
                   <div className="flex flex-wrap items-center gap-2">
@@ -345,6 +360,26 @@ export default function CoursePlayer({ course, progress }: Props) {
             )}
           </aside>
         </div>
+
+        {course.assessments.length > 0 && (
+          <section className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-black">{isArabic ? "الاختبارات والواجبات" : "Quizzes and homework"}</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {course.assessments.map((item) => (
+                <Link key={item.id} href={`/learn/${course.id}/assessments/${item.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-4">
+                  <span className="text-sm font-extrabold">{item.kind === "QUIZ" ? "📝" : "📒"} {item.title}</span>
+                  <span className="shrink-0 text-xs font-bold text-secondary">
+                    {!item.submission
+                      ? isArabic ? "ابدأ" : "Start"
+                      : item.submission.score === null
+                        ? isArabic ? "مستني التصحيح" : "Awaiting grade"
+                        : <span dir="ltr">{item.submission.score} / {item.submission.total}</span>}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </Container>
     </main>
   );

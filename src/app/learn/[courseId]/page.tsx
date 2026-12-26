@@ -48,6 +48,17 @@ export default async function CoursePlayerPage({ params }: Props) {
               videoUrl: true,
               durationSeconds: true,
               position: true,
+              attachments: { orderBy: { createdAt: "asc" }, select: { id: true, fileName: true } },
+            },
+          },
+          assessments: {
+            where: { isPublished: true },
+            orderBy: { createdAt: "asc" },
+            select: {
+              id: true,
+              title: true,
+              kind: true,
+              submissions: { where: { studentId: user.id }, select: { score: true, total: true } },
             },
           },
         },
@@ -98,6 +109,11 @@ export default async function CoursePlayerPage({ params }: Props) {
           title: lesson.title,
           videoUrl: lesson.videoUrl,
           durationSeconds: lesson.durationSeconds,
+          attachments: lesson.attachments,
+        })),
+        assessments: enrollment.course.assessments.map(({ submissions, ...item }) => ({
+          ...item,
+          submission: submissions[0] ?? null,
         })),
       }}
     />

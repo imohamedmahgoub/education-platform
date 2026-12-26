@@ -677,6 +677,10 @@ export default function TeacherDashboardContent(props: Props) {
 
                       {course.isPublished && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{t.publishedLocked}</p>}
 
+                      <Link href={`/teacher/courses/${course.id}`} className="mb-3 block rounded-lg bg-teal-50 px-3 py-2 text-xs font-bold text-teal-800">
+                        {isArabic ? "ملفات الدروس والاختبارات والواجبات ←" : "Lesson files, quizzes and homework →"}
+                      </Link>
+
                       <details>
                         <summary className="cursor-pointer rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">{t.updateCourse}</summary>
                         <form action={saveTeacherCourseAction} className="mt-3 grid gap-3 md:grid-cols-2">

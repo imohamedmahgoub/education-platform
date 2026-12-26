@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import type { MouseEvent } from "react";
 import { useLanguage } from "@/app/language-provider";
 import {
   markAllNotificationsReadAction,
@@ -29,6 +31,29 @@ export function NotificationCenter({
   const { language } = useLanguage();
   const ar = language === "ar";
   const t = (arabic: string, english: string) => ar ? arabic : english;
+  const router = useRouter();
+
+  async function markRead(item: NotificationItem) {
+    if (item.readAt) return;
+    const data = new FormData();
+    data.set("id", item.id);
+    await markNotificationReadAction(data);
+  }
+
+  async function open(event: MouseEvent, item: NotificationItem) {
+    if (!item.link || item.readAt) return;
+    // Opening in a new tab keeps the browser's behaviour
+    if (event.metaKey || event.ctrlKey || event.shiftKey) {
+      void markRead(item);
+      return;
+    }
+    event.preventDefault();
+    try {
+      await markRead(item);
+    } finally {
+      router.push(item.link);
+    }
+  }
 
   return (
     <section className="mt-6 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
@@ -81,10 +106,12 @@ export function NotificationCenter({
             return (
               <article key={item.id} className={`p-5 transition hover:bg-slate-50/70 sm:px-7 ${item.readAt ? "" : "bg-teal-50/30"}`}>
                 {item.link ? (
-                  <Link href={item.link} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                  <Link href={item.link} onClick={(event) => void open(event, item)} onAuxClick={() => void markRead(item)} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                     {content}
                   </Link>
-                ) : content}
+                ) : (
+                  <div onClick={() => void markRead(item)} className={item.readAt ? "" : "cursor-pointer"}>{content}</div>
+                )}
                 {!item.readAt && (
                   <form action={markNotificationReadAction} className="mt-3 ps-14">
                     <input type="hidden" name="id" value={item.id} />
