@@ -48,7 +48,7 @@ export default async function LiveSessionRoomPage({ params }: Props) {
   const isEnrolled = session.course.enrollments.length > 0;
   let safeMeetingUrl: string | null = null;
 
-  if (available && inProgress && isEnrolled && session.meetingUrl) {
+  if (available && isEnrolled && session.meetingUrl) {
     try {
       const parsed = new URL(session.meetingUrl);
       if (parsed.protocol === "https:" || parsed.protocol === "http:") safeMeetingUrl = parsed.toString();
