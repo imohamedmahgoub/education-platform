@@ -27,6 +27,7 @@ export default async function TeacherDashboardPage() {
       experienceYears: true,
       applicationStatus: true,
       subjects: {
+        where: { curriculum: { some: { category: "MAIN" } } },
         orderBy: { nameEn: "asc" },
         select: { id: true, nameAr: true, nameEn: true },
       },
