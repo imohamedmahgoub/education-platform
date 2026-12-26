@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import { useLanguage } from "./language-provider";
+import { getLiveSessionEndAt } from "@/lib/live-sessions";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { Container } from "@/components/layout/Container";
 
@@ -11,7 +13,6 @@ type Subject = {
   ar: string;
   en: string;
   icon: string;
-  category: "main" | "pass" | "activity";
 };
 
 type Course = {
@@ -41,7 +42,6 @@ type Session = {
   teacherName: string;
   startsAt: string;
   durationMinutes: number;
-  meetingUrl: string | null;
   isLive: boolean;
 };
 
@@ -105,6 +105,11 @@ const translations = {
     noSessions: "مفيش محاضرات مباشرة متاحة لصفك حاليًا.",
     liveNow: "مباشرة الآن",
     join: "انضم للمحاضرة",
+    viewAllSessions: "عرض كل المحاضرات",
+    sessionsCount: "محاضرة متاحة",
+    liveCount: "مباشرة الآن",
+    openSessions: "استكشف المحاضرات",
+    noSessionPreview: "تابع جدول المحاضرات القادمة والمباشرة من هنا.",
   },
   en: {
     home: "Home",
@@ -152,6 +157,11 @@ const translations = {
     noSessions: "There are no live classes available for your grade right now.",
     liveNow: "Live Now",
     join: "Join Class",
+    viewAllSessions: "View all classes",
+    sessionsCount: "available classes",
+    liveCount: "Live now",
+    openSessions: "Explore live classes",
+    noSessionPreview: "Browse the full schedule of live and upcoming classes.",
   },
 };
 
@@ -169,6 +179,12 @@ export default function StudentHomeContent({
 }: Props) {
   const { language } = useLanguage();
   const t = translations[language];
+  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  useEffect(() => {
+    const interval = window.setInterval(() => setCurrentTime(Date.now()), 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const activeSessions = sessions.filter((session) => getLiveSessionEndAt(session) > currentTime);
   const isArabic = language === "ar";
 
   const gradeLabels = [t.first, t.second, t.third];
@@ -178,12 +194,6 @@ export default function StudentHomeContent({
   const trackLabel = track
     ? t.tracks[track as keyof typeof t.tracks] ?? track
     : null;
-
-  const categoryLabel = {
-    main: t.main,
-    pass: t.pass,
-    activity: t.activity,
-  };
 
   return (
     <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-background pb-16">
@@ -273,7 +283,7 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {subjects.map((subject) => (
-                <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
+                <Link key={subject.slug} href={`/subjects/${subject.slug}`}>
                   <div className="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg sm:p-5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">
                       {subject.icon}
@@ -281,9 +291,6 @@ export default function StudentHomeContent({
                     <h3 className="mt-4 font-extrabold text-[#123534]">
                       {isArabic ? subject.ar : subject.en}
                     </h3>
-                    <p className="mt-2 text-xs font-semibold text-[#08736f]">
-                      {categoryLabel[subject.category]}
-                    </p>
                   </div>
                 </Link>
               ))}
@@ -394,49 +401,52 @@ export default function StudentHomeContent({
         </section>
 
         <section id="upcoming-sessions" className="mt-12">
-          <div className="mb-5">
-            <h2 className="text-xl font-extrabold text-[#123534] sm:text-2xl">{t.upcoming}</h2>
-            <p className="mt-2 text-sm text-slate-500">{t.upcomingDescription}</p>
-          </div>
-
-          {sessions.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-              {t.noSessions}
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {sessions.map((session) => (
-                <article key={session.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#08736f]">{session.courseTitle}</p>
-                    {session.isLive && (
-                      <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
-                        ● {t.liveNow}
-                      </span>
-                    )}
+          <Link
+            href="/live-sessions"
+            aria-label={t.viewAllSessions}
+            className="group relative block overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123534] via-[#08736f] to-[#176B86] p-6 text-white shadow-[0_18px_55px_rgba(8,115,111,0.18)] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_65px_rgba(8,115,111,0.26)] focus-visible:ring-4 focus-visible:ring-teal-300 sm:p-8 lg:p-10"
+          >
+            <div className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full bg-cyan-200/15 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+            <div className="relative flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-xl">
+                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100 backdrop-blur">
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className={`absolute inline-flex h-full w-full rounded-full ${activeSessions.some((session) => session.isLive) ? "animate-ping bg-red-300 opacity-75" : "bg-cyan-200 opacity-50"}`} />
+                    <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${activeSessions.some((session) => session.isLive) ? "bg-red-400" : "bg-cyan-200"}`} />
+                  </span>
+                  {activeSessions.some((session) => session.isLive) ? t.liveCount : t.upcoming}
+                </div>
+                <h2 className="text-2xl font-black leading-tight sm:text-3xl">{t.upcoming}</h2>
+                <p className="mt-3 max-w-lg text-sm leading-7 text-white/75 sm:text-base">{t.upcomingDescription}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <span className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold">
+                    {activeSessions.length} {t.sessionsCount}
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#08736f] shadow-lg transition group-hover:bg-cyan-50">
+                    {t.openSessions}
+                    <span aria-hidden="true">{isArabic ? "←" : "→"}</span>
+                  </span>
+                </div>
+              </div>
+              <div className="grid w-full max-w-md gap-3 sm:grid-cols-2 lg:w-[390px] lg:shrink-0">
+                {activeSessions.length > 0 ? activeSessions.slice(0, 2).map((session) => (
+                  <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold text-cyan-100">{session.courseTitle}</span>
+                      {session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-[10px] font-extrabold text-red-100">{t.liveNow}</span>}
+                    </div>
+                    <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-6 text-white">{session.title}</p>
+                    <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
                   </div>
-                  <h3 className="mt-2 font-extrabold text-[#123534]"><Link href={`/courses/${session.courseId}`} className="rounded-sm transition hover:text-[#08736f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400">{session.title}</Link></h3>
-                  <p className="mt-2 text-xs text-slate-500">
-                    {t.teacher}: <strong className="text-[#123534]">{session.teacherName}</strong>
-                  </p>
-                  <p className="mt-3 text-sm text-slate-600">
-                    {new Date(session.startsAt).toLocaleString(
-                      isArabic ? "ar-EG" : "en-US",
-                      { dateStyle: "medium", timeStyle: "short" }
-                    )}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {session.durationMinutes} {isArabic ? "دقيقة" : "minutes"}
-                  </p>
-                  {session.meetingUrl && (
-                    <a href={session.meetingUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#05504d]">
-                      {t.join}
-                    </a>
-                  )}
-                </article>
-              ))}
+                )) : (
+                  <div className="flex min-h-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 p-5 text-center text-sm leading-7 text-white/75 backdrop-blur-md sm:col-span-2">
+                    {t.noSessionPreview}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
+          </Link>
         </section>
       </Container>
 

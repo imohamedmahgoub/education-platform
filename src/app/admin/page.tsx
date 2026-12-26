@@ -44,7 +44,7 @@ export default async function AdminPage({
     prisma.teacherProfile.count({ where: { applicationStatus: "PENDING" } }),
     prisma.teacherProfile.count({ where: { applicationStatus: "APPROVED" } }),
     prisma.teacherProfile.count({ where: { applicationStatus: "REJECTED" } }),
-    prisma.subject.count(),
+    prisma.subject.count({ where: { curriculum: { some: { category: "MAIN" } } } }),
     prisma.course.count(),
     prisma.course.count({ where: { isPublished: true } }),
     prisma.course.count({ where: { isPublished: false } }),

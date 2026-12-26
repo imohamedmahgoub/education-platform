@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
+import { isLiveSessionAvailable, isLiveSessionInProgress } from "@/lib/live-sessions";
 import { logoutAction } from "@/lib/auth/actions";
 import HomeContent from "./home-content";
 import StudentHomeContent from "./student-home-content";
@@ -40,7 +41,7 @@ async function HomePageContent() {
       prisma.user.count({ where: { role: "ADMIN" } }),
       prisma.course.count(),
       prisma.course.count({ where: { isPublished: true } }),
-      prisma.subject.count(),
+      prisma.subject.count({ where: { curriculum: { some: { category: "MAIN" } } } }),
       prisma.liveSession.count(),
       prisma.user.findMany({
         where: { createdAt: { gte: chartStart } },
@@ -89,11 +90,19 @@ async function HomePageContent() {
   }
 
   if (!user || user.role !== "STUDENT") {
+    const coreSubjects = Array.from(
+      new Map(
+        (await getCurriculum())
+          .filter((item) => item.category === "main")
+          .map((item) => [item.slug, item])
+      ).values()
+    );
     return (
       <HomeContent
         isAuthenticated={!!user}
         accountRole={user?.role ?? null}
         teacherApplicationStatus={user?.teacherProfile?.applicationStatus ?? null}
+        subjects={coreSubjects.map(({ slug, ar, en, icon }) => ({ slug, ar, en, icon }))}
       />
     );
   }
@@ -104,7 +113,19 @@ async function HomePageContent() {
   });
 
   if (!student?.studentProfile) {
-    return <HomeContent isAuthenticated />;
+    const coreSubjects = Array.from(
+      new Map(
+        (await getCurriculum())
+          .filter((item) => item.category === "main")
+          .map((item) => [item.slug, item])
+      ).values()
+    );
+    return (
+      <HomeContent
+        isAuthenticated
+        subjects={coreSubjects.map(({ slug, ar, en, icon }) => ({ slug, ar, en, icon }))}
+      />
+    );
   }
 
   const profile = student.studentProfile;
@@ -130,7 +151,9 @@ async function HomePageContent() {
       (effectiveTrack !== null &&
         item.track === effectiveTrack.toLowerCase());
 
-    return matchesStage && matchesGrade && matchesSystem && matchesTrack;
+    const matchesCategory = item.category === "main";
+
+    return matchesCategory && matchesStage && matchesGrade && matchesSystem && matchesTrack;
   });
 
   const subjectSlugs = subjects.map((subject) => subject.slug);
@@ -211,16 +234,9 @@ async function HomePageContent() {
               user: { isActive: true },
             },
           },
-          OR: [
-            { status: "LIVE" },
-            {
-              status: "SCHEDULED",
-              startsAt: { gte: now },
-            },
-          ],
+          status: { in: ["LIVE", "SCHEDULED"] },
         },
         orderBy: { startsAt: "asc" },
-        take: 6,
         include: {
           course: {
             select: {
@@ -254,7 +270,6 @@ async function HomePageContent() {
         ar: subject.ar,
         en: subject.en,
         icon: subject.icon,
-        category: subject.category,
       }))}
       courses={availableCourses.map((course) => ({
         id: course.id,
@@ -276,18 +291,11 @@ async function HomePageContent() {
           en: subject.nameEn,
         })),
       }))}
-      sessions={liveSessions.map((session) => ({
-        id: session.id,
-        title: session.title,
-        courseId: session.course.id,
-        courseTitle: session.course.title,
-        teacherName: session.course.teacher.user.name,
-        startsAt: session.startsAt.toISOString(),
+      sessions={liveSessions.filter((session) => isLiveSessionAvailable(session, now)).slice(0, 6).map((session) => ({
+        id: session.id, title: session.title, courseId: session.course.id, courseTitle: session.course.title,
+        teacherName: session.course.teacher.user.name, startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes,
-        meetingUrl: session.course.enrollments.length
-          ? session.meetingUrl
-          : null,
-        isLive: session.status === "LIVE",
+        isLive: isLiveSessionInProgress(session, now),
       }))}
       onLogout={logoutAction}
     />

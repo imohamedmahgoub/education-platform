@@ -28,7 +28,7 @@ export function getEligibleCurriculumItems(
   const stage = profile.stage.toLowerCase();
   const system = profile.system.toLowerCase();
 
-  return curriculum.filter((item) => {
+  const eligibleItems = curriculum.filter((item) => {
     const matchesStage = item.stage === stage;
     const matchesGrade = item.grade === String(profile.grade);
     const matchesSystem = item.system === "all" || item.system === system;
@@ -36,8 +36,12 @@ export function getEligibleCurriculumItems(
       item.track === "all" ||
       (effectiveTrack !== null && item.track === effectiveTrack);
 
-    return matchesStage && matchesGrade && matchesSystem && matchesTrack;
+    const matchesCategory = item.category === "main";
+
+    return matchesCategory && matchesStage && matchesGrade && matchesSystem && matchesTrack;
   });
+
+  return Array.from(new Map(eligibleItems.map((item) => [item.slug, item])).values());
 }
 
 export function getEligibleSubjectSlugs(

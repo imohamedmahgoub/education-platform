@@ -4,6 +4,7 @@ import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { getCurriculum } from "@/lib/curriculum";
 import { getEffectiveStudentTrack, getEligibleCurriculumItems } from "@/lib/student-curriculum";
+import { isLiveSessionAvailable, isLiveSessionInProgress } from "@/lib/live-sessions";
 import { logoutAction } from "@/lib/auth/actions";
 import StudentDashboardContent from "./student-dashboard-content";
 
@@ -38,14 +39,7 @@ async function StudentDashboard() {
               _count: {
                 select: { lessons: true },
               },
-              liveSessions: {
-                where: {
-                  startsAt: { gte: new Date() },
-                  status: "SCHEDULED",
-                },
-                orderBy: { startsAt: "asc" },
-                take: 3,
-              },
+              liveSessions: { where: { status: { in: ["LIVE", "SCHEDULED"] } }, orderBy: { startsAt: "asc" } },
               teacher: {
                 include: {
                   user: {
@@ -115,18 +109,12 @@ async function StudentDashboard() {
   }));
 
   const upcomingSessions = student.enrollments.flatMap(({ course }) =>
-    course.liveSessions.map((session) => ({
-      id: session.id,
-      courseId: course.id,
-      title: session.title,
-      courseTitle: course.title,
-      startsAt: session.startsAt.toISOString(),
-      durationMinutes: session.durationMinutes,
-      meetingUrl: session.meetingUrl,
+    course.liveSessions.filter((session) => isLiveSessionAvailable(session)).map((session) => ({
+      id: session.id, courseId: course.id, title: session.title, courseTitle: course.title,
+      startsAt: session.startsAt.toISOString(), durationMinutes: session.durationMinutes,
+      isLive: isLiveSessionInProgress(session), status: session.status,
     }))
-  ).sort(
-    (a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()
-  );
+  ).sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 6);
 
   const totalLessons = courses.reduce(
     (total, course) => total + course.lessonCount,
@@ -152,7 +140,6 @@ async function StudentDashboard() {
         ar: subject.ar,
         en: subject.en,
         icon: subject.icon,
-        category: subject.category,
       }))}
       onLogout={logoutAction}
     />
