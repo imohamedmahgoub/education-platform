@@ -161,8 +161,8 @@ function RegisterFormFields({
 
   const isGradeTwo = stage === "SECONDARY" && grade === "2";
   const isGradeThree = stage === "SECONDARY" && grade === "3";
-  const showSystem = isGradeTwo;
-  const showTrack = isGradeThree || isGradeTwo;
+  const showSystem = stage === "SECONDARY";
+  const showTrack = stage === "SECONDARY";
 
   const trackOptions =
     isGradeTwo && system === "BACCALAUREATE"
@@ -178,10 +178,13 @@ function RegisterFormFields({
             ["MATH", t.math],
             ["LITERATURE", t.literature],
           ]
-        : [
-            ["SCIENCE", t.science],
-            ["LITERATURE", t.literature],
-          ];
+        : isGradeTwo
+          ? [
+              ["SCIENCE", t.science],
+              ["MATH", t.math],
+              ["LITERATURE", t.literature],
+            ]
+          : [["ALL", t.commonTrack]];
 
   function changeStage(value: Stage) {
     setStage(value);
@@ -192,7 +195,10 @@ function RegisterFormFields({
 
   function changeGrade(value: string) {
     setGrade(value);
-    if (stage === "SECONDARY" && value === "3") {
+    if (stage === "SECONDARY" && value === "1") {
+      setSystem("GENERAL");
+      setTrack("ALL");
+    } else if (stage === "SECONDARY" && value === "3") {
       setTrack("SCIENCE");
     } else if (stage === "SECONDARY" && value === "2") {
       setTrack(system === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE");
@@ -203,7 +209,7 @@ function RegisterFormFields({
 
   function changeSystem(value: System) {
     setSystem(value);
-    setTrack(value === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE");
+    setTrack(isGradeTwo ? (value === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE") : "ALL");
   }
 
   return (
@@ -226,17 +232,14 @@ function RegisterFormFields({
         </label>
 
         <label className={labelClass}>
-          {t.identifier}
-          <input
-            name="identifier"
-            type="text"
-            dir="ltr"
-            autoComplete="username"
-            required
-            placeholder={t.identifierHint}
-            defaultValue={state.values?.identifier}
-            className={inputClass}
-          />
+          {t.email}
+          <input name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}
+            placeholder="name@example.com" defaultValue={state.values?.email} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {t.phone}
+          <input name="phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" required
+            placeholder={t.phoneHint} defaultValue={state.values?.phone} className={inputClass} />
         </label>
 
         <label className={labelClass}>
@@ -256,7 +259,7 @@ function RegisterFormFields({
           </span>
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className={labelClass}>
             {t.stage}
             <select
@@ -299,7 +302,7 @@ function RegisterFormFields({
               className={inputClass}
             >
               <option value="GENERAL">{t.general}</option>
-              <option value="BACCALAUREATE">{t.baccalaureate}</option>
+              {grade !== "3" && <option value="BACCALAUREATE">{t.baccalaureate}</option>}
             </select>
           </label>
         )}
@@ -310,6 +313,7 @@ function RegisterFormFields({
             <select
               name="track"
               value={track}
+              disabled={isGradeThree && system !== "GENERAL"}
               onChange={(event) => setTrack(event.target.value)}
               className={inputClass}
             >
@@ -440,16 +444,14 @@ export function TeacherRegisterForm({
         </label>
 
         <label className={labelClass}>
-          {authText[language].identifier}
-          <input
-            name="identifier"
-            type="text"
-            dir="ltr"
-            autoComplete="username"
-            required
-            placeholder={authText[language].identifierHint}
-            className={inputClass}
-          />
+          {authText[language].email}
+          <input name="email" type="email" dir="ltr" autoComplete="email" required maxLength={254}
+            placeholder="name@example.com" defaultValue={state.values?.email} className={inputClass} />
+        </label>
+        <label className={labelClass}>
+          {authText[language].phone}
+          <input name="phone" type="tel" dir="ltr" inputMode="tel" autoComplete="tel" required
+            placeholder={authText[language].phoneHint} defaultValue={state.values?.phone} className={inputClass} />
         </label>
 
         <label className={labelClass}>
@@ -474,6 +476,7 @@ export function TeacherRegisterForm({
             required
             minLength={2}
             maxLength={150}
+            defaultValue={state.values?.qualification}
             className={inputClass}
           />
         </label>
@@ -487,6 +490,7 @@ export function TeacherRegisterForm({
             max={60}
             step={1}
             required
+            defaultValue={state.values?.experienceYears}
             className={inputClass}
           />
         </label>
@@ -499,6 +503,7 @@ export function TeacherRegisterForm({
             minLength={20}
             maxLength={1000}
             rows={4}
+            defaultValue={state.values?.bio}
             className={inputClass}
           />
         </label>
@@ -522,6 +527,7 @@ export function TeacherRegisterForm({
                     type="checkbox"
                     name="subjectIds"
                     value={subject.id}
+                    defaultChecked={state.values?.subjectIds?.includes(subject.id)}
                     className="h-4 w-4 accent-[#08736f]"
                   />
                   {language === "ar" ? subject.nameAr : subject.nameEn}
