@@ -1,35 +1,6 @@
 "use client";
 
-import { useLanguage } from "@/app/language-provider";
-
-type Head = "wild" | "turban" | "short" | "long" | "bald" | "bun" | "fez";
-// [Arabic name, English name, headwear/hair, hair colour, outfit colour, beard, glasses]
-type Scholar = [string, string, Head, string, string, boolean?, boolean?];
-
-const scholars: Record<string, Scholar> = {
-  physics: ["أينشتاين", "Einstein", "wild", "#e5e7eb", "#6b5b4b"],
-  arabic: ["المتنبي", "Al-Mutanabbi", "turban", "#f5efe0", "#7c2d12", true],
-  math: ["الخوارزمي", "Al-Khwarizmi", "turban", "#f5efe0", "#1e3a8a", true],
-  chemistry: ["جابر بن حيان", "Jabir ibn Hayyan", "turban", "#e8d9b0", "#6b2154", true],
-  biology: ["داروين", "Darwin", "bald", "#e5e7eb", "#2f4f3a", true],
-  science: ["ابن الهيثم", "Ibn al-Haytham", "turban", "#f5efe0", "#0f4c5c", true],
-  "integrated-science": ["البيروني", "Al-Biruni", "turban", "#dbe7f0", "#14532d", true],
-  english: ["شكسبير", "Shakespeare", "long", "#5b3a22", "#3f1d38", true],
-  "second-language": ["رفاعة الطهطاوي", "Rifa'a al-Tahtawi", "fez", "#b91c1c", "#1f2937", true],
-  history: ["الطبري", "Al-Tabari", "turban", "#f5efe0", "#5c3d14", true],
-  social: ["ابن بطوطة", "Ibn Battuta", "turban", "#e8d9b0", "#3f6b4f", true],
-  geography: ["الإدريسي", "Al-Idrisi", "turban", "#f5efe0", "#155e75", true],
-  philosophy: ["ابن رشد", "Ibn Rushd", "turban", "#f5efe0", "#3b3560", true],
-  psychology: ["فرويد", "Freud", "bald", "#d1d5db", "#374151", true, true],
-  statistics: ["فلورنس نايتنجيل", "Florence Nightingale", "bun", "#6b4423", "#1f3a5f"],
-  programming: ["آدا لوفليس", "Ada Lovelace", "bun", "#3b2416", "#6d28d9"],
-  ict: ["آلان تورنج", "Alan Turing", "short", "#3b2416", "#334155"],
-  pe: ["بيير دي كوبرتان", "Pierre de Coubertin", "short", "#9ca3af", "#1f2937"],
-  "national-education": ["سعد زغلول", "Saad Zaghloul", "fez", "#b91c1c", "#292524"],
-  "financial-culture": ["طلعت حرب", "Talaat Harb", "fez", "#b91c1c", "#14532d", false, true],
-  accounting: ["لوكا باتشولي", "Luca Pacioli", "short", "#5b3a22", "#57534e"],
-  "business-management": ["بيتر دراكر", "Peter Drucker", "bald", "#d1d5db", "#1f2a44", false, true],
-};
+import { storyScenes } from "./SubjectScenes";
 
 // Glowing writing for each subject
 const formulas: Record<string, string> = {
@@ -38,17 +9,6 @@ const formulas: Record<string, string> = {
   arabic: "الخيلُ والليلُ|ض|فاعِلُنْ|✒", english: "To be|Aa Bb|Verb + ing|✒",
   history: "📜|1798|1919|🏛", geography: "30° N|31° E|🧭|🌍",
   programming: "if (x) { }|</>|O(n log n)|0 1 1 0",
-};
-
-// Side view of the scholar looking up at the sky (faces left)
-const hairShapes: Record<Head, string> = {
-  wild: "M150 120Q120 70 175 62Q190 25 240 48Q300 40 300 95Q345 120 310 160Q335 205 280 205Q245 225 235 185Q250 130 200 105Q180 95 150 120Z",
-  turban: "M142 108Q140 35 230 40Q310 48 292 130L150 118Z",
-  short: "M150 108Q160 50 235 58Q295 70 282 170Q250 175 232 130Q200 100 150 108Z",
-  long: "M150 108Q165 45 240 55Q310 80 290 240Q240 250 235 150Q205 100 150 108Z",
-  bald: "M235 120Q290 115 282 190Q245 200 235 120Z",
-  bun: "M150 108Q165 50 230 58Q270 30 310 65Q325 110 285 120Q290 180 245 185Q235 110 150 108Z",
-  fez: "M168 80L185 15L268 25L272 92Z",
 };
 
 // [sky top, sky bottom, glow colour, motion, ground shape]
@@ -70,7 +30,7 @@ const scenes: Record<string, Scene> = {
   arabic: ["#2b1240", "#c4622d", "#ffd28a", "sway", dunes],
   english: ["#2a0d0d", "#7a2e2e", "#ffd9c2", "fall", city],
   "second-language": ["#1e0f3d", "#6b3fb0", "#e2ccff", "sway", city],
-  history: ["#3a2408", "#b0782a", "#ffe0a0", "drift-side", pyramids],
+  history: ["#17163f", "#c9722a", "#ffe0a0", "drift-side", pyramids],
   social: ["#2a2408", "#4f7a4a", "#f1e6a8", "drift-side", pyramids],
   geography: ["#041c33", "#12808f", "#a5ecff", "sway", waves],
   religion: ["#052b29", "#14665c", "#f3dc9a", "spin", ""],
@@ -142,47 +102,35 @@ function ChemistryLab() {
   );
 }
 
-export default function Scholar({ slug }: { slug: string }) {
-  const { language } = useLanguage();
-  const scholar = scholars[slug];
+export default function SubjectBackground({ slug }: { slug: string }) {
   const writing = (formulas[slug] ?? "✦|✧|?|★").split("|");
-  const head = scholar?.[2];
   const [top, bottom, glow, motion, ground] =
     scenes[slug] ?? ["#0b1224", "#2b3f66", "#cfe0ff", "float", ""];
+  const Story = storyScenes[slug];
+  const floating = slug === "physics" || slug === "chemistry" || Story ? 4 : 16;
 
   return (
-    <div className={`subject-sky scene-${slug}`} style={{
+    <div className={`subject-sky scene-${slug}`} aria-hidden="true" style={{
       background: `radial-gradient(ellipse at 75% 80%, ${glow}33, transparent 55%), linear-gradient(${top}, ${bottom})`,
       color: glow,
     }}>
       {/* Optional real artwork: public/subjects/<slug>-bg.jpg */}
       <div className="sky-photo" style={{ backgroundImage: `url("/subjects/${slug}-bg.jpg")` }} />
-      <div aria-hidden="true">
-        {stars.slice(0, motion === "twinkle" ? 90 : 25).map((star, i) => (
-          <i key={i} className={star.big ? "star star-big" : "star"}
-            style={{ left: `${star.x}%`, top: `${star.y}%`, animationDelay: `${(i % 7) * 0.5}s` }} />
-        ))}
-        {slug === "physics" && <SolarSystem />}
-        {slug === "chemistry" && <ChemistryLab />}
-        {Array.from({ length: slug === "physics" || slug === "chemistry" ? 4 : 16 }, (_, i) => (
-          <span key={i} className={`sky-formula move-${motion}`} dir="auto"
-            style={{ left: `${(i * 23 + 4) % 88}%`, top: `${(i * 37 + 9) % 86}%`, animationDelay: `${-i * 1.1}s` }}>
-            {writing[i % writing.length]}
-          </span>
-        ))}
-        {ground && (
-          <svg className="sky-ground" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <path d={ground} />
-          </svg>
-        )}
-      </div>
-      {scholar && head && (
-        <svg className="sky-scholar" viewBox="0 0 400 500" role="img"
-          aria-label={language === "ar" ? scholar[0] : scholar[1]}>
-          <path d="M70 500Q90 300 190 265L255 245Q380 285 400 420V500Z" />
-          <path d="M165 105Q185 70 235 80Q290 100 270 190L255 260L195 275L190 235Q160 240 152 215L160 200L150 188L160 178Q135 175 140 165L165 135Z" />
-          {scholar[5] && <path d="M150 188Q125 260 190 285Q225 270 225 200Q200 215 150 188Z" />}
-          <path className="sky-hair" d={hairShapes[head]} />
+      {stars.slice(0, motion === "twinkle" ? 90 : 25).map((star, i) => (
+        <i key={i} className={star.big ? "star star-big" : "star"}
+          style={{ left: `${star.x}%`, top: `${star.y}%`, animationDelay: `${(i % 7) * 0.5}s` }} />
+      ))}
+      {slug === "physics" && <SolarSystem />}
+      {slug === "chemistry" && <ChemistryLab />}
+      {Array.from({ length: floating }, (_, i) => (
+        <span key={i} className={`sky-formula move-${motion}`} dir="auto"
+          style={{ left: `${(i * 23 + 4) % 88}%`, top: `${(i * 37 + 9) % 86}%`, animationDelay: `${-i * 1.1}s` }}>
+          {writing[i % writing.length]}
+        </span>
+      ))}
+      {Story ? <Story /> : ground && (
+        <svg className="sky-ground" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d={ground} />
         </svg>
       )}
     </div>

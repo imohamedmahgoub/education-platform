@@ -2171,7 +2171,6 @@ html[data-theme="dark"] .auth-screen {
 }
 .subject-page :is(article, .rounded-2xl):hover {
   translate: 0 -6px;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.14);
 }
 .subject-page :is(button, a[class*="rounded"]) {
   transition: scale 0.18s ease, filter 0.18s ease;
@@ -2180,21 +2179,6 @@ html[data-theme="dark"] .auth-screen {
 .subject-page :is(button, a[class*="rounded"]):not(:disabled):active { scale: 0.96; }
 @media (prefers-reduced-motion: reduce) {
   .subject-page *, .subject-hero::after { animation: none !important; transition: none !important; }
-}
-
-/* Animated subject scholar */
-.scholar { width: 9rem; margin-block-start: 1rem; margin-inline-start: auto; text-align: center; }
-.scholar figcaption { font-weight: 800; color: #fff; }
-.scholar-leg, .scholar-arm, .scholar-body { transform-box: view-box; }
-.scholar-leg { transform-origin: 50px 138px; animation: scholar-step 1s ease-in-out infinite alternate; }
-.scholar-leg-2 { transform-origin: 70px 138px; animation-direction: alternate-reverse; }
-.scholar-arm { transform-origin: 80px 90px; animation: scholar-wave 1.2s ease-in-out infinite alternate; }
-.scholar-body { animation: scholar-bob 0.5s ease-in-out infinite alternate; }
-@keyframes scholar-step { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
-@keyframes scholar-wave { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
-@keyframes scholar-bob { to { transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) {
-  .scholar * { animation: none !important; }
 }
 
 /* Night-sky background on subject pages (not inside the cards) */
@@ -2212,16 +2196,9 @@ html main.subject-page.min-h-screen { background: transparent !important; positi
   text-shadow: 0 0 6px #5fc0ff, 0 0 18px #2f8fe0; opacity: 0.75; white-space: nowrap;
   animation: drift 8s ease-in-out infinite;
 }
-.sky-scholar {
-  position: absolute; right: -1rem; bottom: 0; height: min(75vh, 40rem); max-width: 60%;
-  fill: #0a1730; filter: drop-shadow(-4px -2px 6px #6fc4ff);
-  animation: breathe 6s ease-in-out infinite; transform-origin: bottom center;
-}
-.sky-scholar .sky-hair { fill: #9fb8d4; }
 @keyframes twinkle { 50% { opacity: 0.25; } }
 @keyframes drift { 50% { translate: 0 -14px; opacity: 1; } }
-@keyframes breathe { 50% { scale: 1.015; } }
-.subject-page section > div.mb-6 :is(h2, p) { color: #fff; text-shadow: 0 1px 8px #000; }
+.subject-page section > div.mb-6 :is(h2, p) { color: #fff; }
 @media (prefers-reduced-motion: reduce) {
   .subject-sky * { animation: none !important; }
 }
@@ -2230,11 +2207,7 @@ html main.subject-page.min-h-screen { background: transparent !important; positi
 .sky-formula { color: currentColor; text-shadow: 0 0 10px currentColor; font-size: clamp(1rem, 2vw, 1.75rem); opacity: 0.55; }
 .star { background: currentColor; }
 .star-big { box-shadow: 0 0 8px 2px currentColor; }
-.sky-ground { position: absolute; bottom: 0; width: 100%; height: 30vh; fill: rgba(0, 0, 0, 0.4); }
-.sky-scholar { filter: drop-shadow(-4px -2px 6px currentColor); }
-.scene-math, .scene-programming, .scene-statistics, .scene-accounting {
-  background-color: #000;
-}
+.sky-ground { position: absolute; bottom: 0; width: 100%; height: 30vh; fill: currentColor; opacity: 0.16; }
 .scene-math::after, .scene-accounting::after, .scene-statistics::after {
   content: ""; position: absolute; inset: 0;
   background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px);
@@ -2282,3 +2255,76 @@ html main.subject-page.min-h-screen { background: transparent !important; positi
 @keyframes fill-up { 0%, 10% { transform: scaleY(.15); } 65% { transform: scaleY(1.2); } 80%, 100% { transform: scaleY(.15); } }
 @keyframes tip { 0%, 100% { rotate: 0deg; } 15%, 65% { translate: 0 -12px; } }
 @keyframes boom { 0%, 64% { opacity: 0; scale: .1; } 70% { opacity: 1; scale: 1; } 85% { opacity: .5; scale: 1.5; } 92%, 100% { opacity: 0; scale: 1.8; } }
+
+/* Subject pages: no drop shadows, see-through cards and room for the scene */
+html main.subject-page :is([class*="shadow"], article, .rounded-2xl),
+html main.subject-page :is([class*="shadow"], article, .rounded-2xl):hover { box-shadow: none; }
+main.subject-page { padding-bottom: 42vh; }
+html main.subject-page [class~="bg-white"] { background-color: rgba(255, 255, 255, 0.86) !important; }
+html[data-theme="dark"] main.subject-page [class~="bg-white"] { background-color: rgba(26, 29, 35, 0.84) !important; }
+html main.subject-page nav :is(a, span) { color: rgba(255, 255, 255, 0.9) !important; }
+
+/* Story scenes */
+.scene-art { position: absolute; bottom: 0; left: 50%; translate: -50% 0; width: max(100%, 42rem); height: min(62vh, 34rem); fill: none; overflow: visible; }
+.scene-art text { font: 700 30px Georgia, serif; text-anchor: middle; }
+
+.push-move { animation: push-move 11s linear infinite; }
+.push-thigh { transform-origin: 262px 262px; animation: push-thigh 1.2s ease-in-out infinite; }
+.push-shin { transform-origin: 278px 308px; animation: push-shin 1.2s ease-in-out infinite; }
+.scene-art .mass { font-size: 46px; font-style: italic; fill: #fff4dc; }
+.scene-art .law { font-size: 38px; fill: #fff; }
+.force { animation: force-pulse 2.4s ease-in-out infinite; }
+.dust { animation: dust 1.2s ease-out infinite; opacity: 0; }
+@keyframes push-move { from { translate: -240px 0; opacity: 0; } 8%, 90% { opacity: 1; } to { translate: 280px 0; opacity: 0; } }
+@keyframes push-thigh { 0%, 100% { rotate: -16deg; } 50% { rotate: 38deg; } }
+@keyframes push-shin { 0%, 100% { rotate: -4deg; } 25% { rotate: 34deg; } 60% { rotate: 6deg; } }
+@keyframes force-pulse { 50% { opacity: 0.55; } }
+@keyframes dust { from { opacity: 0.8; } to { translate: -55px -16px; opacity: 0; } }
+
+.mask-float { animation: mask-float 6s ease-in-out infinite; }
+.rays { transform-origin: 600px 270px; animation: m-spin 60s linear infinite; }
+.shine { animation: shine 4.5s ease-in-out infinite; transform: translateX(-200px); /* parked off the mask */ }
+.eye-glow { animation: eye-glow 3s ease-in-out infinite; }
+@keyframes mask-float { 50% { translate: 0 -12px; } }
+@keyframes shine { 0% { transform: translateX(0) skewX(-12deg); } 60%, 100% { transform: translateX(720px) skewX(-12deg); } }
+@keyframes eye-glow { 50% { fill: #2fc4d8; } }
+.scene-history .scene-art { height: min(72vh, 40rem); width: max(100%, 56rem); }
+.sun-glow { transform-origin: 600px 270px; animation: sun-glow 5s ease-in-out infinite; }
+.water { animation: water 4s ease-in-out infinite alternate; }
+.boat { animation: boat 24s ease-in-out infinite alternate; }
+.palm { transform-origin: 4px 356px; animation: swing 5s ease-in-out infinite alternate; }
+.sparkle { animation: sparkle 3.6s ease-in-out infinite backwards; }
+@keyframes sun-glow { 50% { scale: 1.08; } }
+@keyframes water { to { translate: 26px 0; } }
+@keyframes boat { to { translate: 120px 0; } }
+@keyframes sparkle { 0%, 60%, 100% { scale: 0; } 80% { scale: 1; } }
+
+.scene-art .verse text { font: 700 40px "Amiri", "Traditional Arabic", serif; fill: #5a2410; }
+.ink-line { transform-origin: 830px 0; }
+.ink-1 { animation: ink-1 12s linear infinite; }
+.ink-2 { animation: ink-2 12s linear infinite; }
+.qalam { translate: 210px 300px; animation: qalam 12s linear infinite; }
+.lantern { animation: swing 4s ease-in-out infinite alternate; }
+.glow { animation: force-pulse 3s ease-in-out infinite; }
+@keyframes ink-1 { 0% { transform: scaleX(0); } 35%, 100% { transform: scaleX(1); } }
+@keyframes ink-2 { 0%, 40% { transform: scaleX(0); } 75%, 100% { transform: scaleX(1); } }
+@keyframes qalam {
+  0% { translate: 770px 204px; } 35% { translate: 230px 204px; }
+  40% { translate: 790px 298px; } 75% { translate: 210px 300px; } 80%, 94% { translate: 230px 346px; } 100% { translate: 770px 204px; }
+}
+@keyframes swing { from { rotate: -5deg; } to { rotate: 5deg; } }
+
+.scene-art .quote { font-size: 36px; font-style: italic; fill: #fff3cf; }
+.quote tspan { animation: word 7s ease-in-out infinite backwards; }
+.actor { transform-origin: 486px 394px; animation: actor 6s ease-in-out infinite; }
+.skull { animation: skull 4s ease-in-out infinite; }
+.curtain { transform-origin: 0 0; animation: curtain 7s ease-in-out infinite; }
+.spot { transform-origin: 500px 0; animation: swing 8s ease-in-out infinite alternate; }
+@keyframes word { 0% { opacity: 0; } 12%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes actor { 50% { rotate: 1.5deg; } }
+@keyframes skull { 50% { translate: 0 -9px; } }
+@keyframes curtain { 50% { transform: scaleX(1.07); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-sky * { animation: none !important; }
+}

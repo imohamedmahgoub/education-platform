@@ -43,7 +43,7 @@ type Props = {
   existingRating: number | null;
 };
 
-import Scholar from "@/components/shared/Scholar";
+import SubjectBackground from "@/components/shared/SubjectBackground";
 import { getSubjectTheme } from "@/lib/subject-theme";
 
 export default function CourseDetailsContent({
@@ -91,7 +91,7 @@ export default function CourseDetailsContent({
       dir={isArabic ? "rtl" : "ltr"}
       className="subject-page min-h-screen bg-background text-foreground"
     >
-      <Scholar slug={course.subject.slug} />
+      <SubjectBackground slug={course.subject.slug} />
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-[72px] items-center justify-between">
           <Link href="/" className="flex items-center gap-2">

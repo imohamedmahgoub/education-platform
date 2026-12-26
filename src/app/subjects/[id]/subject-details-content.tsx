@@ -38,7 +38,7 @@ type Props = {
   system: string;
 };
 
-import Scholar from "@/components/shared/Scholar";
+import SubjectBackground from "@/components/shared/SubjectBackground";
 import { getSubjectTheme } from "@/lib/subject-theme";
 
 export default function SubjectDetailsContent({
@@ -123,7 +123,7 @@ export default function SubjectDetailsContent({
       dir={isArabic ? "rtl" : "ltr"}
       className="subject-page min-h-screen bg-[#F8FAFC] text-[#123534]"
     >
-      <Scholar slug={subject.slug} />
+      <SubjectBackground slug={subject.slug} />
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2">
