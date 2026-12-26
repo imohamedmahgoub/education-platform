@@ -11,7 +11,6 @@ type Subject = {
   ar: string;
   en: string;
   icon: string;
-  category: "main" | "pass" | "activity";
 };
 
 type Course = {
@@ -179,12 +178,6 @@ export default function StudentHomeContent({
     ? t.tracks[track as keyof typeof t.tracks] ?? track
     : null;
 
-  const categoryLabel = {
-    main: t.main,
-    pass: t.pass,
-    activity: t.activity,
-  };
-
   return (
     <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-background pb-16">
       <header className="border-b border-slate-200 bg-white">
@@ -273,7 +266,7 @@ export default function StudentHomeContent({
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {subjects.map((subject) => (
-                <Link key={`${subject.slug}-${subject.category}`} href={`/subjects/${subject.slug}`}>
+                <Link key={subject.slug} href={`/subjects/${subject.slug}`}>
                   <div className="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:border-teal-200 hover:shadow-lg sm:p-5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">
                       {subject.icon}
@@ -281,9 +274,6 @@ export default function StudentHomeContent({
                     <h3 className="mt-4 font-extrabold text-[#123534]">
                       {isArabic ? subject.ar : subject.en}
                     </h3>
-                    <p className="mt-2 text-xs font-semibold text-[#08736f]">
-                      {categoryLabel[subject.category]}
-                    </p>
                   </div>
                 </Link>
               ))}
