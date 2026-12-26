@@ -76,7 +76,7 @@ export async function teacherRegisterAction(
     select: { id: true },
   });
 
-  if (subjects.length !== subjectIds.length) return { error: "subjects" };
+  if (subjects.length !== subjectIds.length) return { error: "subjects", values };
 
   const passwordHash = await hashPassword(password);
 
@@ -104,7 +104,7 @@ export async function teacherRegisterAction(
 
     await createSession(user.id);
   } catch (error) {
-    if (isUniqueViolation(error)) return { error: "taken" };
+    if (isUniqueViolation(error)) return { error: "taken", values };
     throw error;
   }
 
