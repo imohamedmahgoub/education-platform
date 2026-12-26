@@ -156,7 +156,9 @@ export default function LiveSessionsContent({ sessions }: Props) {
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {visibleSessions.map((session) => (
-                <article key={session.id} className="flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_6px_24px_rgba(20,33,61,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,33,61,0.09)]">
+                <article key={session.id} className="relative flex h-full flex-col rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_6px_24px_rgba(20,33,61,0.045)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(20,33,61,0.09)]">
+                  <Link href={"/live-sessions/" + session.id} aria-label={session.title} className="absolute inset-0 z-0 rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300" />
+                  <div className="pointer-events-none relative z-10 flex h-full flex-col">
                   <div className="flex items-center justify-between gap-3">
                     <span className="min-w-0 truncate text-xs font-extrabold text-[#08736f]">{session.courseTitle}</span>
                     <span className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-extrabold ${session.isLive ? "bg-red-50 text-red-600" : "bg-cyan-50 text-cyan-800"}`}>
@@ -171,11 +173,12 @@ export default function LiveSessionsContent({ sessions }: Props) {
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5 mt-5">
                     {session.meetingUrl && getLiveSessionEndAt(session) > Date.now() ? (
-                      <a href={session.meetingUrl} onClick={(event) => { if (getLiveSessionEndAt(session) <= Date.now()) { event.preventDefault(); setCurrentTime(Date.now()); } }} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.join}</a>
+                      <a href={session.meetingUrl} onClick={(event) => { if (getLiveSessionEndAt(session) <= Date.now()) { event.preventDefault(); setCurrentTime(Date.now()); } }} target="_blank" rel="noopener noreferrer" className="pointer-events-auto relative z-20 inline-flex min-h-11 items-center rounded-xl bg-[#08736f] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#05504d]">{t.join}</a>
                     ) : (
                       <span className="text-xs font-semibold text-slate-400">{session.isEnrolled ? t.enrolled : t.notEnrolled}</span>
                     )}
-                    <Link href={`/courses/${session.courseId}`} className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#123534] transition hover:border-teal-200 hover:bg-teal-50">{t.viewCourse}</Link>
+                    <Link href={`/courses/${session.courseId}`} className="pointer-events-auto relative z-20 inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#123534] transition hover:border-teal-200 hover:bg-teal-50">{t.viewCourse}</Link>
+                  </div>
                   </div>
                 </article>
               ))}
