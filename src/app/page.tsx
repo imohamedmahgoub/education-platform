@@ -137,7 +137,9 @@ async function HomePageContent() {
       (effectiveTrack !== null &&
         item.track === effectiveTrack.toLowerCase());
 
-    return matchesStage && matchesGrade && matchesSystem && matchesTrack;
+    const matchesCategory = item.category === "main";
+
+    return matchesCategory && matchesStage && matchesGrade && matchesSystem && matchesTrack;
   });
 
   const subjectSlugs = subjects.map((subject) => subject.slug);
