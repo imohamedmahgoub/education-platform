@@ -43,7 +43,7 @@ export default async function LiveSessionsPage() {
         },
       ],
     },
-    orderBy: [{ status: "asc" }, { startsAt: "asc" }],
+    orderBy: [{ status: "desc" }, { startsAt: "asc" }],
     include: {
       course: {
         select: {
