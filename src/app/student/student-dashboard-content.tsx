@@ -32,7 +32,6 @@ type UpcomingSession = {
   durationMinutes: number;
   isLive: boolean;
   status: "LIVE" | "SCHEDULED" | "ENDED" | "CANCELLED";
-  meetingUrl: string | null;
 };
 
 type Subject = {
@@ -83,7 +82,6 @@ const content = {
     upcomingSessions: "محاضراتك المباشرة القادمة",
     upcomingDescription: "مواعيد الحصص المباشرة في الكورسات المسجل فيها.",
     noUpcomingSessions: "مفيش محاضرات مباشرة قادمة حاليًا.",
-    joinSession: "انضم للمحاضرة",
     academicInfo: "بياناتك الدراسية",
     stage: "المرحلة الدراسية",
     preparatory: "المرحلة الإعدادية",
@@ -142,7 +140,6 @@ const content = {
     upcomingSessions: "Your Upcoming Live Sessions",
     upcomingDescription: "Your scheduled live classes in enrolled courses.",
     noUpcomingSessions: "There are no upcoming live sessions.",
-    joinSession: "Join Live Session",
     academicInfo: "Academic Information",
     stage: "Educational Stage",
     preparatory: "Preparatory Stage",
