@@ -1,5 +1,6 @@
 "use client";
 
+import RoleArt from "@/components/shared/RoleArt";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -403,6 +404,7 @@ export default function AdminContent(props: Props) {
 
   return (
     <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="admin-shell min-h-screen bg-background text-foreground">
+      <RoleArt role="admin" />
       <div className="min-h-screen lg:flex">
         <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
@@ -683,7 +685,9 @@ export default function AdminContent(props: Props) {
             </>}
 
             {tab === "subjects" && <>
-              <form action={saveSubjectAction} key={editingSubject?.id ?? "new-subject"} className={`${panel} mb-6 p-5 sm:p-6`}>
+              <details className="tcard" key={editingSubject?.id ?? "closed-editingSubject"} open={Boolean(editingSubject)}>
+<summary>➕ {t("مادة جديدة / تعديل", "New / edit subject")}</summary>
+<form action={saveSubjectAction} key={editingSubject?.id ?? "new-subject"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-black">{editingSubject ? t("تعديل المادة الدراسية", "Edit subject") : t("إضافة مادة جديدة", "Add a new subject")}</h3><p className="mt-1 text-xs text-slate-400">{t("أدخل بيانات المادة باللغتين", "Enter subject details in both languages")}</p></div><span className="rounded-xl bg-teal-50 px-3 py-2 text-xl">📚</span></div>
                 <input type="hidden" name="id" value={editingSubject?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -696,6 +700,7 @@ export default function AdminContent(props: Props) {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المادة", "Save subject")}</button>{editingSubject && <button type="button" onClick={() => setEditingSubject(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
               </form>
+</details>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {coreSubjects.map(s => <article key={s.id} className={`${panel} p-5 transition hover:-translate-y-0.5 hover:shadow-md`}>
                   <div className="flex items-start justify-between gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">{s.icon}</span><span className="rounded-lg bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-400">{s.slug}</span></div>
@@ -948,7 +953,9 @@ export default function AdminContent(props: Props) {
             </>}
 
             {tab === "courses" && <>
-              <form action={saveCourseAction} key={editingCourse?.id ?? "new-course"} className={`${panel} mb-6 p-5 sm:p-6`}>
+              <details className="tcard" key={editingCourse?.id ?? "closed-editingCourse"} open={Boolean(editingCourse)}>
+<summary>➕ {t("كورس جديد / تعديل", "New / edit course")}</summary>
+<form action={saveCourseAction} key={editingCourse?.id ?? "new-course"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5"><h3 className="font-black">{editingCourse ? t("تعديل الكورس", "Edit course") : t("إنشاء كورس جديد", "Create a new course")}</h3><p className="mt-1 text-xs text-slate-400">{t("اربط الكورس بمدرس معتمد ومادة دراسية", "Assign an approved teacher and a subject")}</p></div>
                 <input type="hidden" name="id" value={editingCourse?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -963,6 +970,7 @@ export default function AdminContent(props: Props) {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ الكورس", "Save course")}</button>{editingCourse && <button type="button" onClick={() => setEditingCourse(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
               </form>
+</details>
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("قائمة الكورسات", "Course catalog")}</h3><p className="mt-1 text-xs text-slate-400">{filteredCourses.length} {t("كورس", "courses")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredCourses.map(c => <div key={c.id} className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-slate-50/70">
@@ -974,7 +982,9 @@ export default function AdminContent(props: Props) {
             </>}
 
             {tab === "sessions" && <>
-              <form action={saveLiveSessionAction} key={editingSession?.id ?? "new-session"} className={`${panel} mb-6 p-5 sm:p-6`}>
+              <details className="tcard" key={editingSession?.id ?? "closed-editingSession"} open={Boolean(editingSession)}>
+<summary>➕ {t("محاضرة جديدة / تعديل", "New / edit session")}</summary>
+<form action={saveLiveSessionAction} key={editingSession?.id ?? "new-session"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5"><h3 className="font-black">{editingSession ? t("تعديل المحاضرة المباشرة", "Edit live session") : t("جدولة محاضرة مباشرة", "Schedule a live session")}</h3><p className="mt-1 text-xs text-slate-400">{t("حدد الكورس والموعد ورابط الاجتماع", "Set course, schedule and meeting link")}</p></div>
                 <input type="hidden" name="id" value={editingSession?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -987,6 +997,7 @@ export default function AdminContent(props: Props) {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المحاضرة المباشرة", "Save live session")}</button>{editingSession && <button type="button" onClick={() => setEditingSession(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
               </form>
+</details>
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("جدول المحاضرات المباشرة", "Live session schedule")}</h3><p className="mt-1 text-xs text-slate-400">{filteredSessions.length} {t("محاضرة مباشرة", "live sessions")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredSessions.map(s => <article key={s.id} className="flex flex-wrap items-center justify-between gap-4 p-5 hover:bg-slate-50/70">

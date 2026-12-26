@@ -1,5 +1,6 @@
 "use client";
 
+import RoleArt from "@/components/shared/RoleArt";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
@@ -429,6 +430,7 @@ export default function TeacherDashboardContent(props: Props) {
       dir={isArabic ? "rtl" : "ltr"}
       className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#123534]"
     >
+      <RoleArt role="teacher" />
       <aside className="teacher-sidebar">
         <Link href="/teacher" className="teacher-brand">
           <span className="teacher-brand-mark">E</span>
@@ -684,8 +686,8 @@ export default function TeacherDashboardContent(props: Props) {
 
                 <div className="mt-5 grid gap-4">
                   {props.courses.map((course) => (
-                    <article id={`course-management-${course.id}`} key={course.id} className="scroll-mt-24 rounded-2xl border border-slate-200 p-4">
-                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <details id={`course-management-${course.id}`} key={course.id} className="tcard scroll-mt-24">
+                      <summary className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                           <span className="text-xl">{course.subjectIcon}</span>
                           <div className="min-w-0">
@@ -694,7 +696,7 @@ export default function TeacherDashboardContent(props: Props) {
                           </div>
                         </div>
                         <span className={`teacher-status ${course.isPublished ? "published" : "draft"}`}>{course.isPublished ? t.active : t.draft}</span>
-                      </div>
+                      </summary>
 
                       {course.isPublished && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">{t.publishedLocked}</p>}
 
@@ -800,7 +802,7 @@ export default function TeacherDashboardContent(props: Props) {
                         </form>
 </details>
                       </div>
-                    </article>
+                    </details>
                   ))}
                 </div>
               </>

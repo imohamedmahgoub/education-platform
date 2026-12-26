@@ -93,8 +93,8 @@ export default function CourseMaterials({ course }: { course: Course }) {
       <h2 className="text-lg font-black">{ar ? "ملفات الدروس" : "Lesson files"}</h2>
       {course.lessons.length === 0 && <p className={`${cardClass} text-sm text-slate-500`}>{ar ? "ضيف دروس من لوحة المدرس الأول." : "Add lessons from the dashboard first."}</p>}
       {course.lessons.map((lesson, index) => (
-        <section key={lesson.id} className={`${cardClass} space-y-3`}>
-          <h3 className="font-extrabold">{index + 1}. {lesson.title}</h3>
+        <details key={lesson.id} className={`${cardClass} space-y-3`}>
+          <summary className="cursor-pointer font-extrabold">📎 {index + 1}. {lesson.title}</summary>
           {lesson.attachments.map((file) => (
             <div key={file.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3">
               <a href={`/api/attachments/${file.id}`} className="min-w-0 break-all text-sm font-bold text-[#08736f]">📄 {file.fileName}</a>
@@ -104,7 +104,7 @@ export default function CourseMaterials({ course }: { course: Course }) {
             </div>
           ))}
           <PdfUpload lessonId={lesson.id} />
-        </section>
+        </details>
       ))}
 
       <h2 className="pt-3 text-lg font-black">{ar ? "الاختبارات والواجبات" : "Quizzes and homework"}</h2>

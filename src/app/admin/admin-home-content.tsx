@@ -1,5 +1,6 @@
 "use client";
 
+import RoleArt from "@/components/shared/RoleArt";
 import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
@@ -67,6 +68,7 @@ export default function AdminHomeContent(props: Props) {
 
   return (
     <main dir={ar ? "rtl" : "ltr"} className="admin-home min-h-screen bg-[#F4F7FB] text-slate-800">
+      <RoleArt role="admin" />
       <header className="border-b border-slate-200 bg-[#123534] text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <div>

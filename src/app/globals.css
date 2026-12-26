@@ -2362,3 +2362,29 @@ html .admin-shell aside, html .teacher-shell .teacher-sidebar { background: var(
 .tfield :is(input, select, textarea) { width: 100%; min-height: 3rem; font-size: 0.95rem; font-weight: 400; }
 .tbig { display: block; margin-bottom: 0.75rem; padding: 0.9rem 1rem; border-radius: 1rem; border: 2px dashed var(--a); background: var(--soft); font-weight: 800; }
 .tdrop { display: block; width: 100%; margin-top: 0.5rem; padding: 1.5rem; border: 2px dashed #7c3aed; border-radius: 1.25rem; background: rgba(124, 58, 237, 0.06); cursor: pointer; }
+
+/* Calm palettes: admin = navy, sand, brass. Teacher = sage, cream, terracotta */
+.admin-shell, .admin-home { --a: #9a6f2f; --page: #e6e0d4; --card: #f4efe4; --soft: #e9dcc0; --line: #d8cdb6; --side: #16263f; --hero: #1f3557; --w1: #c9d3e3; --w2: #e8d5ae; }
+.teacher-shell, .teacher-home { --a: #4f7a5f; --page: #e3e9df; --card: #f3f4ea; --soft: #dbe6d3; --line: #cbd6c2; --side: #2f4a3c; --hero: #3d6350; --w1: #c3d6c4; --w2: #f0d3c0; }
+html[data-theme="dark"] :is(.admin-shell, .admin-home) { --page: #0f1724; --card: #172235; --soft: #2b2f33; --line: #2c3a52; --w1: #1c2c47; --w2: #2e2717; --txt: #ece6d8; }
+html[data-theme="dark"] :is(.teacher-shell, .teacher-home) { --page: #121a15; --card: #1b2720; --soft: #26382c; --line: #314438; --w1: #1f3327; --w2: #33241c; --txt: #e8ece2; }
+html main:is(.admin-shell, .admin-home, .teacher-shell, .teacher-home) { position: relative; isolation: isolate; }
+html :is(.admin-shell, .admin-home, .teacher-shell, .teacher-home) :is([class~="bg-white"], [class~="bg-white/90"], [class~="bg-slate-50"], .teacher-panel, .teacher-stat-card, .teacher-topbar, .teacher-action:not(.primary), header) {
+  background-color: var(--card) !important;
+  border-color: var(--line) !important;
+}
+html .admin-shell aside, html .teacher-shell .teacher-sidebar { background: var(--side) !important; }
+html .admin-shell aside :is(div, span, button, a, p), html .teacher-shell .teacher-sidebar :is(div, span, strong, small, a, p, button) { color: #f4efe4 !important; }
+html .admin-shell aside nav button[class~="bg-[#0FBAA6]"], html .teacher-shell .teacher-nav-item.active { background: rgba(255, 255, 255, 0.14) !important; box-shadow: inset 0 0 0 2px var(--soft); }
+html .teacher-shell .teacher-welcome, html .admin-home section[class*="bg-gradient"], html .teacher-home section[class~="bg-[#123534]"] { background: linear-gradient(120deg, var(--side), var(--hero)) !important; }
+html main.admin-home header { background: var(--side) !important; }
+html :is(.admin-shell, .teacher-shell) .teacher-action.primary { background: var(--a) !important; color: #fff; }
+
+/* Hand-drawn moving background */
+.role-art { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: var(--a); }
+.role-art svg { position: absolute; width: clamp(4rem, 9vw, 8rem); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.3; animation: art-float 12s ease-in-out infinite; }
+.role-art path { stroke-dasharray: 1; animation: art-draw 9s ease-in-out infinite; animation-delay: inherit; }
+.role-art svg path { animation-delay: -3s; }
+@keyframes art-float { 50% { translate: 0 -22px; rotate: 8deg; } }
+@keyframes art-draw { 0% { stroke-dashoffset: 1; } 35%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .role-art * { animation: none !important; } .role-art svg { animation: none !important; } }
