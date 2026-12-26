@@ -89,7 +89,13 @@ async function HomePageContent() {
   }
 
   if (!user || user.role !== "STUDENT") {
-    const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
+    const coreSubjects = Array.from(
+      new Map(
+        (await getCurriculum())
+          .filter((item) => item.category === "main")
+          .map((item) => [item.slug, item])
+      ).values()
+    );
     return (
       <HomeContent
         isAuthenticated={!!user}
@@ -106,7 +112,13 @@ async function HomePageContent() {
   });
 
   if (!student?.studentProfile) {
-    const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
+    const coreSubjects = Array.from(
+      new Map(
+        (await getCurriculum())
+          .filter((item) => item.category === "main")
+          .map((item) => [item.slug, item])
+      ).values()
+    );
     return (
       <HomeContent
         isAuthenticated
