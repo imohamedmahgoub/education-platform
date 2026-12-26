@@ -11,16 +11,18 @@ import { useLanguage } from "./language-provider";
 import Link from "next/link";
 import { logoutAction } from "@/lib/auth/actions";
 
-const subjectIcons = ["📐", "⚛️", "🧪", "🧬", "📖"];
+type HomeSubject = { slug: string; ar: string; en: string; icon: string };
 
 export default function Home({
   isAuthenticated,
   accountRole,
   teacherApplicationStatus,
+  subjects,
 }: {
   isAuthenticated: boolean;
   accountRole?: string | null;
   teacherApplicationStatus?: string | null;
+  subjects: HomeSubject[];
 }) {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -471,22 +473,17 @@ const navLinks = [
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-            {t.subjects.map((subject, index) => (
+            {subjects.map((subject, index) => (
               <Link
-                href="/subjects"
-                key={subject}
+                href={`/subjects/${subject.slug}`}
+                key={subject.slug}
                 className={`reveal reveal-delay-${(index % 3) + 1} subject-card group flex min-w-0 flex-col items-center rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm transition sm:p-5`}
               >
-                <span
-                  className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-xl sm:mb-4 sm:h-14 sm:w-14 sm:text-2xl ${
-                    index % 2 === 0 ? "bg-teal-50" : "bg-orange-50"
-                  }`}
-                >
-                  {subjectIcons[index]}
+                <span className={`mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-xl sm:mb-4 sm:h-14 sm:w-14 sm:text-2xl ${index % 2 === 0 ? "bg-teal-50" : "bg-orange-50"}`}>
+                  {subject.icon}
                 </span>
-
                 <span className="text-sm font-extrabold text-[#123534] transition group-hover:text-[#08736f] sm:text-base">
-                  {subject}
+                  {isArabic ? subject.ar : subject.en}
                 </span>
               </Link>
             ))}
