@@ -66,7 +66,6 @@ export default async function LiveSessionsPage() {
         teacherName: session.course.teacher.user.name, startsAt: session.startsAt.toISOString(),
         durationMinutes: session.durationMinutes, isLive: isLiveSessionInProgress(session, now),
         isEnrolled: session.course.enrollments.length > 0,
-        meetingUrl: session.course.enrollments.length > 0 ? session.meetingUrl : null,
       }))}
     />
   );
