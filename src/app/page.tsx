@@ -12,6 +12,7 @@ export const instant = false;
 
 async function HomePageContent() {
   const user = await getCurrentUser();
+  const coreSubjects = (await getCurriculum()).filter((item) => item.category === "main");
 
   if (user?.role === "ADMIN") {
     const chartStart = new Date();
@@ -94,6 +95,7 @@ async function HomePageContent() {
         isAuthenticated={!!user}
         accountRole={user?.role ?? null}
         teacherApplicationStatus={user?.teacherProfile?.applicationStatus ?? null}
+        subjects={coreSubjects.map(({ slug, ar, en, icon }) => ({ slug, ar, en, icon }))}
       />
     );
   }
@@ -104,7 +106,12 @@ async function HomePageContent() {
   });
 
   if (!student?.studentProfile) {
-    return <HomeContent isAuthenticated />;
+    return (
+      <HomeContent
+        isAuthenticated
+        subjects={coreSubjects.map(({ slug, ar, en, icon }) => ({ slug, ar, en, icon }))}
+      />
+    );
   }
 
   const profile = student.studentProfile;
