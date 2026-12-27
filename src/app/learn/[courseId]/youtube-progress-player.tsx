@@ -87,10 +87,19 @@ export default function YouTubeProgressPlayer({
       }
     };
 
-    const initializePlayer = () => {
-      if (cancelled || !mountRef.current || !window.YT?.Player || player) return;
+    const container = mountRef.current;
+    if (!container) return;
 
-      player = new window.YT.Player(mountRef.current, {
+    // YouTube swaps the element it receives with an iframe, so hand it a node
+    // that React does not manage. Otherwise unmounting throws removeChild errors.
+    const target = document.createElement("div");
+    target.className = "h-full w-full";
+    container.appendChild(target);
+
+    const initializePlayer = () => {
+      if (cancelled || !window.YT?.Player || player) return;
+
+      player = new window.YT.Player(target, {
         videoId,
         host: "https://www.youtube-nocookie.com",
         playerVars: {
@@ -154,6 +163,7 @@ export default function YouTubeProgressPlayer({
       cancelled = true;
       clearProgressInterval();
       player?.destroy();
+      container.replaceChildren();
     };
   }, [videoId]);
 
