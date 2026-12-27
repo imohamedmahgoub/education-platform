@@ -2582,3 +2582,14 @@ html[data-theme="dark"] .chat-dock { --bg: #152630; --mut: #1d3440; --ink: #e8f1
   .dev-art { display: none; }
   .admin-shell section.px-4, .teacher-shell .teacher-content { padding-bottom: 6rem; }
 }
+
+/* Teacher profile on phones */
+@media (max-width: 767px) {
+  html .teacher-shell .teacher-profile-panel { flex-direction: column; align-items: stretch; }
+  .teacher-shell .teacher-profile-panel > * { width: 100%; flex: none; }
+  .teacher-shell .teacher-profile-panel :is(h2, p, span, label) { overflow-wrap: break-word; }
+}
+
+/* Header scrolls away with the page */
+html main.teacher-shell header.teacher-topbar,
+html main.admin-shell header.admin-bar { position: static; }
