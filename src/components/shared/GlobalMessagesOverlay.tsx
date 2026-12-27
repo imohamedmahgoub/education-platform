@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { replyToConversationAction } from "@/lib/auth/messaging-actions";
@@ -147,7 +146,6 @@ export function GlobalMessagesOverlay() {
                   {c.unreadCount > 0 && <em>{c.unreadCount}</em>}
                 </button>
               ))}
-              <Link href="/courses" onClick={() => setOpen(false)}>{ar ? "الكورسات" : "Courses"}</Link>
             </div>
           )}
         </section>
