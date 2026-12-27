@@ -1,6 +1,8 @@
 "use client";
 
 import Logo from "@/components/shared/Logo";
+import ResetLink from "./reset-link";
+import { toCairoInput } from "@/lib/cairo-time";
 import { AdminCharts, DeveloperArt } from "./admin-visuals";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -580,6 +582,7 @@ export default function AdminContent(props: Props) {
             </>}
 
             {tab === "users" && <>
+              <ResetLink ar={ar} />
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-black">{t("الطلاب", "Students")}</h2><p className="mt-1 text-xs text-slate-400">{t("الطلاب من أحدث 300 حساب مسجل", "Students among the latest 300 accounts")}</p></div><span className="rounded-xl bg-white px-4 py-2 text-xs font-bold text-slate-500 ring-1 ring-slate-200">{filteredUsers.length} {t("طالب", "students")}</span></div>
               <div className={`${panel} overflow-hidden`}>
                 <div className="overflow-x-auto"><table className="neat-table w-full min-w-[760px] text-start">
@@ -993,7 +996,7 @@ export default function AdminContent(props: Props) {
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   <input name="title" required placeholder={t("عنوان المحاضرة المباشرة", "Live session title")} defaultValue={editingSession?.title ?? ""} className={input}/>
                   <select name="courseId" required defaultValue={editingSession?.courseId ?? ""} className={input}><option value="">{t("اختر الكورس", "Select course")}</option>{props.courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
-                  <input name="startsAt" required type="datetime-local" defaultValue={editingSession ? new Date(editingSession.startsAt).toISOString().slice(0,16) : ""} className={input}/>
+                  <input name="startsAt" required type="datetime-local" defaultValue={editingSession ? toCairoInput(editingSession.startsAt) : ""} className={input}/>
                   <input name="durationMinutes" required type="number" min="1" max="1440" placeholder={t("المدة بالدقائق", "Duration in minutes")} defaultValue={editingSession?.durationMinutes ?? 60} className={input}/>
                   <input name="meetingUrl" type="url" placeholder="Meeting URL" defaultValue={editingSession?.meetingUrl ?? ""} className={input}/>
                   <input name="recordingUrl" type="url" placeholder="Recording URL" defaultValue={editingSession?.recordingUrl ?? ""} className={input}/>

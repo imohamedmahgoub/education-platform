@@ -129,10 +129,10 @@ async function main() {
     return { subjectId, ...rest };
   });
 
-  await prisma.$transaction([
-    prisma.curriculumEntry.deleteMany(),
-    prisma.curriculumEntry.createMany({ data }),
-  ]);
+  // Fill only an empty table, so admin edits are never wiped.
+  if ((await prisma.curriculumEntry.count()) === 0) {
+    await prisma.curriculumEntry.createMany({ data });
+  }
 
   console.log(`Seeded ${subjects.length} subjects and ${data.length} curriculum entries`);
 }

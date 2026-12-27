@@ -1,5 +1,6 @@
 "use server";
 
+import { fromCairoInput } from "@/lib/cairo-time";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -270,7 +271,7 @@ export async function saveLiveSessionAction(data: FormData) {
   const id = value(data, "id");
   const courseId = required(data, "courseId");
   const title = required(data, "title");
-  const startsAt = new Date(required(data, "startsAt"));
+  const startsAt = fromCairoInput(required(data, "startsAt"));
   const durationMinutes = Number(required(data, "durationMinutes"));
   const meetingUrl = value(data, "meetingUrl");
   const recordingUrl = value(data, "recordingUrl");

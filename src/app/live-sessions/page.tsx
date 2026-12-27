@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
 import { isLiveSessionAvailable, isLiveSessionInProgress } from "@/lib/live-sessions";
+import { getStudentSubjectSlugs } from "@/lib/student-subjects";
 import LiveSessionsContent from "./live-sessions-content";
 
 export const instant = false;
@@ -24,12 +25,14 @@ export default async function LiveSessionsPage() {
 
   const profile = student.studentProfile;
   const now = new Date();
+  const slugs = await getStudentSubjectSlugs(profile);
 
   const sessions = await prisma.liveSession.findMany({
     where: {
       course: {
         stage: profile.stage,
         grade: profile.grade,
+        subject: { slug: { in: slugs } },
         isPublished: true,
         teacher: {
           applicationStatus: "APPROVED",

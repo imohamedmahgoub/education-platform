@@ -1,3 +1,4 @@
+import { getStudentSubjectSlugs } from "@/lib/student-subjects";
 import { notFound, redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth/guards";
 import { prisma } from "@/lib/prisma";
@@ -15,9 +16,11 @@ export default async function LiveSessionRoomPage({ params }: Props) {
   if (user.role !== "STUDENT") redirect("/");
   const student = await prisma.studentProfile.findUnique({
     where: { userId: user.id },
-    select: { stage: true, grade: true },
+    select: { stage: true, grade: true, system: true, track: true },
   });
   if (!student) redirect("/student");
+
+  const slugs = await getStudentSubjectSlugs(student);
 
   const session = await prisma.liveSession.findFirst({
     where: {
@@ -25,6 +28,7 @@ export default async function LiveSessionRoomPage({ params }: Props) {
       course: {
         stage: student.stage,
         grade: student.grade,
+        subject: { slug: { in: slugs } },
         isPublished: true,
         teacher: { applicationStatus: "APPROVED", user: { isActive: true } },
       },

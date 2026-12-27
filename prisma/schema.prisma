@@ -378,3 +378,9 @@ model Submission {
   @@unique([assessmentId, studentId])
   @@index([studentId])
 }
+
+model LoginThrottle {
+  key   String   @id
+  count Int      @default(0)
+  until DateTime
+}

@@ -120,6 +120,7 @@ export function LoginForm({ redirectTo = "/" }: { redirectTo?: string }) {
           </button>
           </span>
         </label>
+        <p className="text-sm"><Link href="/reset-password" className="font-bold text-[#08736f]">{language === "ar" ? "نسيت كلمة السر؟" : "Forgot your password?"}</Link></p>
 
         <button
           type="submit"

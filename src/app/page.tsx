@@ -1,3 +1,4 @@
+import { getStudentSubjectSlugs } from "@/lib/student-subjects";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -228,6 +229,7 @@ async function HomePageContent() {
           course: {
             stage: profile.stage,
             grade: profile.grade,
+            subject: { slug: { in: await getStudentSubjectSlugs(profile) } },
             isPublished: true,
             teacher: {
               applicationStatus: "APPROVED",

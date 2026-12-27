@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { clearFailures, isLocked, recordFailure } from "./login-throttle";
 import { prisma } from "@/lib/prisma";
 import { parseIdentifier } from "./identifier";
 import {
@@ -24,6 +25,7 @@ export type AuthState = {
     | "system"
     | "track"
     | "taken"
+    | "locked"
     | "credentials";
   values?: {
     name?: string;
@@ -174,6 +176,8 @@ export async function loginAction(
     return { error: "credentials", values };
   }
 
+  if (await isLocked(identifier.value)) return { error: "locked", values };
+
   const user = await prisma.user.findUnique({
     where: identifier.kind === "email"
       ? { email: identifier.value }
@@ -193,8 +197,12 @@ export async function loginAction(
     user?.passwordHash ?? (await getDummyHash())
   );
 
-  if (!user || !valid || !user.isActive) return { error: "credentials", values };
+  if (!user || !valid || !user.isActive) {
+    await recordFailure(identifier.value);
+    return { error: "credentials", values };
+  }
 
+  await clearFailures(identifier.value);
   await createSession(user.id);
   redirect(getRoleHomePath(user));
 }
