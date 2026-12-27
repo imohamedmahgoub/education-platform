@@ -6,10 +6,10 @@ import { useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 
 const main = [
-  { href: "/", icon: "⌂", ar: "الرئيسية", en: "Home" },
+  { href: "/student", icon: "⌂", ar: "الرئيسية", en: "Home" },
   { href: "/student#my-courses", icon: "▤", ar: "كورساتي", en: "My courses" },
   { href: "/live-sessions", icon: "◉", ar: "المباشر", en: "Live" },
-  { href: "/student#account", icon: "◎", ar: "حسابي", en: "Account" },
+  { href: "/account", icon: "◎", ar: "حسابي", en: "Account" },
 ];
 const more = [
   { href: "/subjects", ar: "المواد الدراسية", en: "Subjects" },

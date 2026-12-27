@@ -16,8 +16,12 @@ export default async function AdminPage({
   const allowedTabs = ["overview", "teachers", "users", "subjects", "curriculum", "courses", "sessions"];
   const initialTab = allowedTabs.includes(params.tab ?? "") ? params.tab! : "overview";
 
+  const now = new Date();
+  const chartStart = new Date(now.getFullYear(), now.getMonth() - 5, 1);
   const [
     usersCount,
+    admins,
+    recentRegistrations,
     studentsCount,
     teachersCount,
     pendingCount,
@@ -39,6 +43,8 @@ export default async function AdminPage({
     auditLogs,
   ] = await Promise.all([
     prisma.user.count(),
+    prisma.user.count({ where: { role: "ADMIN" } }),
+    prisma.user.findMany({ where: { createdAt: { gte: chartStart } }, select: { createdAt: true } }),
     prisma.user.count({ where: { role: "STUDENT" } }),
     prisma.teacherProfile.count(),
     prisma.teacherProfile.count({ where: { applicationStatus: "PENDING" } }),
@@ -139,8 +145,13 @@ export default async function AdminPage({
     <AdminContent
       initialTab={initialTab}
       admin={{ name: admin.name, email: admin.email }}
+      monthlyRegistrations={Array.from({ length: 6 }, (_, index) => {
+        const month = new Date(chartStart.getFullYear(), chartStart.getMonth() + index, 1);
+        return recentRegistrations.filter(({ createdAt }) =>
+          createdAt.getFullYear() === month.getFullYear() && createdAt.getMonth() === month.getMonth()).length;
+      })}
       stats={{
-        users: usersCount, students: studentsCount, teachers: teachersCount,
+        users: usersCount, admins, students: studentsCount, teachers: teachersCount,
         pending: pendingCount, approved: approvedCount, rejected: rejectedCount,
         subjects: subjectsCount, courses: coursesCount,
         publishedCourses: publishedCoursesCount, pendingCourses: pendingCoursesCount, sessions: sessionsCount,

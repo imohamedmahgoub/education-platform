@@ -1,19 +1,16 @@
-type U = { name: string; role: string; createdAt: string | Date; studentProfile?: { grade: number; stage: string } | null };
+type Props = { months: number[]; students: number; teachers: number; admins: number; ar: boolean };
 
-export function AdminCharts({ users, ar }: { users: U[]; ar: boolean }) {
+// Counts cover every account. `months` holds sign-ups for the last six months, oldest first.
+export function AdminCharts({ months: joined, students, teachers, admins, ar }: Props) {
   const now = new Date();
   const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
-  const joined = months.map((m) => users.filter((u) => {
-    const d = new Date(u.createdAt);
-    return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
-  }).length);
   const max = Math.max(1, ...joined);
   const share = [
-    { label: ar ? "طلاب" : "Students", role: "STUDENT", color: "#3d5a54" },
-    { label: ar ? "مدرسين" : "Teachers", role: "TEACHER", color: "#c99a2e" },
-    { label: ar ? "إدارة" : "Admins", role: "ADMIN", color: "#2a9d99" },
-  ].map((s) => ({ ...s, count: users.filter((u) => u.role === s.role).length }));
-  const total = Math.max(1, users.length);
+    { label: ar ? "طلاب" : "Students", count: students, color: "#3d5a54" },
+    { label: ar ? "مدرسين" : "Teachers", count: teachers, color: "#c99a2e" },
+    { label: ar ? "إدارة" : "Admins", count: admins, color: "#2a9d99" },
+  ];
+  const total = Math.max(1, students + teachers + admins);
   let at = 0;
   const stops = share.map((s) => `${s.color} ${at}% ${(at += (s.count / total) * 100)}%`).join(", ");
 
@@ -21,25 +18,25 @@ export function AdminCharts({ users, ar }: { users: U[]; ar: boolean }) {
     <div className="mt-5 grid gap-5 lg:grid-cols-2">
       <div className="chart-card">
         <h3>{ar ? "التسجيلات في آخر 6 شهور" : "Sign-ups, last 6 months"}</h3>
-        <p>{ar ? "من أحدث 300 حساب" : "From the latest 300 accounts"}</p>
+        <p>{ar ? "كل الحسابات" : "All accounts"}</p>
         <div className="bars" dir="ltr">
           {months.map((m, i) => (
             <div key={i}>
               <b>{joined[i]}</b>
               <span style={{ height: `${(joined[i] / max) * 8}rem` }} />
-              <small>{m.toLocaleDateString(ar ? "ar-EG" : "en-US", { month: "short" })}</small>
+              <small>{m.toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-US", { month: "short" })}</small>
             </div>
           ))}
         </div>
       </div>
       <div className="chart-card">
         <h3>{ar ? "توزيع الحسابات" : "Account share"}</h3>
-        <p>{ar ? "من أحدث 300 حساب" : "From the latest 300 accounts"}</p>
+        <p>{ar ? "كل الحسابات" : "All accounts"}</p>
         <div className="donut-row">
           <div className="donut" style={{ background: `conic-gradient(${stops})` }} />
           <ul>
             {share.map((s) => (
-              <li key={s.role}><i style={{ background: s.color }} />{s.label}: <b>{s.count}</b></li>
+              <li key={s.label}><i style={{ background: s.color }} />{s.label}: <b>{s.count}</b></li>
             ))}
           </ul>
         </div>

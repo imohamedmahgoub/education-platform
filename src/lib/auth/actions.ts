@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { clearFailures, isLocked, recordFailure } from "./login-throttle";
 import { prisma } from "@/lib/prisma";
 import { parseIdentifier } from "./identifier";
+import { parseStudyProfile } from "@/lib/study-profile";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -61,7 +62,6 @@ export async function registerAction(
   const password = String(formData.get("password") ?? "");
   const stage = String(formData.get("stage") ?? "");
   const gradeValue = String(formData.get("grade") ?? "");
-  const grade = Number(gradeValue);
   const systemValue = String(formData.get("system") ?? "GENERAL");
   const trackValue = String(formData.get("track") ?? "");
   const values = {
@@ -89,56 +89,8 @@ export async function registerAction(
     return { error: "password", values };
   }
 
-  if (stage !== "PREPARATORY" && stage !== "SECONDARY") {
-    return { error: "stage", values };
-  }
-
-  if (![1, 2, 3].includes(grade)) return { error: "grade", values };
-
-  type TrackValue =
-    | "SCIENCE"
-    | "MATH"
-    | "LITERATURE"
-    | "MEDICINE"
-    | "ENGINEERING"
-    | "BUSINESS"
-    | "ARTS";
-
-  let system: "GENERAL" | "BACCALAUREATE" = "GENERAL";
-  let track: TrackValue | null = null;
-
-  if (stage === "SECONDARY" && grade === 1) {
-    if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") return { error: "system", values };
-    if (trackValue !== "ALL") return { error: "track", values };
-    system = systemValue;
-  } else if (stage === "SECONDARY" && grade === 2) {
-    if (systemValue !== "GENERAL" && systemValue !== "BACCALAUREATE") {
-      return { error: "system", values };
-    }
-
-    system = systemValue;
-
-    const allowedTracks: string[] =
-      system === "GENERAL"
-        ? ["SCIENCE", "MATH", "LITERATURE"]
-        : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
-
-    if (!allowedTracks.includes(trackValue)) {
-      return { error: "track", values };
-    }
-
-    track = trackValue as TrackValue;
-  } else if (stage === "SECONDARY" && grade === 3) {
-    if (systemValue !== "GENERAL") return { error: "system", values };
-    system = "GENERAL";
-    const allowedTracks: string[] = ["SCIENCE", "MATH", "LITERATURE"];
-
-    if (!allowedTracks.includes(trackValue)) {
-      return { error: "track", values };
-    }
-
-    track = trackValue as TrackValue;
-  }
+  const study = parseStudyProfile({ stage, grade: gradeValue, system: systemValue, track: trackValue });
+  if ("error" in study) return { error: study.error, values };
   const passwordHash = await hashPassword(password);
 
   try {
@@ -149,7 +101,7 @@ export async function registerAction(
         role: "STUDENT",
         email: emailIdentifier.value,
         phone: phoneIdentifier.value,
-        studentProfile: { create: { stage, grade, system, track } },
+        studentProfile: { create: study.data },
       },
       select: { id: true },
     });

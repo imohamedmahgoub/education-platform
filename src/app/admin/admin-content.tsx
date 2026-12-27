@@ -28,7 +28,7 @@ import {
 } from "@/lib/auth/admin-actions";
 
 type Stats = {
-  users: number; students: number; teachers: number; pending: number;
+  users: number; admins: number; students: number; teachers: number; pending: number;
   approved: number; rejected: number; subjects: number; courses: number;
   publishedCourses: number; pendingCourses: number; sessions: number; enrollments: number;
 };
@@ -106,6 +106,7 @@ type Props = {
   initialTab: string;
   auditLogs: AuditLog[];
   stats: Stats; applications: Application[]; teachers: Teacher[];
+  monthlyRegistrations: number[];
   users: User[]; subjects: Subject[]; curriculumEntries: CurriculumEntry[]; courses: Course[];
   liveSessions: LiveSession[];
   admin: { name: string; email: string | null };
@@ -420,10 +421,9 @@ export default function AdminContent(props: Props) {
               <Logo />
               <div>
                 <div className="text-xl font-black tracking-tight">EduHub</div>
-                <div className="mt-0.5 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">CONTROL CENTER</div>
+                <div className="mt-0.5 text-xs font-bold text-slate-400">{t("لوحة الإدارة", "Control center")}</div>
               </div>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-bold text-teal-300">ADMIN</span>
             <button type="button" className="menu-toggle lg:!hidden" aria-expanded={menuOpen} aria-label={t("القائمة", "Menu")} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "✕" : "☰"}</button>
           </div>
 
@@ -478,7 +478,7 @@ export default function AdminContent(props: Props) {
                 value={query} onChange={e => setQuery(e.target.value)} />
             )}
             <div className="admin-actions">
-              <Link href="/" className="admin-home-link">⌂ {t("الرئيسية", "Home")}</Link>
+              <Link href="/account" className="admin-home-link">⚙ {t("حسابي", "My account")}</Link>
               <span className="admin-user">
                 <b aria-hidden="true">{props.admin.name.trim().charAt(0)}</b>
                 <span>{props.admin.name}<small>{t("مدير المنصة", "Administrator")}</small></span>
@@ -503,14 +503,14 @@ export default function AdminContent(props: Props) {
                     <span className="kpi-icon" aria-hidden="true">{item.icon}</span>
                     <span className="kpi-text">
                       <span className="kpi-label">{item.label}</span>
-                      <strong>{item.value.toLocaleString(ar ? "ar-EG" : "en-US")}</strong>
+                      <strong>{item.value.toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US")}</strong>
                       <small>{item.note}</small>
                     </span>
                   </button>
                 ))}
               </div>
 
-              <AdminCharts users={props.users} ar={ar} />
+              <AdminCharts months={props.monthlyRegistrations} students={props.stats.students} teachers={props.stats.teachers} admins={props.stats.admins} ar={ar} />
 
               <div className="dashboard-enter dashboard-delay-2 mt-6 grid gap-5 xl:grid-cols-2">
                 <div className={`${panel} p-5 sm:p-6`}>
@@ -556,7 +556,7 @@ export default function AdminContent(props: Props) {
                   <button type="button" key={x.id} onClick={() => changeTab(x.tab)} className="flex w-full items-center gap-3 border-b border-slate-50 px-5 py-3.5 text-start transition hover:bg-slate-50 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary sm:px-6">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-600">{x.icon}</div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{x.title}</p><p className="mt-0.5 text-xs text-slate-400">{x.detail}</p></div>
-                    <time className="shrink-0 text-xs text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG" : "en-US")}</time>
+                    <time className="shrink-0 text-xs text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-US")}</time>
                   </button>
                 ))}
               </div>
@@ -597,7 +597,7 @@ export default function AdminContent(props: Props) {
                     <td className={`${cell} text-slate-500`}>{u.email ?? u.phone ?? "—"}</td>
                     <td className={cell}><span className={`rounded-full px-3 py-1.5 text-xs font-bold ${u.isActive ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600"}`}>{u.isActive ? t("نشط", "Active") : t("معطّل", "Disabled")}</span></td>
                     <td className={cell}>{u.studentProfile ? `${u.studentProfile.stage === "PREPARATORY" ? t("إعدادي", "Preparatory") : t("ثانوي", "Secondary")} · ${u.studentProfile.grade}` : u.teacherProfile ? <Status value={u.teacherProfile.applicationStatus} ar={ar}/> : "—"}</td>
-                    <td className={`${cell} text-slate-500`}>{new Date(u.createdAt).toLocaleDateString(ar ? "ar-EG" : "en-US")}</td>
+                    <td className={`${cell} text-slate-500`}>{new Date(u.createdAt).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-US")}</td>
                     <td className={cell}>
                       <div className="flex flex-wrap gap-2">
                         <button type="button" className={secondary} onClick={() => setSelectedUserId(selectedUserId === u.id ? null : u.id)}>{t("التفاصيل", "Details")}</button>
@@ -639,7 +639,7 @@ export default function AdminContent(props: Props) {
                 <div className="mt-5 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{t("نوع الحساب", "Account type")}</p><p className="mt-1 font-black">{u.role}</p></div>
                   <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{t("حالة الحساب", "Account status")}</p><p className="mt-1 font-black">{u.isActive ? t("نشط", "Active") : t("معطّل", "Disabled")}</p></div>
-                  <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{t("تاريخ التسجيل", "Registration date")}</p><p className="mt-1 font-black">{new Date(u.createdAt).toLocaleDateString(ar ? "ar-EG" : "en-US")}</p></div>
+                  <div className="rounded-xl bg-slate-50 p-4"><p className="text-xs text-slate-500">{t("تاريخ التسجيل", "Registration date")}</p><p className="mt-1 font-black">{new Date(u.createdAt).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-US")}</p></div>
                 </div>
                 {u.studentProfile && <p className="mt-4 text-sm font-semibold text-slate-600">{t("المرحلة الدراسية", "Education")}: {u.studentProfile.stage} · {u.studentProfile.grade}</p>}
                 {u.teacherProfile && <p className="mt-4 text-sm font-semibold text-slate-600">{t("حالة طلب المدرس", "Teacher application")}: {u.teacherProfile.applicationStatus}</p>}
@@ -648,7 +648,7 @@ export default function AdminContent(props: Props) {
                   {u.enrollments.length ? <div className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
                     {u.enrollments.map((enrollment, index) => <div key={`${enrollment.course.id}-${index}`} className="flex flex-wrap justify-between gap-2 p-3 text-sm">
                       <div><p className="font-bold">{enrollment.course.title}</p><p className="mt-1 text-xs text-slate-400">{ar ? enrollment.course.subject.nameAr : enrollment.course.subject.nameEn} · {enrollment.course.teacher.user.name}</p></div>
-                      <span className="text-xs text-slate-400">{new Date(enrollment.enrolledAt).toLocaleDateString(ar ? "ar-EG" : "en-US")}</span>
+                      <span className="text-xs text-slate-400">{new Date(enrollment.enrolledAt).toLocaleDateString(ar ? "ar-EG-u-nu-latn" : "en-US")}</span>
                     </div>)}
                   </div> : <p className="mt-3 text-sm text-slate-400">{t("لا توجد اشتراكات مسجلة", "No enrollments found")}</p>}
                 </div>}
@@ -667,7 +667,7 @@ export default function AdminContent(props: Props) {
                   { title: t("تقرير الكورسات", "Courses report"), count: props.courses.length, description: t("الأسعار والنشر والاشتراكات", "Prices, publication and enrollments"), action: exportCourses },
                 ].map(item => <article key={item.title} className={`${panel} p-5`}>
                   <p className="text-xs font-bold text-slate-500">{item.title}</p>
-                  <p className="mt-3 text-3xl font-black">{item.count.toLocaleString(ar ? "ar-EG" : "en-US")}</p>
+                  <p className="mt-3 text-3xl font-black">{item.count.toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US")}</p>
                   <p className="mt-2 text-xs text-slate-400">{item.description}</p>
                   <button type="button" onClick={item.action} className={`${primary} mt-5 w-full`}>{t("تصدير CSV", "Export CSV")} ↓</button>
                 </article>)}
@@ -688,7 +688,7 @@ export default function AdminContent(props: Props) {
                     <td className={cell}><span className="rounded-lg bg-teal-50 px-2 py-1 text-xs font-bold text-teal-700">{log.action}</span></td>
                     <td className={cell}>{log.entityType}</td>
                     <td className={`${cell} whitespace-normal text-slate-500`}>{log.description}</td>
-                    <td className={`${cell} text-slate-500`}>{new Date(log.createdAt).toLocaleString(ar ? "ar-EG" : "en-US")}</td>
+                    <td className={`${cell} text-slate-500`}>{new Date(log.createdAt).toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US")}</td>
                   </tr>)}</tbody>
                 </table></div>
                 {props.auditLogs.length === 0 && <Empty>{t("لا توجد عمليات مسجلة حتى الآن", "No activity recorded yet")}</Empty>}
@@ -1013,7 +1013,7 @@ export default function AdminContent(props: Props) {
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("جدول المحاضرات المباشرة", "Live session schedule")}</h3><p className="mt-1 text-xs text-slate-400">{filteredSessions.length} {t("محاضرة مباشرة", "live sessions")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredSessions.map(s => <article key={s.id} className="flex flex-wrap items-center justify-between gap-4 p-5 hover:bg-slate-50/70">
-                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">◉</div><div className="min-w-0"><h4 className="truncate font-black">{s.title}</h4><p className="mt-1 text-xs text-slate-500">{s.course.title}</p><p className="mt-1 text-xs text-slate-400">{new Date(s.startsAt).toLocaleString(ar ? "ar-EG" : "en-US")} · {s.durationMinutes} {t("دقيقة", "min")}</p></div></div>
+                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">◉</div><div className="min-w-0"><h4 className="truncate font-black">{s.title}</h4><p className="mt-1 text-xs text-slate-500">{s.course.title}</p><p className="mt-1 text-xs text-slate-400">{new Date(s.startsAt).toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US")} · {s.durationMinutes} {t("دقيقة", "min")}</p></div></div>
                   <div className="flex flex-wrap items-center gap-2"><Status value={s.status} ar={ar}/><button onClick={() => { setEditingSession(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button>
                     <ToastForm action={updateLiveSessionStatusAction} done={["حالة المحاضرة اتغيرت", "Session status updated"]} className="flex gap-1"><input type="hidden" name="id" value={s.id}/><select name="status" defaultValue={s.status} className="max-w-32 rounded-lg border border-slate-200 bg-white p-2 text-xs"><option value="SCHEDULED">{t("مجدولة", "Scheduled")}</option><option value="LIVE">{t("مباشرة", "Live")}</option><option value="ENDED">{t("انتهت", "Ended")}</option><option value="CANCELLED">{t("ملغاة", "Cancelled")}</option></select><button className={primary}>{t("تحديث", "Update")}</button></ToastForm>
                     <ToastForm action={deleteLiveSessionAction} done={["المحاضرة اتمسحت", "Session deleted"]} onSubmit={e => { if (!window.confirm(t("حذف المحاضرة المباشرة؟", "Delete this live session?"))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></ToastForm>

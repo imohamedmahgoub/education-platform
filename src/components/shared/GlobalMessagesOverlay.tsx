@@ -142,7 +142,7 @@ export function GlobalMessagesOverlay() {
                   <div key={m.id} className={m.mine ? "bubble mine" : "bubble"}>
                     <p dir="auto">{m.content}</p>
                     <small>
-                      {new Date(m.createdAt).toLocaleTimeString(ar ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}
+                      {new Date(m.createdAt).toLocaleTimeString(ar ? "ar-EG-u-nu-latn" : "en-US", { hour: "numeric", minute: "2-digit" })}
                       {m.mine && <span className={m.readAt ? "seen" : ""}>{m.readAt ? (ar ? " ✓✓ شوهدت" : " ✓✓ Seen") : (ar ? " ✓ اتبعتت" : " ✓ Sent")}</span>}
                     </small>
                   </div>

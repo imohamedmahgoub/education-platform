@@ -164,7 +164,7 @@ export default function LiveSessionsContent({ sessions }: Props) {
                   <h3 className="mt-4 text-lg font-black leading-7">{session.title}</h3>
                   <div className="mt-4 space-y-2 text-sm text-slate-500">
                     <p>{t.teacher}: <strong className="text-[#123534]">{session.teacherName}</strong></p>
-                    <p>{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "full", timeStyle: "short" })}</p>
+                    <p>{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "full", timeStyle: "short" })}</p>
                     <p>{session.durationMinutes} {t.duration}</p>
                   </div>
                   <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-5 mt-5">

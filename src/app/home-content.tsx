@@ -387,22 +387,13 @@ const navLinks = [
 
             <div className="hero-visual relative aspect-[4/4.35] w-full overflow-hidden rounded-[2rem] border-[7px] border-white bg-gradient-to-br from-violet-100 to-teal-50 shadow-[0_28px_80px_rgba(79,70,229,0.18)] sm:rounded-[2.5rem] sm:border-[10px]">
               <img
-                src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=85"
-                alt={isArabic ? "طلاب يتعلمون ويتعاونون معًا" : "Students learning and collaborating together"}
+                src="/hero-study.svg"
+                alt={isArabic ? "طالب بيذاكر على اللابتوب" : "A student studying on a laptop"}
                 className="absolute inset-0 h-full w-full object-cover"
                 loading="eager"
                 fetchPriority="high"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#123534]/85 via-[#123534]/10 to-transparent" />
-
-              <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-3 sm:inset-x-6 sm:top-6">
-                <span className="rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md">
-                  EduHub ✦
-                </span>
-                <span className="rounded-full bg-[#2DD4BF] px-3 py-2 text-xs font-extrabold text-[#123534] shadow-lg sm:text-xs">
-                  {isArabic ? "ابدأ رحلتك اليوم" : "Start today"}
-                </span>
-              </div>
 
               <div className="absolute inset-x-5 bottom-5 text-white sm:inset-x-7 sm:bottom-7">
                 <p className="mb-2 text-xs font-bold tracking-wide text-teal-200 sm:text-sm">
@@ -422,27 +413,6 @@ const navLinks = [
               </div>
             </div>
 
-            <div className="absolute -end-2 top-[34%] hidden h-28 w-24 overflow-hidden rounded-2xl border-4 border-white shadow-2xl shadow-teal-900/20 sm:block sm:h-36 sm:w-28">
-              <img
-                src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=420&q=80"
-                alt={isArabic ? "طلاب في بيئة تعليمية" : "Students in a learning environment"}
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-
-            <div className="absolute -start-3 top-[28%] flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 p-3 shadow-xl shadow-violet-900/10 backdrop-blur sm:-start-8 sm:p-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-xl sm:h-12 sm:w-12 sm:text-2xl">🏆</span>
-              <span>
-                <strong className="block text-sm font-black text-[#123534]">{isArabic ? "طموحك يستحق" : "Aim higher"}</strong>
-                <small className="mt-1 block text-xs font-semibold text-slate-500 sm:text-xs">{isArabic ? "خطوة جديدة كل يوم" : "A little progress daily"}</small>
-              </span>
-            </div>
-
-            <div className="absolute -end-2 bottom-[18%] flex items-center gap-2 rounded-2xl border border-white/80 bg-white/95 px-3 py-3 shadow-xl shadow-teal-900/10 backdrop-blur sm:-end-6 sm:px-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-100 text-lg">✨</span>
-              <span className="text-xs font-extrabold text-[#123534] sm:text-sm">{isArabic ? "تعلم بطريقتك" : "Learn your way"}</span>
-            </div>
           </div>
         </div>
       </section>

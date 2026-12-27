@@ -38,7 +38,7 @@ export default function CourseReviewSection({ courseId, reviews, average, count,
     <div className="mt-5 space-y-4">{reviews.map(review=><article key={review.id} className="border-t border-slate-100 pt-4">
       <div className="flex items-center justify-between gap-3"><p className="font-bold">{review.studentName}</p><span className="text-amber-500" aria-label={`${review.rating} out of 5 stars`}>{ "★".repeat(review.rating)}<span className="text-slate-200">{"★".repeat(5-review.rating)}</span></span></div>
       {review.comment && <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-600">{review.comment}</p>}
-      <p className="mt-1 text-xs text-slate-400">{new Date(review.createdAt).toLocaleDateString(ar?"ar-EG":"en-US")}</p>
+      <p className="mt-1 text-xs text-slate-400">{new Date(review.createdAt).toLocaleDateString(ar?"ar-EG-u-nu-latn":"en-US")}</p>
     </article>)}</div>
   </section>;
 }

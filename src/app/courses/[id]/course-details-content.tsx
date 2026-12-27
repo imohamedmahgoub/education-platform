@@ -62,7 +62,7 @@ export default function CourseDetailsContent({
   const isStudent = viewerRole === "STUDENT";
 
   const formatPrice = (price: string) =>
-    `${Number(price).toLocaleString(isArabic ? "ar-EG" : "en-US")} ${
+    `${Number(price).toLocaleString(isArabic ? "ar-EG-u-nu-latn" : "en-US")} ${
       isArabic ? "جنيه" : "EGP"
     }`;
 

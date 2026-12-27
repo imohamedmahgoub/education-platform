@@ -63,7 +63,7 @@ export default function LiveSessionRoomContent({ session, initialNow, endAt }: P
   const cancelled = session.status === "CANCELLED";
   const canJoin = available && inProgress && session.isEnrolled && Boolean(session.meetingUrl);
   const startsAtLabel = useMemo(
-    () => new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "full", timeStyle: "short" }),
+    () => new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "full", timeStyle: "short" }),
     [session.startsAt, isArabic],
   );
   const statusTitle = cancelled ? t.cancelled : ended ? t.ended : inProgress ? t.live : t.scheduled;

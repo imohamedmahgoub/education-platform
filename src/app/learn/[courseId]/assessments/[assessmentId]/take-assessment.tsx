@@ -32,7 +32,7 @@ export default function TakeAssessment({ courseId, assessment, submission }: Pro
       {assessment.dueAt && (
         <p className="text-sm font-bold text-amber-700" suppressHydrationWarning>
           {ar ? "آخر ميعاد: " : "Deadline: "}
-          {new Date(assessment.dueAt).toLocaleString(ar ? "ar-EG" : "en-US", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" })}
+          {new Date(assessment.dueAt).toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" })}
         </p>
       )}
 

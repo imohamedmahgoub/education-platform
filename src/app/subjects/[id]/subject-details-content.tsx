@@ -68,7 +68,7 @@ export default function SubjectDetailsContent({
     : `${gradeName.en} ${stage === "secondary" ? "Secondary" : "Preparatory"}`;
 
   const formatPrice = (price: string) =>
-    `${Number(price).toLocaleString(isArabic ? "ar-EG" : "en-US")} ${isArabic ? "جنيه" : "EGP"}`;
+    `${Number(price).toLocaleString(isArabic ? "ar-EG-u-nu-latn" : "en-US")} ${isArabic ? "جنيه" : "EGP"}`;
 
   if (!subject) {
     return (

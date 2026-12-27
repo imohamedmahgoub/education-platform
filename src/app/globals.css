@@ -2228,8 +2228,8 @@ html main.subject-page.min-h-screen { background: transparent !important; positi
 html main.subject-page :is([class*="shadow"], article, .rounded-2xl),
 html main.subject-page :is([class*="shadow"], article, .rounded-2xl):hover { box-shadow: none; }
 main.subject-page { padding-bottom: 42vh; }
-html main.subject-page [class~="bg-white"] { background-color: rgba(255, 255, 255, 0.86) !important; }
-html[data-theme="dark"] main.subject-page [class~="bg-white"] { background-color: rgba(26, 29, 35, 0.84) !important; }
+html main.subject-page [class~="bg-white"] { background-color: rgba(255, 255, 255, 0.98) !important; }
+html[data-theme="dark"] main.subject-page [class~="bg-white"] { background-color: rgba(26, 29, 35, 0.97) !important; }
 html main.subject-page nav :is(a, span) { color: rgba(255, 255, 255, 0.9) !important; }
 
 /* Story scenes */
@@ -2386,9 +2386,6 @@ html[data-theme="dark"] .admin-shell aside nav button[class~="bg-[#0FBAA6]"] .tr
 .side-users :is(span, b) { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin-inline-end: -0.5rem; border-radius: 50%; border: 2px solid #fff; background: #5d7c75; font-size: 0.75rem; }
 .side-users b { background: #c99a2e; }
 /* Stat cards: mustard first, then green */
-html .admin-shell .kpi-grid > button { background: #3d5a54 !important; border: 0 !important; border-radius: 1rem; }
-html .admin-shell .kpi-grid > button:first-child { background: #c99a2e !important; }
-html .admin-shell .kpi-grid > button * { color: #fff !important; }
 .chart-card { background: var(--card); border-radius: 1rem; padding: 1.25rem; }
 .chart-card h3 { font-weight: 800; }
 .chart-card p { font-size: 0.75rem; opacity: 0.6; }
@@ -2645,4 +2642,11 @@ html .teacher-shell .side-avatar { border-color: #c0704a; }
 @media (max-width: 760px) {
   .teacher-shell .top-actions { gap: 0.4rem; }
   .teacher-shell .top-pill { min-height: 2.5rem; padding-inline: 0.75rem; font-size: 0.8rem; }
+}
+
+/* Teacher shortcuts keep whole words on phones */
+@media (max-width: 767px) {
+  .teacher-shell .teacher-action-list { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+  .teacher-shell .teacher-action { justify-content: flex-start; padding: 0.8rem 1rem; }
+  .teacher-shell .teacher-action span { overflow-wrap: normal; }
 }

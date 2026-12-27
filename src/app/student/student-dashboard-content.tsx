@@ -226,11 +226,13 @@ export default function StudentDashboardContent({
     <main data-role-theme="student" dir={isArabic ? "rtl" : "ltr"} className="eduhub-student-v2 min-h-screen bg-background pb-16">
       <header className="student-v2-topbar sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <Container className="student-v2-topbar-inner flex min-h-[76px] items-center justify-between gap-4">
-          <Link href="/" className="text-2xl font-black tracking-tight text-primary">
+          <Link href="/student" className="text-2xl font-black tracking-tight text-primary">
             <span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-secondary">Hub</span></span></span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm font-bold text-slate-500 md:flex">
-            <Link href="/" className="hover:text-secondary">{t.home}</Link>
+            <Link href="/teachers" className="hover:text-secondary">{isArabic ? "المدرسين" : "Teachers"}</Link>
+            <Link href="/live-sessions" className="hover:text-secondary">{isArabic ? "المباشر" : "Live"}</Link>
+            <Link href="/account" className="hover:text-secondary">{isArabic ? "حسابي" : "Account"}</Link>
             <Link href="/subjects" className="hover:text-secondary">{t.subjects}</Link>
             <Link href="/courses" className="hover:text-secondary">{t.courses}</Link>
             <Link href="/messages" className="hover:text-secondary">{isArabic ? "الرسائل" : "Messages"}</Link>
@@ -241,7 +243,7 @@ export default function StudentDashboardContent({
               <span aria-hidden="true">🔔</span>
               {unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">{unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}</span>}
             </Link>
-            <form action={onLogout}>
+            <form action={onLogout} className="hidden md:block">
               <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4">
                 {t.logout}
               </button>
@@ -313,7 +315,6 @@ export default function StudentDashboardContent({
           <section id="my-courses" className="student-v2-section dashboard-enter dashboard-delay-2 min-w-0 scroll-mt-24 lg:col-span-7">
             <div className="mb-5 flex items-end justify-between gap-3">
               <div>
-                <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
                 <h2 className="text-2xl font-black text-primary">{t.myCourses}</h2>
                 <p className="mt-1 text-sm text-slate-500">{t.myCoursesDescription}</p>
               </div>
@@ -342,7 +343,7 @@ export default function StudentDashboardContent({
                       <p className="text-xs text-slate-500">{t.teacher}: <span className="font-extrabold text-primary">{course.teacherName}</span></p>
                     </div>
                     <p className="px-4 pb-4 text-xs text-slate-400 sm:px-5">
-                      {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
+                      {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG-u-nu-latn" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
                     </p>
                     <div className="px-4 pb-4 sm:px-5">
                       <div className="mb-3">
@@ -399,7 +400,7 @@ export default function StudentDashboardContent({
                       <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
                         <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-cyan-100">{session.courseTitle}</span>{session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-xs font-extrabold text-red-100">{isArabic ? "مباشرة الآن" : "Live now"}</span>}</div>
                         <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-6 text-white">{session.title}</p>
-                        <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
+                        <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG-u-nu-latn" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
                       </div>
                     )) : <div className="flex min-h-32 items-center justify-center rounded-2xl border border-white/15 bg-white/10 p-5 text-center text-sm leading-7 text-white/75 backdrop-blur-md sm:col-span-2">{t.noUpcomingSessions}</div>}
                   </div>
@@ -411,6 +412,7 @@ export default function StudentDashboardContent({
               <div className="mb-4">
                 <h2 id="account" className="scroll-mt-24 text-xl font-black text-primary">{t.academicInfo}</h2>
                 <p className="mt-1 text-sm text-slate-500">{t.account}</p>
+                <Link href="/account" className="text-sm font-bold text-secondary hover:underline">{isArabic ? "تعديل بياناتي" : "Edit my details"}</Link>
               </div>
               <Card className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
                 <div className="mb-5 flex items-center gap-3 border-b border-slate-100 pb-4">
@@ -425,7 +427,7 @@ export default function StudentDashboardContent({
                   <InfoItem label={t.grade} value={`${gradeLabels[grade - 1] ?? grade}`} />
                   {stage === "secondary" && <InfoItem label={t.system} value={systemLabel} />}
                   {stage === "secondary" && <InfoItem label={t.track} value={track ? trackLabels[track] ?? track : t.noTrack} />}
-                  <InfoItem label={t.joinedAt} value={new Date(joinedAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" })} />
+                  <InfoItem label={t.joinedAt} value={new Date(joinedAt).toLocaleDateString(isArabic ? "ar-EG-u-nu-latn" : "en-US", { year: "numeric", month: "short", day: "numeric" })} />
                   {email && <InfoItem label={t.email} value={email} />}
                   {phone && <InfoItem label={t.phone} value={phone} />}
                 </div>
@@ -437,7 +439,6 @@ export default function StudentDashboardContent({
         <section id="my-subjects" className="student-v2-subjects dashboard-enter dashboard-delay-4 mt-12 scroll-mt-24">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="mb-1 text-xs font-extrabold uppercase tracking-wider text-secondary">EduHub</p>
               <h2 className="text-2xl font-black text-primary">{t.mySubjects}</h2>
               <p className="mt-1 text-sm text-slate-500">{t.mySubjectsDescription}</p>
             </div>

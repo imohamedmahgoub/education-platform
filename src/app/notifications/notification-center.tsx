@@ -60,7 +60,6 @@ export function NotificationCenter({
     <section className="mt-6 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-5 sm:p-7">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-teal-700">EduHub</p>
           <h1 className="mt-2 text-2xl font-black">{t("الإشعارات", "Notifications")}</h1>
           <p className="mt-1 text-sm text-slate-500">
             {unreadCount} {t("إشعار غير مقروء", "unread notifications")}
@@ -96,7 +95,7 @@ export function NotificationCenter({
                   </div>
                   <p className="mt-1 text-sm leading-7 text-slate-600">{body}</p>
                   <time className="mt-2 block text-xs text-slate-400" dateTime={item.createdAt}>
-                    {new Date(item.createdAt).toLocaleString(ar ? "ar-EG" : "en-US")}
+                    {new Date(item.createdAt).toLocaleString(ar ? "ar-EG-u-nu-latn" : "en-US")}
                   </time>
                 </div>
               </div>

@@ -288,7 +288,7 @@ const content = {
 };
 
 function formatDate(value: string, language: "ar" | "en") {
-  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-US", {
+  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -296,7 +296,7 @@ function formatDate(value: string, language: "ar" | "en") {
 }
 
 function formatDateTime(value: string, language: "ar" | "en") {
-  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG" : "en-US", {
+  return new Intl.DateTimeFormat(language === "ar" ? "ar-EG-u-nu-latn" : "en-US", {
     day: "numeric",
     month: "short",
     hour: "numeric",
@@ -442,7 +442,7 @@ export default function TeacherDashboardContent(props: Props) {
             <div className="teacher-topbar-title">{navItems.find((item) => item.href === `#${activeSection}`)?.label}</div>
           </div>
 <div className="top-actions">
-            <Link href="/" className="top-pill">⌂ {isArabic ? "الرئيسية" : "Home"}</Link>
+            <Link href="/account" className="top-pill">⚙ {isArabic ? "حسابي" : "My account"}</Link>
             <Link href="/messages" className="top-pill">{isArabic ? "الرسائل" : "Messages"}</Link>
             <Link href="/teacher/reviews" className="top-pill">{isArabic ? "التقييمات" : "Reviews"}</Link>
             <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
@@ -492,7 +492,7 @@ export default function TeacherDashboardContent(props: Props) {
                 <span className="kpi-icon" aria-hidden="true">{item.icon}</span>
                 <span className="kpi-text">
                   <span className="kpi-label">{item.label}</span>
-                  <strong>{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</strong>
+                  <strong>{item.value.toLocaleString(language === "ar" ? "ar-EG-u-nu-latn" : "en-US")}</strong>
                 </span>
               </a>
             ))}
@@ -526,7 +526,6 @@ export default function TeacherDashboardContent(props: Props) {
 
           <section className="teacher-quick-actions" hidden={activeSection !== "overview"}>
             <div>
-              <span className="teacher-section-kicker">{t.quickActions}</span>
               <h2>{t.quickActions}</h2>
             </div>
             <div className="teacher-action-list">

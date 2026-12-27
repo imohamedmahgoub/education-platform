@@ -68,7 +68,7 @@ function getVideoSource(url: string) {
           : null;
       const videoId = parsed.searchParams.get("v") ?? pathVideoId;
       if (videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-        return { type: "embed" as const, url: `https://www.youtube-nocookie.com/embed/${videoId}` };
+        return { type: "youtube" as const, videoId };
       }
     }
 
@@ -101,6 +101,7 @@ export default function CoursePlayer({ course, progress }: Props) {
     Object.fromEntries(progress.records.map((record) => [record.lessonId, record])),
   );
   const [isSaving, setIsSaving] = useState(false);
+  const [lastResult, setLastResult] = useState<{ lessonId: string; ok: boolean } | null>(null);
   const lastSavedAt = useRef<Record<string, number>>({});
   const activeLesson = course.lessons[activeIndex] ?? null;
   const video = useMemo(
@@ -133,6 +134,7 @@ export default function CoursePlayer({ course, progress }: Props) {
     of: isArabic ? "من" : "of",
     saving: isArabic ? "جاري الحفظ..." : "Saving...",
     saved: isArabic ? "تم حفظ تقدمك" : "Progress saved",
+    saveFailed: isArabic ? "مقدرناش نحفظ تقدمك. اتأكد من النت وجرّب تاني." : "Your progress was not saved. Check your connection and try again.",
   };
 
   const formatDuration = (seconds: number | null) => {
@@ -158,6 +160,10 @@ export default function CoursePlayer({ course, progress }: Props) {
         },
       }));
       lastSavedAt.current[lesson.id] = Date.now();
+      setLastResult({ lessonId: lesson.id, ok: true });
+    } catch (error) {
+      setLastResult({ lessonId: lesson.id, ok: false });
+      throw error;
     } finally {
       setIsSaving(false);
     }
@@ -327,7 +333,7 @@ export default function CoursePlayer({ course, progress }: Props) {
                     <button type="button" disabled={activeIndex >= course.lessons.length - 1} onClick={() => setActiveIndex((index) => Math.min(course.lessons.length - 1, index + 1))} className="rounded-xl bg-secondary px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#008F8F] disabled:cursor-not-allowed disabled:opacity-40">{labels.next}</button>
                   </div>
                 </div>
-                <p className="mt-3 min-h-4 text-end text-xs text-slate-400" aria-live="polite">{isSaving ? labels.saving : labels.saved}</p>
+                <p className="mt-3 min-h-4 text-end text-xs text-slate-400" aria-live="polite">{isSaving ? labels.saving : lastResult?.lessonId !== activeLesson.id ? "" : lastResult.ok ? labels.saved : labels.saveFailed}</p>
               </div>
             )}
           </section>
