@@ -76,9 +76,10 @@ async function StudentDashboard() {
           studentId: user.id,
           lesson: { courseId: { in: courseIds } },
         },
+        orderBy: { lastAccessedAt: "desc" },
         select: {
           completedAt: true,
-          lesson: { select: { courseId: true } },
+          lesson: { select: { courseId: true, title: true } },
         },
       })
     : [];
@@ -116,6 +117,13 @@ async function StudentDashboard() {
     }))
   ).sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime()).slice(0, 6);
 
+  // The latest unfinished lesson; the player itself reopens it at the saved second
+  const last = progressRecords.find((record) => !record.completedAt) ?? progressRecords[0];
+  const lastCourse = courses.find((course) => course.id === last?.lesson.courseId);
+  const resume = last && lastCourse
+    ? { courseId: lastCourse.id, courseTitle: lastCourse.title, lessonTitle: last.lesson.title, progressPercentage: lastCourse.progressPercentage }
+    : null;
+
   const totalLessons = courses.reduce(
     (total, course) => total + course.lessonCount,
     0
@@ -124,6 +132,7 @@ async function StudentDashboard() {
   return (
     <StudentDashboardContent
       studentName={student.name}
+      resume={resume}
       email={student.email ?? ""}
       joinedAt={student.createdAt.toISOString()}
       totalLessons={totalLessons}

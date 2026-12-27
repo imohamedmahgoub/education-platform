@@ -1,9 +1,11 @@
 "use client";
 
+import EmptyState from "@/components/shared/EmptyState";
+import ToastForm from "@/components/shared/ToastForm";
 import Logo from "@/components/shared/Logo";
 import { DeveloperArt } from "@/app/admin/admin-visuals";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
 import { logoutAction } from "@/lib/auth/actions";
 import { updateTeacherProfileAction } from "@/lib/auth/teacher-profile-actions";
@@ -313,101 +315,38 @@ export default function TeacherDashboardContent(props: Props) {
   const t = content[language];
   const isArabic = language === "ar";
   const [activeSection, setActiveSection] = useState("overview");
-  const activeSectionRef = useRef("overview");
-  const pendingSectionRef = useRef<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const activateSection = (id: string) => {
-    activeSectionRef.current = id;
-    setActiveSection(id);
-  };
-
+  // The URL hash picks the tab, so "#sessions" links keep working
   useEffect(() => {
-    const sectionIds = [
-      "overview",
-      "course-management",
-      "sessions",
-      "students",
-      "profile",
-    ];
-
-    let frame = 0;
-
-    const updateActiveSection = () => {
-      if (frame) return;
-
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-
-        const pendingId = pendingSectionRef.current;
-
-        if (pendingId) {
-          const pendingElement = document.getElementById(pendingId);
-          const reachedPageBottom =
-            window.innerHeight + window.scrollY >=
-            document.documentElement.scrollHeight - 2;
-
-          if (
-            pendingElement &&
-            pendingElement.getBoundingClientRect().top > 150 &&
-            !reachedPageBottom
-          ) {
-            if (activeSectionRef.current !== pendingId) {
-              activeSectionRef.current = pendingId;
-              setActiveSection(pendingId);
-            }
-            return;
-          }
-
-          pendingSectionRef.current = null;
-        }
-
-        const candidates = sectionIds
-          .map((id) => {
-            const element = document.getElementById(id);
-            return element
-              ? { id, top: element.getBoundingClientRect().top }
-              : null;
-          })
-          .filter(
-            (item): item is { id: string; top: number } =>
-              item !== null && item.top <= 150
-          );
-
-        if (candidates.length === 0) {
-          if (activeSectionRef.current !== "overview") {
-            activeSectionRef.current = "overview";
-            setActiveSection("overview");
-          }
-          return;
-        }
-
-        const nearestTop = Math.max(...candidates.map((item) => item.top));
-        const tiedCandidates = candidates.filter(
-          (item) => Math.abs(item.top - nearestTop) < 2
-        );
-
-        const currentCandidate = tiedCandidates.find(
-          (item) => item.id === activeSectionRef.current
-        );
-
-        const nextSection = currentCandidate?.id ?? tiedCandidates[0].id;
-
-        if (activeSectionRef.current !== nextSection) {
-          activeSectionRef.current = nextSection;
-          setActiveSection(nextSection);
-        }
+    const showFromHash = () => {
+      const id = window.location.hash.slice(1);
+      if (!id) return setActiveSection("overview");
+      const course = id.startsWith("course-management-");
+      const section = course ? "course-management" : id === "courses" ? "overview" : id;
+      if (!["overview", "course-management", "sessions", "students", "profile"].includes(section)) return;
+      setActiveSection(section);
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById(id);
+        if (course && target instanceof HTMLDetailsElement) target.open = true;
+        if (course || id === "courses") target?.scrollIntoView({ block: "start" });
+        else window.scrollTo({ top: 0 });
       });
     };
-
-    const initialFrame = window.requestAnimationFrame(updateActiveSection);
-    window.addEventListener("scroll", updateActiveSection, { passive: true });
-
+    const frame = window.requestAnimationFrame(showFromHash);
+    window.addEventListener("hashchange", showFromHash);
     return () => {
-      window.cancelAnimationFrame(initialFrame);
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateActiveSection);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", showFromHash);
     };
   }, []);
+
+  const openSection = (id: string) => {
+    setActiveSection(id);
+    setMenuOpen(false);
+    window.history.replaceState(null, "", `#${id}`);
+    window.scrollTo({ top: 0 });
+  };
 
   const navItems = [
     { label: t.dashboard, href: "#overview", icon: "⌂" },
@@ -432,7 +371,7 @@ export default function TeacherDashboardContent(props: Props) {
       className="teacher-shell min-h-screen bg-[#FAFAFF] text-[#123534]"
     >
       <DeveloperArt />
-      <aside className="teacher-sidebar">
+      <aside className="teacher-sidebar" data-open={menuOpen}>
         
 
         <Link href="/teacher" className="teacher-brand">
@@ -442,6 +381,7 @@ export default function TeacherDashboardContent(props: Props) {
             <small>{t.workspace}</small>
           </span>
         </Link>
+        <button type="button" className="menu-toggle teacher-menu-toggle" aria-expanded={menuOpen} aria-label={isArabic ? "القائمة" : "Menu"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "✕" : "☰"}</button>
 
         
 
@@ -465,26 +405,16 @@ export default function TeacherDashboardContent(props: Props) {
             const isActive = activeSection === sectionId;
 
             return (
-              <a
+              <button
+                type="button"
                 key={item.href}
-                href={item.href}
-                aria-current={isActive ? "location" : undefined}
-                onClick={(event) => {
-                  event.preventDefault();
-
-                  pendingSectionRef.current = sectionId;
-                  activateSection(sectionId);
-
-                  const target = document.getElementById(sectionId);
-                  target?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  window.history.replaceState(null, "", item.href);
-                }}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => openSection(sectionId)}
                 className={`teacher-nav-item ${isActive ? "active" : ""}`}
               >
                 <span className="teacher-nav-icon">{item.icon}</span>
                 <span>{item.label}</span>
-                {isActive && <span className="teacher-nav-indicator" />}
-              </a>
+              </button>
             );
           })}
         </nav>
@@ -509,7 +439,7 @@ export default function TeacherDashboardContent(props: Props) {
         <header className="teacher-topbar">
           <div>
             <span className="teacher-topbar-caption">{t.workspace}</span>
-            <div className="teacher-topbar-title">{t.dashboard}</div>
+            <div className="teacher-topbar-title">{navItems.find((item) => item.href === `#${activeSection}`)?.label}</div>
           </div>
 <div className="top-actions">
             <Link href="/" className="top-pill">⌂ {isArabic ? "الرئيسية" : "Home"}</Link>
@@ -517,7 +447,7 @@ export default function TeacherDashboardContent(props: Props) {
             <Link href="/teacher/reviews" className="top-pill">{isArabic ? "التقييمات" : "Reviews"}</Link>
             <Link href="/notifications" aria-label={isArabic ? "الإشعارات" : "Notifications"} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
-              {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
+              {props.unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">{props.unreadNotificationsCount > 99 ? "99+" : props.unreadNotificationsCount}</span>}
             </Link>
             <button
               type="button"
@@ -536,7 +466,7 @@ export default function TeacherDashboardContent(props: Props) {
         </header>
 
         <div className="teacher-content">
-          <section className="teacher-welcome teacher-enter" id="overview">
+          <section className="teacher-welcome teacher-enter" id="overview" hidden={activeSection !== "overview"}>
             <div className="teacher-welcome-copy">
               <span className="teacher-eyebrow">{t.overview}</span>
               <h1>{t.welcome} <span>{props.name}</span></h1>
@@ -556,19 +486,19 @@ export default function TeacherDashboardContent(props: Props) {
             </div>
           </section>
 
-          <section className="kpi-grid">
+          <section className="kpi-grid" hidden={activeSection !== "overview"}>
             {statItems.map((item, index) => (
-              <Link key={item.label} href={item.href} className={`kpi kpi-${index}`}>
+              <a key={item.label} href={item.href} className={`kpi kpi-${index}`}>
                 <span className="kpi-icon" aria-hidden="true">{item.icon}</span>
                 <span className="kpi-text">
                   <span className="kpi-label">{item.label}</span>
                   <strong>{item.value.toLocaleString(language === "ar" ? "ar-EG" : "en-US")}</strong>
                 </span>
-              </Link>
+              </a>
             ))}
           </section>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-2" hidden={activeSection !== "overview"}>
             <div className="chart-card">
               <h3>{isArabic ? "الطلاب في كل كورس" : "Students per course"}</h3>
               {props.courses.length === 0 && <p>{isArabic ? "لسه مفيش كورسات" : "No courses yet"}</p>}
@@ -594,7 +524,7 @@ export default function TeacherDashboardContent(props: Props) {
             </div>
           </div>
 
-          <section className="teacher-quick-actions">
+          <section className="teacher-quick-actions" hidden={activeSection !== "overview"}>
             <div>
               <span className="teacher-section-kicker">{t.quickActions}</span>
               <h2>{t.quickActions}</h2>
@@ -612,7 +542,7 @@ export default function TeacherDashboardContent(props: Props) {
             </div>
           </section>
 
-          <section className="teacher-panel" id="courses">
+          <section className="teacher-panel" id="courses" hidden={activeSection !== "overview"}>
             <div className="teacher-panel-heading">
               <div>
                 <span className="teacher-section-kicker">{t.workspace}</span>
@@ -622,14 +552,11 @@ export default function TeacherDashboardContent(props: Props) {
             </div>
 
             {props.courses.length === 0 ? (
-              <div className="teacher-empty">
-                <span>▤</span>
-                <strong>{t.noCourses}</strong>
-              </div>
+              <EmptyState art="courses" title={t.noCourses} href="#course-management" action={t.createCourse} />
             ) : (
               <div className="teacher-course-list">
                 {props.courses.map((course) => (
-                  <Link key={course.id} href={`#course-management-${course.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><article className="teacher-course-row cursor-pointer transition hover:bg-slate-50">
+                  <a key={course.id} href={`#course-management-${course.id}`} className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2"><article className="teacher-course-row cursor-pointer transition hover:bg-slate-50">
                     <div className="teacher-course-subject">
                       <span>{course.subjectIcon}</span>
                     </div>
@@ -648,14 +575,14 @@ export default function TeacherDashboardContent(props: Props) {
                     <span className={`teacher-status ${course.isPublished ? "published" : "draft"}`}>
                       {course.isPublished ? t.active : t.draft}
                     </span>
-                  </article></Link>
+                  </article></a>
                 ))}
               </div>
             )}
           </section>
 
 
-          <section className="teacher-panel mt-5" id="course-management">
+          <section className="teacher-panel" id="course-management" hidden={activeSection !== "course-management"}>
             <div className="teacher-panel-heading">
               <div>
                 <span className="teacher-section-kicker">{t.workspace}</span>
@@ -675,7 +602,7 @@ export default function TeacherDashboardContent(props: Props) {
               <>
 <details className="tcard">
 <summary>{isArabic ? "➕ خطوة ١: كورس جديد" : "➕ Step 1: New course"}</summary>
-                <form action={saveTeacherCourseAction} className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
+                <ToastForm action={saveTeacherCourseAction} done={["الكورس اتحفظ", "Course saved"]} className="grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
                   <h3 className="md:col-span-2 text-sm font-extrabold">{t.createFirstCourse}</h3>
                   <label className="tfield">
                     <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
@@ -710,7 +637,7 @@ export default function TeacherDashboardContent(props: Props) {
                     <input name="price" type="number" min="0" step="0.01" defaultValue="0" placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
                   </label>
                   <button type="submit" className="teacher-action primary justify-center">{t.saveCourse}</button>
-                </form>
+                </ToastForm>
 </details>
 
                 <div className="mt-5 grid gap-4">
@@ -735,7 +662,7 @@ export default function TeacherDashboardContent(props: Props) {
 
                       <details>
                         <summary className="cursor-pointer rounded-lg bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">{t.updateCourse}</summary>
-                        <form action={saveTeacherCourseAction} className="mt-3 grid gap-3 md:grid-cols-2">
+                        <ToastForm action={saveTeacherCourseAction} done={["الكورس اتحفظ", "Course saved"]} className="mt-3 grid gap-3 md:grid-cols-2">
                           <input type="hidden" name="id" value={course.id} />
                           <label className="tfield">
                             <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
@@ -768,11 +695,11 @@ export default function TeacherDashboardContent(props: Props) {
                             <input name="price" type="number" min="0" step="0.01" defaultValue={course.price} placeholder={t.coursePrice} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
                           </label>
                           <button type="submit" className="teacher-action primary justify-center">{t.updateCourse}</button>
-                        </form>
-                        <form action={deleteTeacherCourseAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteConfirm)) event.preventDefault(); }}>
+                        </ToastForm>
+                        <ToastForm action={deleteTeacherCourseAction} done={["الكورس اتمسح", "Course deleted"]} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteConfirm)) event.preventDefault(); }}>
                           <input type="hidden" name="id" value={course.id} />
                           <button type="submit" className="rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">{t.deleteCourse}</button>
-                        </form>
+                        </ToastForm>
                       </details>
 
                       <div className="mt-4 border-t border-slate-100 pt-4">
@@ -783,7 +710,7 @@ export default function TeacherDashboardContent(props: Props) {
                               <details key={lesson.id} className="tcard">
 <summary>✏️ {index + 1}. {lesson.title}</summary>
 <div className="grid gap-2 md:grid-cols-2">
-                                <form action={updateTeacherLessonAction} className="grid gap-2 md:col-span-2 md:grid-cols-2">
+                                <ToastForm action={updateTeacherLessonAction} done={["الدرس اتحفظ", "Lesson saved"]} className="grid gap-2 md:col-span-2 md:grid-cols-2">
                                   <input type="hidden" name="courseId" value={course.id} />
                                   <input type="hidden" name="lessonId" value={lesson.id} />
                                   <label className="tfield">
@@ -799,12 +726,12 @@ export default function TeacherDashboardContent(props: Props) {
                                     <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" defaultValue={lesson.durationSeconds === null ? "" : Math.round(lesson.durationSeconds / 60)} placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs" />
                                   </label>
                                   <button type="submit" className="w-fit rounded-lg bg-[#123534] px-3 py-2 text-xs font-bold text-white">{t.saveLesson}</button>
-                                </form>
-                                <form action={deleteTeacherLessonAction} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
+                                </ToastForm>
+                                <ToastForm action={deleteTeacherLessonAction} done={["الدرس اتمسح", "Lesson deleted"]} className="md:col-span-2" onSubmit={(event) => { if (!window.confirm(t.lessonDeleteConfirm)) event.preventDefault(); }}>
                                   <input type="hidden" name="courseId" value={course.id} />
                                   <input type="hidden" name="lessonId" value={lesson.id} />
                                   <button type="submit" className="rounded-lg border border-red-200 px-3 py-2 text-xs font-bold text-red-600">{t.deleteLesson}</button>
-                                </form>
+                                </ToastForm>
                               </div>
 </details>
                             ))}
@@ -812,7 +739,7 @@ export default function TeacherDashboardContent(props: Props) {
                         )}
 <details className="tcard">
 <summary>{isArabic ? "➕ خطوة ٢: أضف درس (عنوان + لينك فيديو)" : "➕ Step 2: Add a lesson"}</summary>
-                        <form action={createTeacherLessonAction} className="grid gap-2 rounded-xl border border-dashed border-slate-300 p-3 md:grid-cols-2">
+                        <ToastForm action={createTeacherLessonAction} done={["الدرس اتضاف", "Lesson added"]} className="grid gap-2 rounded-xl border border-dashed border-slate-300 p-3 md:grid-cols-2">
                           <input type="hidden" name="courseId" value={course.id} />
                           <label className="tfield">
                             <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
@@ -827,8 +754,8 @@ export default function TeacherDashboardContent(props: Props) {
                             <input name="durationMinutes" type="number" min="1" max="1440" step="1" inputMode="numeric" placeholder={t.duration} aria-label={t.duration} className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
                           </label>
                           <button type="submit" className="teacher-action primary justify-center">{t.addLesson}</button>
-                          <p className="text-[11px] leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
-                        </form>
+                          <p className="text-xs leading-5 text-slate-500 md:col-span-2">{t.videoLinkNote}</p>
+                        </ToastForm>
 </details>
                       </div>
                     </details>
@@ -838,8 +765,8 @@ export default function TeacherDashboardContent(props: Props) {
             )}
           </section>
 
-          <div className="teacher-two-columns">
-            <section className="teacher-panel" id="sessions">
+          <div>
+            <section className="teacher-panel" id="sessions" hidden={activeSection !== "sessions"}>
               <div className="teacher-panel-heading">
                 <div>
                   <span className="teacher-section-kicker">{t.workspace}</span>
@@ -855,7 +782,7 @@ export default function TeacherDashboardContent(props: Props) {
               ) : (
 <details className="tcard">
 <summary>{isArabic ? "📅 حصة مباشرة جديدة" : "📅 New live session"}</summary>
-                <form action={saveTeacherSessionAction} className="mb-5 grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
+                <ToastForm action={saveTeacherSessionAction} done={["المحاضرة اتحفظت", "Session saved"]} className="mb-5 grid gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 md:grid-cols-2">
                   <h3 className="md:col-span-2 text-sm font-extrabold">{t.createSession}</h3>
                   <label className="tfield">
                     <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
@@ -892,15 +819,12 @@ export default function TeacherDashboardContent(props: Props) {
                     <input name="recordingUrl" type="url" placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
                   </label>
                   <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
-                </form>
+                </ToastForm>
 </details>
               )}
 
               {props.sessions.length === 0 ? (
-                <div className="teacher-empty compact">
-                  <span>◷</span>
-                  <strong>{t.noSessions}</strong>
-                </div>
+                <EmptyState art="sessions" title={t.noSessions} />
               ) : (
                 <div className="grid gap-3">
                   {props.sessions.map((session) => (
@@ -909,15 +833,15 @@ export default function TeacherDashboardContent(props: Props) {
                         <div className="flex min-w-0 items-start gap-3">
                           <span className="teacher-list-icon session-icon">◷</span>
                           <div className="min-w-0">
-                            <strong className="block"><Link href={`#course-management-${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</Link></strong>
+                            <strong className="block"><a href={`#course-management-${session.courseId}`} className="rounded-sm outline-none hover:text-secondary focus-visible:ring-2 focus-visible:ring-secondary">{session.title}</a></strong>
                             <small className="block text-slate-500">{session.courseTitle}</small>
                             <small className="block text-slate-500">{formatDateTime(session.startsAt, language)} · {session.durationMinutes} min</small>
-                            <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700">
+                            <span className="mt-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
                               {session.status === "SCHEDULED" ? t.scheduled : session.status === "LIVE" ? t.liveStatus : session.status === "ENDED" ? t.ended : t.cancelled}
                             </span>
                           </div>
                         </div>
-                        <form action={updateTeacherSessionStatusAction} className="flex flex-wrap items-center gap-2">
+                        <ToastForm action={updateTeacherSessionStatusAction} done={["حالة المحاضرة اتغيرت", "Session status updated"]} className="flex flex-wrap items-center gap-2">
                           <input type="hidden" name="sessionId" value={session.id} />
                           <select name="status" defaultValue={session.status} aria-label={t.sessionStatus} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
                             <option value="SCHEDULED">{t.scheduled}</option>
@@ -926,7 +850,7 @@ export default function TeacherDashboardContent(props: Props) {
                             <option value="CANCELLED">{t.cancelled}</option>
                           </select>
                           <button type="submit" className="rounded-lg bg-[#123534] px-3 py-2 text-xs font-bold text-white">{t.updateStatus}</button>
-                        </form>
+                        </ToastForm>
                       </div>
 
                       {(session.meetingUrl || session.recordingUrl) && (
@@ -938,7 +862,7 @@ export default function TeacherDashboardContent(props: Props) {
 
                       <details className="mt-4 border-t border-slate-100 pt-3">
                         <summary className="cursor-pointer text-xs font-bold text-slate-700">{t.editSession}</summary>
-                        <form action={saveTeacherSessionAction} className="mt-3 grid gap-3 md:grid-cols-2">
+                        <ToastForm action={saveTeacherSessionAction} done={["المحاضرة اتحفظت", "Session saved"]} className="mt-3 grid gap-3 md:grid-cols-2">
                           <input type="hidden" name="id" value={session.id} />
                           <label className="tfield">
                             <span><i aria-hidden="true">📝</i> {isArabic ? "العنوان" : "Title"}</span>
@@ -974,11 +898,11 @@ export default function TeacherDashboardContent(props: Props) {
                             <input name="recordingUrl" type="url" defaultValue={session.recordingUrl ?? ""} placeholder={t.recordingUrl} className="w-full rounded-xl border border-slate-200 px-3 py-3 text-sm" />
                           </label>
                           <button type="submit" className="teacher-action primary justify-center md:col-span-2">{t.saveSession}</button>
-                        </form>
-                        <form action={deleteTeacherSessionAction} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteSessionConfirm)) event.preventDefault(); }}>
+                        </ToastForm>
+                        <ToastForm action={deleteTeacherSessionAction} done={["المحاضرة اتمسحت", "Session deleted"]} className="mt-3" onSubmit={(event) => { if (!window.confirm(t.deleteSessionConfirm)) event.preventDefault(); }}>
                           <input type="hidden" name="sessionId" value={session.id} />
                           <button type="submit" className="rounded-xl border border-red-200 px-4 py-2 text-xs font-bold text-red-600 hover:bg-red-50">{t.deleteSession}</button>
-                        </form>
+                        </ToastForm>
                       </details>
                     </article>
                   ))}
@@ -986,7 +910,7 @@ export default function TeacherDashboardContent(props: Props) {
               )}
             </section>
 
-            <section className="teacher-panel" id="students">
+            <section className="teacher-panel" id="students" hidden={activeSection !== "students"}>
               <div className="teacher-panel-heading">
                 <div>
                   <span className="teacher-section-kicker">{t.workspace}</span>
@@ -995,10 +919,7 @@ export default function TeacherDashboardContent(props: Props) {
                 <span className="teacher-count">{props.enrollments.length}</span>
               </div>
               {props.enrollments.length === 0 ? (
-                <div className="teacher-empty compact">
-                  <span>♧</span>
-                  <strong>{t.noStudents}</strong>
-                </div>
+                <EmptyState art="students" title={t.noStudents} />
               ) : (
                 <div className="teacher-simple-list">
                   {props.enrollments.map((enrollment) => (
@@ -1018,13 +939,13 @@ export default function TeacherDashboardContent(props: Props) {
             </section>
           </div>
 
-          <section className="teacher-panel teacher-profile-panel" id="profile">
+          <section className="teacher-panel teacher-profile-panel" id="profile" hidden={activeSection !== "profile"}>
             <TeacherAvatarUpload avatarUrl={props.profile.avatarUrl} name={props.name} language={language} />
             <div className="flex-1 min-w-0">
               <span className="teacher-section-kicker">{t.profile}</span>
               <h2>{props.name}</h2>
               <p className="mb-4">{t.profileEditHint}</p>
-              <form action={updateTeacherProfileAction} className="grid gap-3">
+              <ToastForm action={updateTeacherProfileAction} done={["بياناتك اتحفظت", "Profile saved"]} className="grid gap-3">
                 <label className="grid gap-1 text-xs font-bold text-slate-600">
                   {t.profileBio}
                   <textarea
@@ -1063,7 +984,7 @@ export default function TeacherDashboardContent(props: Props) {
                 <button type="submit" className="teacher-action primary justify-center w-fit">
                   {t.saveProfile}
                 </button>
-              </form>
+              </ToastForm>
             </div>
           </section>
 

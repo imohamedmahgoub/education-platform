@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/components/shared/EmptyState";
+import ToastForm from "@/components/shared/ToastForm";
 import Logo from "@/components/shared/Logo";
 import ResetLink from "./reset-link";
 import { toCairoInput } from "@/lib/cairo-time";
@@ -114,7 +116,7 @@ const primary = "inline-flex items-center justify-center rounded-xl bg-[#0FBAA6]
 const secondary = "inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50";
 const danger = "inline-flex items-center justify-center rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100";
 const panel = "rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_24px_rgba(15,23,42,0.035)]";
-const tableHead = "bg-slate-50/90 text-[11px] font-extrabold uppercase tracking-wide text-slate-500";
+const tableHead = "bg-slate-50/90 text-xs font-extrabold uppercase tracking-wide text-slate-500";
 const cell = "whitespace-nowrap px-5 py-4 text-sm";
 
 function Status({ value, ar }: { value: string; ar: boolean }) {
@@ -131,8 +133,8 @@ function Status({ value, ar }: { value: string; ar: boolean }) {
   return <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${item.style}`}>{item.label}</span>;
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="px-6 py-14 text-center text-sm text-slate-400">{children}</div>;
+function Empty({ children }: { children: string }) {
+  return <EmptyState art="search" title={children} />;
 }
 
 export default function AdminContent(props: Props) {
@@ -140,6 +142,7 @@ export default function AdminContent(props: Props) {
   const router = useRouter();
   const ar = language === "ar";
   const [tab, setTab] = useState(props.initialTab);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [editingCurriculum, setEditingCurriculum] = useState<CurriculumGroup | null>(null);
@@ -398,6 +401,7 @@ export default function AdminContent(props: Props) {
 
   function changeTab(key: string) {
     setTab(key);
+    setMenuOpen(false);
     router.replace(`/admin?tab=${key}`, { scroll: false });
     setQuery("");
     setEditingSubject(null);
@@ -410,22 +414,23 @@ export default function AdminContent(props: Props) {
     <main data-role-theme="admin" dir={ar ? "rtl" : "ltr"} className="admin-shell min-h-screen bg-background text-foreground">
       <DeveloperArt />
       <div className="min-h-screen lg:flex">
-        <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
+        <aside data-open={menuOpen} className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
             <div className="flex items-center gap-3">
               <Logo />
               <div>
                 <div className="text-xl font-black tracking-tight">EduHub</div>
-                <div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">CONTROL CENTER</div>
+                <div className="mt-0.5 text-xs font-bold uppercase tracking-[0.2em] text-slate-400">CONTROL CENTER</div>
               </div>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-teal-300">ADMIN</span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-bold text-teal-300">ADMIN</span>
+            <button type="button" className="menu-toggle lg:!hidden" aria-expanded={menuOpen} aria-label={t("القائمة", "Menu")} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? "✕" : "☰"}</button>
           </div>
 
           
 
           <div className="px-5 pb-3 pt-4">
-            <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">{t("القائمة الرئيسية", "MAIN MENU")}</p>
+            <p className="px-3 text-xs font-extrabold uppercase tracking-[0.18em] text-slate-500">{t("القائمة الرئيسية", "MAIN MENU")}</p>
             <div className="side-profile">
             <span className="side-avatar">{props.admin.name.trim().charAt(0)}</span>
             <strong>{props.admin.name}</strong>
@@ -437,8 +442,8 @@ export default function AdminContent(props: Props) {
                   className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-start text-sm font-semibold transition-all ${tab === item.key ? "bg-[#0FBAA6] text-white shadow-lg shadow-teal-950/30" : "text-slate-400 hover:bg-white/[0.07] hover:text-white"}`}>
                   <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg ${tab === item.key ? "bg-white/15" : "bg-white/[0.06] group-hover:bg-white/10"}`}>{item.icon}</span>
                   <span className="truncate">{item.label}</span>
-                  {item.key === "teachers" && props.stats.pending > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pending}</span>}
-                  {item.key === "courses" && props.stats.pendingCourses > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-slate-900">{props.stats.pendingCourses > 99 ? "99+" : props.stats.pendingCourses}</span>}
+                  {item.key === "teachers" && props.stats.pending > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-900">{props.stats.pending}</span>}
+                  {item.key === "courses" && props.stats.pendingCourses > 0 && <span className="ms-auto rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-900">{props.stats.pendingCourses > 99 ? "99+" : props.stats.pendingCourses}</span>}
                 </button>
               ))}
             </nav>
@@ -457,7 +462,7 @@ export default function AdminContent(props: Props) {
                 <span>↪</span>{t("تسجيل الخروج", "Sign out")}
               </button>
             </form>
-            <p className="mt-5 text-center text-[10px] text-slate-600">EduHub Admin · v1.0</p>
+            <p className="mt-5 text-center text-xs text-slate-600">EduHub Admin · v1.0</p>
           </div>
         </aside>
 
@@ -545,13 +550,13 @@ export default function AdminContent(props: Props) {
               <div className={`${panel} dashboard-enter dashboard-delay-3 mt-5 overflow-hidden`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
                   <div><h3 className="font-black">{t("أحدث الإضافات", "Recent additions")}</h3><p className="mt-1 text-xs text-slate-400">{t("أحدث المستخدمين والكورسات والمحاضرات المباشرة", "Latest users, courses and live sessions")}</p></div>
-                  <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-[11px] font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
+                  <span className="rounded-lg bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700">{t("آخر العناصر", "Latest items")}</span>
                 </div>
                 {recentItems.length === 0 ? <Empty>{t("لا توجد بيانات حتى الآن", "No records yet")}</Empty> : recentItems.map(x => (
                   <button type="button" key={x.id} onClick={() => changeTab(x.tab)} className="flex w-full items-center gap-3 border-b border-slate-50 px-5 py-3.5 text-start transition hover:bg-slate-50 last:border-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-secondary sm:px-6">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-600">{x.icon}</div>
                     <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{x.title}</p><p className="mt-0.5 text-xs text-slate-400">{x.detail}</p></div>
-                    <time className="shrink-0 text-[11px] text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG" : "en-US")}</time>
+                    <time className="shrink-0 text-xs text-slate-400">{new Date(x.date).toLocaleDateString(ar ? "ar-EG" : "en-US")}</time>
                   </button>
                 ))}
               </div>
@@ -574,7 +579,7 @@ export default function AdminContent(props: Props) {
                     <td className={`${cell} text-slate-500`}>{x.user.email ?? x.user.phone ?? "—"}</td>
                     <td className={cell}><span className="rounded-lg bg-slate-100 px-2.5 py-1 font-bold">{x._count.courses}</span></td>
                     <td className={cell}><Status value={x.applicationStatus} ar={ar}/></td>
-                    <td className={cell}><form action={updateTeacherApplicationAction} className="flex items-center gap-2"><input type="hidden" name="profileId" value={x.id}/><select name="status" defaultValue={x.applicationStatus} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs"><option value="PENDING">{t("قيد المراجعة", "Pending")}</option><option value="APPROVED">{t("موافقة", "Approve")}</option><option value="REJECTED">{t("رفض", "Reject")}</option></select><button className={primary}>{t("حفظ", "Save")}</button></form></td>
+                    <td className={cell}><ToastForm action={updateTeacherApplicationAction} done={["حالة الطلب اتحفظت", "Application updated"]} className="flex items-center gap-2"><input type="hidden" name="profileId" value={x.id}/><select name="status" defaultValue={x.applicationStatus} className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs"><option value="PENDING">{t("قيد المراجعة", "Pending")}</option><option value="APPROVED">{t("موافقة", "Approve")}</option><option value="REJECTED">{t("رفض", "Reject")}</option></select><button className={primary}>{t("حفظ", "Save")}</button></ToastForm></td>
                   </tr>)}</tbody>
                 </table></div>
                 {filteredTeachers.length === 0 && <Empty>{t("لا توجد نتائج مطابقة للبحث", "No matching teachers")}</Empty>}
@@ -596,19 +601,19 @@ export default function AdminContent(props: Props) {
                     <td className={cell}>
                       <div className="flex flex-wrap gap-2">
                         <button type="button" className={secondary} onClick={() => setSelectedUserId(selectedUserId === u.id ? null : u.id)}>{t("التفاصيل", "Details")}</button>
-                        {u.role !== "ADMIN" && <form action={updateUserActiveStatusAction} onSubmit={e => {
+                        {u.role !== "ADMIN" && <ToastForm action={updateUserActiveStatusAction} done={["حالة الحساب اتغيرت", "Account status updated"]} onSubmit={e => {
                           if (!window.confirm(u.isActive ? t(`تعطيل حساب ${u.name}؟ سيتم إنهاء جلساته الحالية.`, `Deactivate ${u.name}'s account and end active sessions?`) : t(`إعادة تفعيل حساب ${u.name}؟`, `Reactivate ${u.name}'s account?`))) e.preventDefault();
                         }}>
                           <input type="hidden" name="id" value={u.id}/>
                           <input type="hidden" name="isActive" value={String(!u.isActive)}/>
                           <button className={u.isActive ? danger : primary}>{u.isActive ? t("تعطيل", "Deactivate") : t("تفعيل", "Activate")}</button>
-                        </form>}
-                        {u.role === "STUDENT" && <form action={deleteStudentAction} onSubmit={e => {
+                        </ToastForm>}
+                        {u.role === "STUDENT" && <ToastForm action={deleteStudentAction} done={["الحساب اتمسح", "Account deleted"]} onSubmit={e => {
                           if (!window.confirm(t(`حذف حساب الطالب ${u.name} نهائيًا؟`, `Permanently delete ${u.name}'s account?`))) e.preventDefault();
                         }}>
                           <input type="hidden" name="id" value={u.id}/>
                           <button type="submit" className={danger}>{t("حذف نهائي", "Delete")}</button>
-                        </form>}
+                        </ToastForm>}
                       </div>
                     </td>
                   </tr>)}</tbody>
@@ -693,7 +698,7 @@ export default function AdminContent(props: Props) {
             {tab === "subjects" && <>
               <details className="tcard" key={editingSubject?.id ?? "closed-editingSubject"} open={Boolean(editingSubject)}>
 <summary>➕ {t("مادة جديدة / تعديل", "New / edit subject")}</summary>
-<form action={saveSubjectAction} key={editingSubject?.id ?? "new-subject"} className={`${panel} mb-6 p-5 sm:p-6`}>
+<ToastForm action={saveSubjectAction} done={["المادة اتحفظت", "Subject saved"]} key={editingSubject?.id ?? "new-subject"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-black">{editingSubject ? t("تعديل المادة الدراسية", "Edit subject") : t("إضافة مادة جديدة", "Add a new subject")}</h3><p className="mt-1 text-xs text-slate-400">{t("أدخل بيانات المادة باللغتين", "Enter subject details in both languages")}</p></div><span className="rounded-xl bg-teal-50 px-3 py-2 text-xl">📚</span></div>
                 <input type="hidden" name="id" value={editingSubject?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -705,14 +710,14 @@ export default function AdminContent(props: Props) {
                   <textarea name="descriptionEn" placeholder={t("الوصف بالإنجليزي", "English description")} defaultValue={editingSubject?.descriptionEn ?? ""} className={`${input} min-h-24`}/>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المادة", "Save subject")}</button>{editingSubject && <button type="button" onClick={() => setEditingSubject(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
-              </form>
+              </ToastForm>
 </details>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {coreSubjects.map(s => <article key={s.id} className={`${panel} p-5 transition hover:-translate-y-0.5 hover:shadow-md`}>
-                  <div className="flex items-start justify-between gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">{s.icon}</span><span className="rounded-lg bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-400">{s.slug}</span></div>
+                  <div className="flex items-start justify-between gap-3"><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-2xl">{s.icon}</span><span className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-400">{s.slug}</span></div>
                   <h3 className="mt-4 font-black">{ar ? s.nameAr : s.nameEn}</h3><p className="mt-1 line-clamp-2 min-h-9 text-xs leading-5 text-slate-400">{ar ? s.descriptionAr : s.descriptionEn}</p>
-                  <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4 text-[11px] font-bold text-slate-500"><span>{s._count.courses} {t("كورس", "courses")}</span><span>·</span><span>{s._count.teachers} {t("مدرس", "teachers")}</span><span>·</span><span>{s._count.curriculum} {t("وحدة", "units")}</span></div>
-                  <div className="mt-4 flex gap-2"><button onClick={() => { setEditingSubject(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`${secondary} flex-1`}>{t("تعديل", "Edit")}</button><form action={deleteSubjectAction} onSubmit={e => { if (!window.confirm(t("حذف المادة؟ المواد المرتبطة بكورسات أو مدرسين لا يمكن حذفها.", "Delete subject? Subjects linked to courses or teachers cannot be deleted."))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></form></div>
+                  <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4 text-xs font-bold text-slate-500"><span>{s._count.courses} {t("كورس", "courses")}</span><span>·</span><span>{s._count.teachers} {t("مدرس", "teachers")}</span><span>·</span><span>{s._count.curriculum} {t("وحدة", "units")}</span></div>
+                  <div className="mt-4 flex gap-2"><button onClick={() => { setEditingSubject(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={`${secondary} flex-1`}>{t("تعديل", "Edit")}</button><ToastForm action={deleteSubjectAction} done={["المادة اتمسحت", "Subject deleted"]} onSubmit={e => { if (!window.confirm(t("حذف المادة؟ المواد المرتبطة بكورسات أو مدرسين لا يمكن حذفها.", "Delete subject? Subjects linked to courses or teachers cannot be deleted."))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></ToastForm></div>
                 </article>)}
               </div>
               {coreSubjects.length === 0 && <div className={panel}><Empty>{t("لا توجد مواد أساسية في المنهج بعد", "No core subjects are assigned to the curriculum yet")}</Empty></div>}
@@ -727,8 +732,9 @@ export default function AdminContent(props: Props) {
                 <span className="rounded-xl bg-teal-50 px-4 py-2 text-xs font-bold text-teal-700">{curriculumGroups.length} {t("مادة", "subjects")}</span>
               </div>
 
-              <form
+              <ToastForm
                 action={saveCurriculumEntryAction.bind(null, editingCurriculum?.entry.id ?? null)}
+                done={["المنهج اتحفظ", "Curriculum saved"]}
                 key={editingCurriculum?.entry.id ?? "new-curriculum-entry"}
                 onSubmit={() => setQuery("")}
                 className={`${panel} mb-6 p-5 sm:p-6`}
@@ -895,7 +901,7 @@ export default function AdminContent(props: Props) {
                     <button type="button" onClick={resetCurriculumForm} className={secondary}>{t("إلغاء", "Cancel")}</button>
                   )}
                 </div>
-              </form>
+              </ToastForm>
 
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4">
@@ -920,13 +926,13 @@ export default function AdminContent(props: Props) {
                               {entry.stage === "PREPARATORY" ? t("إعدادي", "Preparatory") : t("ثانوي", "Secondary")} · {t("الصف", "Grade")} {entry.grade}
                               {" · "}{entry.system}
                             </p>
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500">
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500">
                               <span className="rounded-lg bg-teal-50 px-2 py-1 text-teal-700">{t("المسارات", "Tracks")}:</span>
                               {trackLabels.map(track => (
                                 <span key={track!.value} className="rounded-lg bg-slate-100 px-2 py-1">{ar ? track!.ar : track!.en}</span>
                               ))}
                             </div>
-                            <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400">
+                            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400">
                               <span className="rounded-lg bg-slate-100 px-2 py-1">{entry.category}</span>
                               <span>{t("الترتيب", "Order")}: {entry.position}</span>
                               <span>· {entry.subject.slug}</span>
@@ -940,12 +946,12 @@ export default function AdminContent(props: Props) {
                             onClick={() => startEditingCurriculum(group)}
                             className={secondary}
                           >{t("تعديل", "Edit")}</button>
-                          <form action={deleteCurriculumEntryAction} onSubmit={e => {
+                          <ToastForm action={deleteCurriculumEntryAction} done={["اتمسحت من المنهج", "Removed from the curriculum"]} onSubmit={e => {
                             if (!window.confirm(t("هل تريد حذف المادة من كل المسارات التابعة لها؟", "Delete this subject from all its tracks?"))) e.preventDefault();
                           }}>
                             <input type="hidden" name="id" value={entry.id}/>
                             <button className={danger}>{t("حذف", "Delete")}</button>
-                          </form>
+                          </ToastForm>
                         </div>
                       </article>
                     );
@@ -961,7 +967,7 @@ export default function AdminContent(props: Props) {
             {tab === "courses" && <>
               <details className="tcard" key={editingCourse?.id ?? "closed-editingCourse"} open={Boolean(editingCourse)}>
 <summary>➕ {t("كورس جديد / تعديل", "New / edit course")}</summary>
-<form action={saveCourseAction} key={editingCourse?.id ?? "new-course"} className={`${panel} mb-6 p-5 sm:p-6`}>
+<ToastForm action={saveCourseAction} done={["الكورس اتحفظ", "Course saved"]} key={editingCourse?.id ?? "new-course"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5"><h3 className="font-black">{editingCourse ? t("تعديل الكورس", "Edit course") : t("إنشاء كورس جديد", "Create a new course")}</h3><p className="mt-1 text-xs text-slate-400">{t("اربط الكورس بمدرس معتمد ومادة دراسية", "Assign an approved teacher and a subject")}</p></div>
                 <input type="hidden" name="id" value={editingCourse?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -975,13 +981,13 @@ export default function AdminContent(props: Props) {
                   <select name="isPublished" defaultValue={String(editingCourse?.isPublished ?? false)} className={input}><option value="false">{t("غير منشور", "Unpublished")}</option><option value="true">{t("منشور", "Published")}</option></select>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ الكورس", "Save course")}</button>{editingCourse && <button type="button" onClick={() => setEditingCourse(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
-              </form>
+              </ToastForm>
 </details>
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("قائمة الكورسات", "Course catalog")}</h3><p className="mt-1 text-xs text-slate-400">{filteredCourses.length} {t("كورس", "courses")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredCourses.map(c => <div key={c.id} className="flex flex-wrap items-center justify-between gap-4 p-5 transition hover:bg-slate-50/70">
-                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-800">▤</div><div className="min-w-0"><h4 className="truncate font-black">{c.title}</h4><p className="mt-1 text-xs text-slate-500">{c.teacher.user.name} · {ar ? c.subject.nameAr : c.subject.nameEn}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400"><span>{c._count.lessons} {t("درس", "lessons")}</span><span>·</span><span>{c._count.enrollments} {t("اشتراك", "enrollments")}</span><span>·</span><span>{c.price}</span></div></div></div>
-                  <div className="flex flex-wrap items-center gap-2"><Status value={c.isPublished ? "APPROVED" : "PENDING"} ar={ar}/><form action={toggleCoursePublicationAction} onSubmit={e => { if (!window.confirm(c.isPublished ? t("هل تريد إلغاء نشر هذا الكورس؟", "Unpublish this course?") : t("هل راجعت الكورس وتوافق على نشره؟", "Have you reviewed and approved this course for publication?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><input type="hidden" name="isPublished" value={String(!c.isPublished)}/><button className={c.isPublished ? secondary : primary}>{c.isPublished ? t("إلغاء النشر", "Unpublish") : t("موافقة ونشر", "Approve & Publish")}</button></form><button onClick={() => { setEditingCourse(c); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button><form action={deleteCourseAction} onSubmit={e => { if (!window.confirm(t("حذف الكورس وكل الدروس والمحاضرات والتسجيلات المرتبطة به؟", "Delete this course and its lessons, sessions and enrollments?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><button className={danger}>{t("حذف", "Delete")}</button></form></div>
+                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-800">▤</div><div className="min-w-0"><h4 className="truncate font-black">{c.title}</h4><p className="mt-1 text-xs text-slate-500">{c.teacher.user.name} · {ar ? c.subject.nameAr : c.subject.nameEn}</p><div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-slate-400"><span>{c._count.lessons} {t("درس", "lessons")}</span><span>·</span><span>{c._count.enrollments} {t("اشتراك", "enrollments")}</span><span>·</span><span>{c.price}</span></div></div></div>
+                  <div className="flex flex-wrap items-center gap-2"><Status value={c.isPublished ? "APPROVED" : "PENDING"} ar={ar}/><ToastForm action={toggleCoursePublicationAction} done={["حالة النشر اتغيرت", "Publication updated"]} onSubmit={e => { if (!window.confirm(c.isPublished ? t("هل تريد إلغاء نشر هذا الكورس؟", "Unpublish this course?") : t("هل راجعت الكورس وتوافق على نشره؟", "Have you reviewed and approved this course for publication?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><input type="hidden" name="isPublished" value={String(!c.isPublished)}/><button className={c.isPublished ? secondary : primary}>{c.isPublished ? t("إلغاء النشر", "Unpublish") : t("موافقة ونشر", "Approve & Publish")}</button></ToastForm><button onClick={() => { setEditingCourse(c); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button><ToastForm action={deleteCourseAction} done={["الكورس اتمسح", "Course deleted"]} onSubmit={e => { if (!window.confirm(t("حذف الكورس وكل الدروس والمحاضرات والتسجيلات المرتبطة به؟", "Delete this course and its lessons, sessions and enrollments?"))) e.preventDefault(); }}><input type="hidden" name="id" value={c.id}/><button className={danger}>{t("حذف", "Delete")}</button></ToastForm></div>
                 </div>)}</div>
                 {filteredCourses.length === 0 && <Empty>{t("لا توجد كورسات مطابقة", "No matching courses")}</Empty>}
               </div>
@@ -990,7 +996,7 @@ export default function AdminContent(props: Props) {
             {tab === "sessions" && <>
               <details className="tcard" key={editingSession?.id ?? "closed-editingSession"} open={Boolean(editingSession)}>
 <summary>➕ {t("محاضرة جديدة / تعديل", "New / edit session")}</summary>
-<form action={saveLiveSessionAction} key={editingSession?.id ?? "new-session"} className={`${panel} mb-6 p-5 sm:p-6`}>
+<ToastForm action={saveLiveSessionAction} done={["المحاضرة اتحفظت", "Session saved"]} key={editingSession?.id ?? "new-session"} className={`${panel} mb-6 p-5 sm:p-6`}>
                 <div className="mb-5"><h3 className="font-black">{editingSession ? t("تعديل المحاضرة المباشرة", "Edit live session") : t("جدولة محاضرة مباشرة", "Schedule a live session")}</h3><p className="mt-1 text-xs text-slate-400">{t("حدد الكورس والموعد ورابط الاجتماع", "Set course, schedule and meeting link")}</p></div>
                 <input type="hidden" name="id" value={editingSession?.id ?? ""}/>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1002,22 +1008,22 @@ export default function AdminContent(props: Props) {
                   <input name="recordingUrl" type="url" placeholder="Recording URL" defaultValue={editingSession?.recordingUrl ?? ""} className={input}/>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2"><button className={primary}>{t("حفظ المحاضرة المباشرة", "Save live session")}</button>{editingSession && <button type="button" onClick={() => setEditingSession(null)} className={secondary}>{t("إلغاء", "Cancel")}</button>}</div>
-              </form>
+              </ToastForm>
 </details>
               <div className={`${panel} overflow-hidden`}>
                 <div className="border-b border-slate-100 px-5 py-4"><h3 className="font-black">{t("جدول المحاضرات المباشرة", "Live session schedule")}</h3><p className="mt-1 text-xs text-slate-400">{filteredSessions.length} {t("محاضرة مباشرة", "live sessions")}</p></div>
                 <div className="divide-y divide-slate-100">{filteredSessions.map(s => <article key={s.id} className="flex flex-wrap items-center justify-between gap-4 p-5 hover:bg-slate-50/70">
-                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">◉</div><div className="min-w-0"><h4 className="truncate font-black">{s.title}</h4><p className="mt-1 text-xs text-slate-500">{s.course.title}</p><p className="mt-1 text-[11px] text-slate-400">{new Date(s.startsAt).toLocaleString(ar ? "ar-EG" : "en-US")} · {s.durationMinutes} {t("دقيقة", "min")}</p></div></div>
+                  <div className="flex min-w-0 items-center gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">◉</div><div className="min-w-0"><h4 className="truncate font-black">{s.title}</h4><p className="mt-1 text-xs text-slate-500">{s.course.title}</p><p className="mt-1 text-xs text-slate-400">{new Date(s.startsAt).toLocaleString(ar ? "ar-EG" : "en-US")} · {s.durationMinutes} {t("دقيقة", "min")}</p></div></div>
                   <div className="flex flex-wrap items-center gap-2"><Status value={s.status} ar={ar}/><button onClick={() => { setEditingSession(s); window.scrollTo({ top: 0, behavior: "smooth" }); }} className={secondary}>{t("تعديل", "Edit")}</button>
-                    <form action={updateLiveSessionStatusAction} className="flex gap-1"><input type="hidden" name="id" value={s.id}/><select name="status" defaultValue={s.status} className="max-w-32 rounded-lg border border-slate-200 bg-white p-2 text-xs"><option value="SCHEDULED">{t("مجدولة", "Scheduled")}</option><option value="LIVE">{t("مباشرة", "Live")}</option><option value="ENDED">{t("انتهت", "Ended")}</option><option value="CANCELLED">{t("ملغاة", "Cancelled")}</option></select><button className={primary}>{t("تحديث", "Update")}</button></form>
-                    <form action={deleteLiveSessionAction} onSubmit={e => { if (!window.confirm(t("حذف المحاضرة المباشرة؟", "Delete this live session?"))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></form>
+                    <ToastForm action={updateLiveSessionStatusAction} done={["حالة المحاضرة اتغيرت", "Session status updated"]} className="flex gap-1"><input type="hidden" name="id" value={s.id}/><select name="status" defaultValue={s.status} className="max-w-32 rounded-lg border border-slate-200 bg-white p-2 text-xs"><option value="SCHEDULED">{t("مجدولة", "Scheduled")}</option><option value="LIVE">{t("مباشرة", "Live")}</option><option value="ENDED">{t("انتهت", "Ended")}</option><option value="CANCELLED">{t("ملغاة", "Cancelled")}</option></select><button className={primary}>{t("تحديث", "Update")}</button></ToastForm>
+                    <ToastForm action={deleteLiveSessionAction} done={["المحاضرة اتمسحت", "Session deleted"]} onSubmit={e => { if (!window.confirm(t("حذف المحاضرة المباشرة؟", "Delete this live session?"))) e.preventDefault(); }}><input type="hidden" name="id" value={s.id}/><button className={danger}>{t("حذف", "Delete")}</button></ToastForm>
                   </div>
                 </article>)}</div>
                 {filteredSessions.length === 0 && <Empty>{t("لا توجد محاضرات مطابقة", "No matching sessions")}</Empty>}
               </div>
             </>}
           </section>
-          <footer className="border-t border-slate-200/80 px-5 py-5 text-center text-[11px] text-slate-400 lg:px-10">© {new Date().getFullYear()} EduHub · {t("لوحة إدارة المنصة", "Platform administration")}</footer>
+          <footer className="border-t border-slate-200/80 px-5 py-5 text-center text-xs text-slate-400 lg:px-10">© {new Date().getFullYear()} EduHub · {t("لوحة إدارة المنصة", "Platform administration")}</footer>
         </div>
       </div>
     </main>

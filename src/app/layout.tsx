@@ -1,3 +1,6 @@
+import { getCurrentUser } from "@/lib/auth/session";
+import StudentNav from "@/components/shared/StudentNav";
+import { Toaster } from "@/components/shared/Toast";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import { Cairo } from "next/font/google";
@@ -40,11 +43,16 @@ async function LanguageShell({ children }: { children: ReactNode }) {
     cookieStore.get("eduhub-language")?.value === "en" ? "en" : "ar";
   const initialTheme: Theme = cookieStore.get("eduhub-theme")?.value === "dark" ? "dark" : "light";
 
+  // The bar is a convenience: a database hiccup must not take the whole layout down
+  const user = await getCurrentUser().catch(() => null);
+
   return (
     <ThemeProvider initialTheme={initialTheme}>
       <LanguageProvider initialLanguage={language}>
         {children}
         <GlobalThemeToggle />
+        <Toaster />
+        {user?.role === "STUDENT" && <StudentNav />}
         <GlobalMessagesOverlay />
       </LanguageProvider>
     </ThemeProvider>

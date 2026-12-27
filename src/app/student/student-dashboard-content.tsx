@@ -1,5 +1,7 @@
 "use client";
 
+import EmptyState from "@/components/shared/EmptyState";
+import Logo from "@/components/shared/Logo";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
@@ -42,6 +44,7 @@ type Subject = {
 };
 
 type Props = {
+  resume: { courseId: string; courseTitle: string; lessonTitle: string; progressPercentage: number } | null;
   studentName: string;
   email: string;
   phone: string;
@@ -179,6 +182,7 @@ const content = {
 
 export default function StudentDashboardContent({
   studentName,
+  resume,
   email,
   phone,
   joinedAt,
@@ -223,7 +227,7 @@ export default function StudentDashboardContent({
       <header className="student-v2-topbar sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
         <Container className="student-v2-topbar-inner flex min-h-[76px] items-center justify-between gap-4">
           <Link href="/" className="text-2xl font-black tracking-tight text-primary">
-            Edu<span className="text-secondary">Hub</span>
+            <span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-secondary">Hub</span></span></span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm font-bold text-slate-500 md:flex">
             <Link href="/" className="hover:text-secondary">{t.home}</Link>
@@ -235,7 +239,7 @@ export default function StudentDashboardContent({
             <LanguageSwitcher compact />
             <Link href="/notifications" aria-label={t.notifications} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-lg text-[#123534] shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
               <span aria-hidden="true">🔔</span>
-              {unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">{unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}</span>}
+              {unreadNotificationsCount > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-black leading-none text-white ring-2 ring-white">{unreadNotificationsCount > 99 ? "99+" : unreadNotificationsCount}</span>}
             </Link>
             <form action={onLogout}>
               <button type="submit" className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:px-4">
@@ -247,6 +251,18 @@ export default function StudentDashboardContent({
       </header>
 
       <Container className="pt-6 sm:pt-9">
+        {resume && (
+          <Link href={`/learn/${resume.courseId}`} className="resume-card">
+            <span className="resume-play" aria-hidden="true">▶</span>
+            <span className="min-w-0 flex-1">
+              <small>{isArabic ? "كمّل من مكان ما وقفت" : "Pick up where you left off"}</small>
+              <strong>{resume.lessonTitle}</strong>
+              <span>{resume.courseTitle}</span>
+              <progress max={100} value={resume.progressPercentage} aria-label={t.courseProgress} />
+            </span>
+            <span className="resume-action">{t.continueLearning}</span>
+          </Link>
+        )}
         <section className="student-v2-hero dashboard-enter relative overflow-hidden rounded-[2rem] bg-[#123534] px-6 py-8 text-white shadow-[0_22px_55px_rgba(20,33,61,0.16)] sm:px-10 sm:py-12">
           <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full border-[42px] border-white/[0.04]" />
           <div className="pointer-events-none absolute -bottom-36 left-[38%] h-72 w-72 rounded-full bg-secondary/20 blur-3xl" />
@@ -287,7 +303,7 @@ export default function StudentDashboardContent({
               <div className="min-w-0">
                 <p className="text-xs font-bold text-slate-500 sm:text-sm">{stat.label}</p>
                 <p className="mt-1 text-2xl font-black leading-none text-primary sm:text-3xl">{stat.value}</p>
-                <p className="mt-1.5 line-clamp-1 text-[11px] text-slate-400 sm:text-xs">{stat.detail}</p>
+                <p className="mt-1.5 line-clamp-1 text-xs text-slate-400 sm:text-xs">{stat.detail}</p>
               </div>
             </Card></Link>
           ))}
@@ -305,12 +321,7 @@ export default function StudentDashboardContent({
             </div>
 
             {courses.length === 0 ? (
-              <Card className="rounded-2xl border-dashed border-slate-300 py-12 text-center shadow-none">
-                <div className="mb-3 text-4xl">🎯</div>
-                <h3 className="text-lg font-extrabold text-primary">{t.noCoursesTitle}</h3>
-                <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-500">{t.noCoursesDescription}</p>
-                <Link href="/courses" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-secondary px-6 py-3 text-sm font-bold text-white">{t.exploreCourses}</Link>
-              </Card>
+              <EmptyState art="courses" title={t.noCoursesTitle} href="/courses" action={t.exploreCourses}>{t.noCoursesDescription}</EmptyState>
             ) : (
               <div className="space-y-4">
                 {courses.map((course) => (
@@ -330,7 +341,7 @@ export default function StudentDashboardContent({
                       </div>
                       <p className="text-xs text-slate-500">{t.teacher}: <span className="font-extrabold text-primary">{course.teacherName}</span></p>
                     </div>
-                    <p className="px-4 pb-4 text-[11px] text-slate-400 sm:px-5">
+                    <p className="px-4 pb-4 text-xs text-slate-400 sm:px-5">
                       {t.enrolledOn}: {new Date(course.enrolledAt).toLocaleDateString(isArabic ? "ar-EG" : "en-US", { year: "numeric", month: "long", day: "numeric" })}
                     </p>
                     <div className="px-4 pb-4 sm:px-5">
@@ -349,7 +360,7 @@ export default function StudentDashboardContent({
                         >
                           <div className="h-full rounded-full bg-secondary transition-all" style={{ width: `${course.progressPercentage}%` }} />
                         </div>
-                        <p className="mt-1.5 text-[11px] text-slate-400">{course.completedLessonCount} {t.completedLessons} / {course.lessonCount}</p>
+                        <p className="mt-1.5 text-xs text-slate-400">{course.completedLessonCount} {t.completedLessons} / {course.lessonCount}</p>
                       </div>
                       <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-secondary px-5 py-2.5 text-sm font-extrabold text-white">
                         {t.continueLearning}
@@ -370,7 +381,7 @@ export default function StudentDashboardContent({
               </div>
               <Link href="/live-sessions" aria-label={isArabic ? "عرض كل المحاضرات المباشرة" : "View all live classes"} className="group relative block overflow-hidden rounded-[28px] bg-gradient-to-br from-[#123534] via-[#08736f] to-[#176B86] p-5 text-white shadow-[0_18px_55px_rgba(8,115,111,0.16)] outline-none transition duration-300 hover:-translate-y-1 hover:shadow-[0_24px_65px_rgba(8,115,111,0.24)] focus-visible:ring-4 focus-visible:ring-teal-300 sm:p-7">
                 <div className="pointer-events-none absolute -end-16 -top-24 h-56 w-56 rounded-full bg-cyan-200/15 blur-3xl" />
-                <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+                <div className="relative flex flex-col gap-6">
                   <div className="max-w-xl">
                     <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-extrabold text-cyan-100 backdrop-blur">
                       <span className={`h-2.5 w-2.5 rounded-full ${activeSessions.some((session) => session.isLive) ? "animate-pulse bg-red-400" : "bg-cyan-200"}`} />
@@ -383,10 +394,10 @@ export default function StudentDashboardContent({
                       <span className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#08736f] shadow-lg transition group-hover:bg-cyan-50">{isArabic ? "استكشف المحاضرات" : "Explore live classes"} <span aria-hidden="true">{isArabic ? "←" : "→"}</span></span>
                     </div>
                   </div>
-                  <div className="grid w-full max-w-md gap-3 sm:grid-cols-2 xl:w-[390px] xl:shrink-0">
+                  <div className="grid w-full gap-3 sm:grid-cols-2">
                     {activeSessions.length > 0 ? activeSessions.slice(0, 2).map((session) => (
                       <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
-                        <div className="flex items-center justify-between gap-2"><span className="text-[11px] font-bold text-cyan-100">{session.courseTitle}</span>{session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-[10px] font-extrabold text-red-100">{isArabic ? "مباشرة الآن" : "Live now"}</span>}</div>
+                        <div className="flex items-center justify-between gap-2"><span className="text-xs font-bold text-cyan-100">{session.courseTitle}</span>{session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-xs font-extrabold text-red-100">{isArabic ? "مباشرة الآن" : "Live now"}</span>}</div>
                         <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-6 text-white">{session.title}</p>
                         <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>
                       </div>
@@ -398,7 +409,7 @@ export default function StudentDashboardContent({
 
             <section>
               <div className="mb-4">
-                <h2 className="text-xl font-black text-primary">{t.academicInfo}</h2>
+                <h2 id="account" className="scroll-mt-24 text-xl font-black text-primary">{t.academicInfo}</h2>
                 <p className="mt-1 text-sm text-slate-500">{t.account}</p>
               </div>
               <Card className="rounded-2xl border-slate-100 shadow-[0_6px_24px_rgba(20,33,61,0.045)]">
@@ -434,7 +445,7 @@ export default function StudentDashboardContent({
           </div>
 
           {subjects.length === 0 ? (
-            <Card className="rounded-2xl py-8 text-center text-sm text-slate-500">{t.noSubjects}</Card>
+            <EmptyState art="search" title={t.noSubjects} />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {subjects.map((subject) => (

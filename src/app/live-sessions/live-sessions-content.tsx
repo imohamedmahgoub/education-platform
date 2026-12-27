@@ -1,5 +1,7 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
+import EmptyState from "@/components/shared/EmptyState";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
@@ -92,7 +94,7 @@ export default function LiveSessionsContent({ sessions }: Props) {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
-            Edu<span className="text-[#08736f]">Hub</span>
+            <span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-[#08736f]">Hub</span></span></span>
           </Link>
           <Link href="/student" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-[#123534] transition hover:border-teal-200 hover:bg-teal-50">
             {t.back}
@@ -146,12 +148,7 @@ export default function LiveSessionsContent({ sessions }: Props) {
           </div>
 
           {visibleSessions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-3xl">▣</div>
-              <h3 className="mt-5 text-lg font-extrabold">{t.emptyTitle}</h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm leading-7 text-slate-500">{t.emptyDescription}</p>
-              <Link href="/courses" className="mt-5 inline-flex rounded-xl bg-[#08736f] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#05504d]">{t.viewCourse}</Link>
-            </div>
+            <EmptyState art="sessions" title={t.emptyTitle} href="/courses" action={t.viewCourse}>{t.emptyDescription}</EmptyState>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {visibleSessions.map((session) => (
@@ -160,7 +157,7 @@ export default function LiveSessionsContent({ sessions }: Props) {
                   <div className="pointer-events-none relative z-10 flex h-full flex-col">
                   <div className="flex items-center justify-between gap-3">
                     <span className="min-w-0 truncate text-xs font-extrabold text-[#08736f]">{session.courseTitle}</span>
-                    <span className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-extrabold ${session.isLive ? "bg-red-50 text-red-600" : "bg-cyan-50 text-cyan-800"}`}>
+                    <span className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-extrabold ${session.isLive ? "bg-red-50 text-red-600" : "bg-cyan-50 text-cyan-800"}`}>
                       {session.isLive ? `● ${t.liveNow}` : t.scheduled}
                     </span>
                   </div>

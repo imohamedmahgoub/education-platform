@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { useTranslations } from "@/i18n";
 
 import { useMemo, useState } from "react";
@@ -81,9 +82,7 @@ export default function TeachersPage({
             href="/"
             className="flex shrink-0 items-center gap-2 text-xl font-black text-[#123534]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123534] text-lg text-white">
-              E
-            </span>
+            <Logo className="h-11 w-11" />
             EduHub
           </Link>
 

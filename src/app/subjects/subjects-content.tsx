@@ -1,6 +1,7 @@
 
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { useTranslations } from "@/i18n";
 
 import { useMemo, useState } from "react";
@@ -162,9 +163,7 @@ export default function SubjectsContent({
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
-              E
-            </span>
+            <Logo className="h-11 w-11" />
 
             <span className="text-xl font-extrabold text-[#123534]">
               Edu<span className="text-[#08736f]">Hub</span>

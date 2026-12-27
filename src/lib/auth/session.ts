@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { io } from "next/cache";
@@ -28,7 +29,8 @@ export async function createSession(userId: string) {
   });
 }
 
-export async function getCurrentUser() {
+// One lookup per request, however many parts of the page ask
+export const getCurrentUser = cache(async function getCurrentUser() {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
@@ -60,7 +62,7 @@ export async function getCurrentUser() {
   }
 
   return session.user;
-}
+});
 
 export async function destroySession() {
   const cookieStore = await cookies();

@@ -1,6 +1,7 @@
 
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { useTranslations } from "@/i18n";
 import { Container } from "@/components/layout/Container";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -151,9 +152,7 @@ const navLinks = [
 
           {/* Logo */}
           <Link href="/" onClick={closeMenu} className="flex shrink-0 items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white sm:h-10 sm:w-10">
-              E
-            </span>
+            <Logo className="h-11 w-11" />
 
             <span className="text-xl font-extrabold tracking-tight text-[#123534] sm:text-2xl">
               Edu<span className="text-[#08736f]">Hub</span>
@@ -400,7 +399,7 @@ const navLinks = [
                 <span className="rounded-full border border-white/30 bg-white/20 px-4 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md">
                   EduHub ✦
                 </span>
-                <span className="rounded-full bg-[#2DD4BF] px-3 py-2 text-[11px] font-extrabold text-[#123534] shadow-lg sm:text-xs">
+                <span className="rounded-full bg-[#2DD4BF] px-3 py-2 text-xs font-extrabold text-[#123534] shadow-lg sm:text-xs">
                   {isArabic ? "ابدأ رحلتك اليوم" : "Start today"}
                 </span>
               </div>
@@ -436,7 +435,7 @@ const navLinks = [
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-xl sm:h-12 sm:w-12 sm:text-2xl">🏆</span>
               <span>
                 <strong className="block text-sm font-black text-[#123534]">{isArabic ? "طموحك يستحق" : "Aim higher"}</strong>
-                <small className="mt-1 block text-[10px] font-semibold text-slate-500 sm:text-xs">{isArabic ? "خطوة جديدة كل يوم" : "A little progress daily"}</small>
+                <small className="mt-1 block text-xs font-semibold text-slate-500 sm:text-xs">{isArabic ? "خطوة جديدة كل يوم" : "A little progress daily"}</small>
               </span>
             </div>
 

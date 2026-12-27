@@ -1,5 +1,6 @@
 "use client";
 
+import EmptyState from "@/components/shared/EmptyState";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MouseEvent } from "react";
@@ -75,10 +76,8 @@ export function NotificationCenter({
       </header>
 
       {notifications.length === 0 ? (
-        <div className="px-6 py-16 text-center">
-          <span className="text-4xl">🔔</span>
-          <h2 className="mt-4 font-black">{t("مفيش إشعارات لحد دلوقتي", "You are all caught up")}</h2>
-          <p className="mt-2 text-sm text-slate-500">{t("أي تحديث مهم يخص حسابك هيظهر هنا.", "Important updates about your account will appear here.")}</p>
+        <div className="p-4">
+          <EmptyState art="done" title={t("مفيش إشعارات لحد دلوقتي", "You are all caught up")}>{t("أي تحديث مهم يخص حسابك هيظهر هنا.", "Important updates about your account will appear here.")}</EmptyState>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
@@ -96,7 +95,7 @@ export function NotificationCenter({
                     {!item.readAt && <span className="h-2 w-2 rounded-full bg-teal-700" aria-label={t("جديد", "Unread")} />}
                   </div>
                   <p className="mt-1 text-sm leading-7 text-slate-600">{body}</p>
-                  <time className="mt-2 block text-[11px] text-slate-400" dateTime={item.createdAt}>
+                  <time className="mt-2 block text-xs text-slate-400" dateTime={item.createdAt}>
                     {new Date(item.createdAt).toLocaleString(ar ? "ar-EG" : "en-US")}
                   </time>
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import Link from "next/link";
 import { enrollInCourseAction } from "@/lib/auth/student-course-actions";
 import { useLanguage } from "../../language-provider";
@@ -95,9 +96,7 @@ export default function CourseDetailsContent({
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
         <Container className="flex h-[72px] items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
-              E
-            </span>
+            <Logo className="h-11 w-11" />
             <span className="text-xl font-black">EduHub</span>
           </Link>
 

@@ -172,7 +172,7 @@ export default function TeacherAvatarUpload({ avatarUrl, name, language }: Props
           </button>
         </div>
       )}
-      <p className="text-center text-[11px] text-slate-500">
+      <p className="text-center text-xs text-slate-500">
         {isArabic ? "JPG أو PNG أو WebP · حتى 5 ميجابايت" : "JPG, PNG or WebP · Up to 5 MB"}
       </p>
       {error && <p role="alert" className="max-w-56 text-center text-xs font-semibold text-red-600">{error}</p>}

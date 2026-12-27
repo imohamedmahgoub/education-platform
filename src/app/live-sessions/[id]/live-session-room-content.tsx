@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -80,7 +81,7 @@ export default function LiveSessionRoomContent({ session, initialNow, endAt }: P
     <main dir={isArabic ? "rtl" : "ltr"} className="min-h-screen bg-[#F6F8FB] pb-16 text-[#123534]">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex min-h-20 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight">Edu<span className="text-[#08736f]">Hub</span></Link>
+          <Link href="/" className="text-2xl font-extrabold tracking-tight"><span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-[#08736f]">Hub</span></span></span></Link>
           <Link href="/live-sessions" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold transition hover:border-teal-200 hover:bg-teal-50">{t.back}</Link>
         </div>
       </header>

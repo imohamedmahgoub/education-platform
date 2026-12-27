@@ -85,7 +85,7 @@ export default function ConversationThread({ conversationId, currentUserId, mess
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${message.senderId === currentUserId ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-800"}`}>
               <p className="mb-1 text-xs font-bold opacity-70">{message.senderName}</p>
               <p className="whitespace-pre-wrap text-sm leading-6">{message.content}</p>
-              <p className="mt-1 text-right text-[10px] opacity-60">{new Date(message.createdAt).toLocaleString()}</p>
+              <p className="mt-1 text-right text-xs opacity-60">{new Date(message.createdAt).toLocaleString()}</p>
             </div>
           </div>
         ))}

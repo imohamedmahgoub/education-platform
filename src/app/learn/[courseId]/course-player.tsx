@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/app/language-provider";
@@ -184,7 +185,7 @@ export default function CoursePlayer({ course, progress }: Props) {
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
         <Container className="flex min-h-[72px] items-center justify-between gap-3">
           <Link href="/student" className="text-xl font-black tracking-tight text-primary">
-            Edu<span className="text-secondary">Hub</span>
+            <span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-secondary">Hub</span></span></span>
           </Link>
           <div className="flex items-center gap-3">
             <Link href="/student" className="hidden text-sm font-bold text-slate-600 hover:text-secondary sm:inline">{labels.back}</Link>
@@ -349,7 +350,7 @@ export default function CoursePlayer({ course, progress }: Props) {
                         <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-black ${isCompleted ? "bg-emerald-100 text-emerald-700" : activeIndex === index ? "bg-secondary text-white" : "bg-slate-100 text-slate-500"}`}>{isCompleted ? "✓" : index + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-extrabold leading-6 ${activeIndex === index ? "text-secondary" : "text-primary"}`}>{lesson.title}</span>
-                          <span className="mt-1 block text-[11px] text-slate-400">{isCompleted ? labels.completed : formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "المدة غير متاحة" : "Duration unavailable")}</span>
+                          <span className="mt-1 block text-xs text-slate-400">{isCompleted ? labels.completed : formatDuration(lesson.durationSeconds) !== null ? `${formatDuration(lesson.durationSeconds)} ${labels.duration}` : (isArabic ? "المدة غير متاحة" : "Duration unavailable")}</span>
                         </span>
                         <span className="pt-1 text-slate-400" aria-hidden="true">{activeIndex === index ? "▶" : isCompleted ? "✓" : "○"}</span>
                       </button>

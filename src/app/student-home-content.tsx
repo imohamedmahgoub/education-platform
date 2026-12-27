@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -200,7 +201,7 @@ export default function StudentHomeContent({
       <header className="border-b border-slate-200 bg-white">
         <Container className="flex min-h-20 items-center justify-between gap-4">
           <Link href="/" className="text-2xl font-extrabold tracking-tight text-[#123534]">
-            Edu<span className="text-[#08736f]">Hub</span>
+            <span className="flex items-center gap-2"><Logo className="h-9 w-9" /><span>Edu<span className="text-[#08736f]">Hub</span></span></span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-sm font-semibold text-slate-600 md:flex">
@@ -433,8 +434,8 @@ export default function StudentHomeContent({
                 {activeSessions.length > 0 ? activeSessions.slice(0, 2).map((session) => (
                   <div key={session.id} className="min-w-0 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-md">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold text-cyan-100">{session.courseTitle}</span>
-                      {session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-[10px] font-extrabold text-red-100">{t.liveNow}</span>}
+                      <span className="text-xs font-bold text-cyan-100">{session.courseTitle}</span>
+                      {session.isLive && <span className="shrink-0 rounded-full bg-red-400/20 px-2 py-1 text-xs font-extrabold text-red-100">{t.liveNow}</span>}
                     </div>
                     <p className="mt-3 line-clamp-2 text-sm font-extrabold leading-6 text-white">{session.title}</p>
                     <p className="mt-2 text-xs text-white/65">{new Date(session.startsAt).toLocaleString(isArabic ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</p>

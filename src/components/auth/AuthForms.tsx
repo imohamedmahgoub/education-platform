@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
@@ -34,9 +35,7 @@ function Shell({
     >
       <div className="auth-glass w-full max-w-md p-7 sm:p-10">
         <Link href="/" className="mb-6 flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#08736f] text-xl font-black text-white">
-            E
-          </span>
+          <Logo className="h-11 w-11" />
           <span className="text-xl font-extrabold">EduHub</span>
         </Link>
         <h1 className="text-center text-4xl font-black">{title}</h1>

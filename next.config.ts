@@ -1,9 +1,16 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
+
+// This computer's own network addresses, so a phone on the same Wi-Fi can use the dev server
+const lanAddresses = Object.values(networkInterfaces())
+  .flatMap((list) => list ?? [])
+  .filter((item) => item.family === "IPv4" && !item.internal)
+  .map((item) => item.address);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  allowedDevOrigins: ["192.168.1.24", "192.168.1.62"],
+  allowedDevOrigins: lanAddresses,
   turbopack: {
     rules: {
       "*.css": {

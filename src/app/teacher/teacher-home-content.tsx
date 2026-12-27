@@ -102,7 +102,7 @@ export default function TeacherHomeContent({ name }: { name: string }) {
             <div className="hidden justify-center lg:flex">
               <div className="relative flex h-64 w-64 items-center justify-center rounded-[38px] border border-white/15 bg-white/[0.06]">
                 <div className="absolute inset-5 rounded-[30px] border border-dashed border-teal-300/40" />
-                <div className="flex h-32 w-32 items-center justify-center rounded-[30px] bg-gradient-to-br from-teal-400 to-teal-700 text-6xl font-black text-white shadow-xl">E</div>
+                <Logo className="h-32 w-32" />
                 <span className="absolute -end-5 top-9 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-teal-800 shadow-xl">✦</span>
                 <span className="absolute -start-5 bottom-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-300 text-2xl text-[#123534] shadow-xl">▤</span>
               </div>

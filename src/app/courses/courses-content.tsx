@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "../language-provider";
@@ -59,6 +60,7 @@ export default function CoursesPage({
 
   const [search, setSearch] = useState(initialSearch);
   const [selectedSubject, setSelectedSubject] = useState("all");
+  const [minRating, setMinRating] = useState(0);
 
   const subjectOptions = [
     {
@@ -72,7 +74,7 @@ export default function CoursesPage({
   const filteredCourses = useMemo(() => {
     const term = search.trim().toLowerCase();
 
-    return courses.filter((course) => {
+    const matches = courses.filter((course) => {
       const title = course.title[language].toLowerCase();
       const subject = course.subjectName[language].toLowerCase();
       const teacher = course.teacherName.toLowerCase();
@@ -84,17 +86,24 @@ export default function CoursesPage({
           subject.includes(term) ||
           teacher.includes(term) ||
           description.includes(term)) &&
-        (selectedSubject === "all" || course.subject === selectedSubject)
+        (selectedSubject === "all" || course.subject === selectedSubject) &&
+        (!minRating || (course.reviewCount > 0 && course.rating >= minRating))
       );
     });
-  }, [courses, language, search, selectedSubject]);
 
-  const hasFilters = search.trim() !== "" || selectedSubject !== "all";
+    // With a rating filter on, the best rated come first
+    return minRating ? matches.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount) : matches;
+  }, [courses, language, search, selectedSubject, minRating]);
+
+  const hasFilters = search.trim() !== "" || selectedSubject !== "all" || minRating > 0;
 
   // Subjects that still have no published course get their own card
   const emptySubjects = useMemo(() => {
     const term = search.trim().toLowerCase();
     const withCourses = new Set(courses.map((course) => course.subject));
+
+    // A subject without courses has no rating to match
+    if (minRating) return [];
 
     return subjects.filter(
       (subject) =>
@@ -102,11 +111,12 @@ export default function CoursesPage({
         (!term || subject[language].toLowerCase().includes(term)) &&
         (selectedSubject === "all" || subject.value === selectedSubject),
     );
-  }, [courses, subjects, language, search, selectedSubject]);
+  }, [courses, subjects, language, search, selectedSubject, minRating]);
 
   const resetFilters = () => {
     setSearch("");
     setSelectedSubject("all");
+    setMinRating(0);
   };
 
   const formatPrice = (price: string) =>
@@ -132,9 +142,7 @@ export default function CoursesPage({
             href="/"
             className="flex shrink-0 items-center gap-2 text-xl font-black text-[#123534]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123534] text-lg text-white">
-              E
-            </span>
+            <Logo className="h-11 w-11" />
             EduHub
           </Link>
 
@@ -217,7 +225,7 @@ export default function CoursesPage({
             </div>
           </div>
 
-          <div className="mb-10 grid grid-cols-1 items-end gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 sm:gap-6 sm:p-6">
+          <div className="mb-10 grid grid-cols-1 items-end gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3 sm:gap-6 sm:p-6">
             <div className="flex min-w-0 flex-col gap-2">
               <label
                 htmlFor="course-search"
@@ -252,6 +260,23 @@ export default function CoursesPage({
                   <option key={subject.value} value={subject.value}>
                     {isArabic ? subject.ar : subject.en}
                   </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2">
+              <label htmlFor="course-rating" className="text-sm font-bold text-[#123534]">
+                {isArabic ? "التقييم" : "Rating"}
+              </label>
+              <select
+                id="course-rating"
+                value={minRating}
+                onChange={(event) => setMinRating(Number(event.target.value))}
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-[#123534] outline-none transition focus:border-[#0FBAA6] focus:bg-white focus:ring-4 focus:ring-[#0FBAA6]/10"
+              >
+                <option value={0}>{isArabic ? "كل التقييمات" : "All ratings"}</option>
+                {[4, 3, 2].map((stars) => (
+                  <option key={stars} value={stars}>{isArabic ? `${stars} نجوم أو أكتر` : `${stars} stars and up`}</option>
                 ))}
               </select>
             </div>
