@@ -59,7 +59,9 @@ export default function CoursesPage({
   const isStudent = viewerRole === "STUDENT";
 
   const [search, setSearch] = useState(initialSearch);
-  const [selectedSubject, setSelectedSubject] = useState("all");
+  const [pickedSubject, setSelectedSubject] = useState("all");
+  // The page keeps its state between visits, so the picked subject may no longer be on offer
+  const selectedSubject = subjects.some((subject) => subject.value === pickedSubject) ? pickedSubject : "all";
   const [minRating, setMinRating] = useState(0);
 
   const subjectOptions = [

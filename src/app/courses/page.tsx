@@ -22,6 +22,8 @@ export default async function CoursesPage({
 
   let studentStage: "PREPARATORY" | "SECONDARY" | null = null;
   let studentGrade: number | null = null;
+  // Changes with the student's year or track, so the filters start fresh
+  let profileKey = "";
   let eligibleSubjectSlugs: string[] = [];
   // The student's curriculum names (some differ per grade), keyed by slug
   let curriculumNames = new Map<string, { ar: string; en: string }>();
@@ -43,6 +45,7 @@ export default async function CoursesPage({
 
     studentStage = profile.stage;
     studentGrade = profile.grade;
+    profileKey = [profile.stage, profile.grade, profile.system, profile.track].join("-");
     const items = getEligibleCurriculumItems(profile, await getCurriculum());
     eligibleSubjectSlugs = items.map((item) => item.slug);
     curriculumNames = new Map(items.map((item) => [item.slug, { ar: item.ar, en: item.en }]));
@@ -141,6 +144,7 @@ export default async function CoursesPage({
 
   return (
     <CoursesContent
+      key={profileKey}
       courses={courseRecords.map((course) => ({
         id: course.id,
         title: { ar: course.title, en: course.title },

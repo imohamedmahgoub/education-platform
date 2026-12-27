@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/student-curriculum.test.ts src/lib/assessments.test.ts src/lib/study-profile.test.ts",
+    "test": "tsx --test src/lib/student-curriculum.test.ts src/lib/assessments.test.ts src/lib/study-profile.test.ts src/lib/curriculum-diff.test.ts",
+    "curriculum:check": "tsx scripts/curriculum-check.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "postinstall": "prisma generate"
   },

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { matchesSystem } from "@/lib/student-curriculum";
 import Logo from "@/components/shared/Logo";
 import { useTranslations } from "@/i18n";
 
@@ -57,7 +58,7 @@ export default function SubjectsContent({
       (e) =>
         e.stage === stage &&
         e.grade === grade &&
-        (e.system === "all" || e.system === secondarySystem) &&
+        matchesSystem(e, secondarySystem) &&
         e.track === track
     );
 
@@ -68,7 +69,7 @@ export default function SubjectsContent({
         (e) =>
           e.stage === stage &&
           e.grade === grade &&
-          (e.system === "all" || e.system === secondarySystem) &&
+          matchesSystem(e, secondarySystem) &&
           (e.track === "all" || e.track === activeTrack) &&
           e.category === "main"
       )

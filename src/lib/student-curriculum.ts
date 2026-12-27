@@ -20,6 +20,13 @@ export function getEffectiveStudentTrack(
   );
 }
 
+// From the second secondary year the general and baccalaureate systems are separate,
+// so an entry marked "all systems" there is ignored.
+export function matchesSystem(item: Pick<CurriculumItem, "stage" | "grade" | "system">, system: string) {
+  const separate = item.stage === "secondary" && item.grade !== "1";
+  return item.system === system || (!separate && item.system === "all");
+}
+
 export function getEligibleCurriculumItems(
   profile: StudentAcademicProfile,
   curriculum: CurriculumItem[],
@@ -28,18 +35,14 @@ export function getEligibleCurriculumItems(
   const stage = profile.stage.toLowerCase();
   const system = profile.system.toLowerCase();
 
-  const eligibleItems = curriculum.filter((item) => {
-    const matchesStage = item.stage === stage;
-    const matchesGrade = item.grade === String(profile.grade);
-    const matchesSystem = item.system === "all" || item.system === system;
-    const matchesTrack =
-      item.track === "all" ||
-      (effectiveTrack !== null && item.track === effectiveTrack);
-
-    const matchesCategory = item.category === "main";
-
-    return matchesCategory && matchesStage && matchesGrade && matchesSystem && matchesTrack;
-  });
+  const eligibleItems = curriculum.filter(
+    (item) =>
+      item.category === "main" &&
+      item.stage === stage &&
+      item.grade === String(profile.grade) &&
+      matchesSystem(item, system) &&
+      (item.track === "all" || (effectiveTrack !== null && item.track === effectiveTrack)),
+  );
 
   return Array.from(new Map(eligibleItems.map((item) => [item.slug, item])).values());
 }

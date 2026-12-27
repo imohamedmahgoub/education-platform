@@ -81,13 +81,12 @@ describe("getEffectiveStudentTrack", () => {
 });
 
 describe("getEligibleCurriculumItems", () => {
-  it("matches stage, grade, system, and track while supporting all-system and all-track entries", () => {
+  it("matches stage, grade, system, and track while supporting all-track entries", () => {
     const profile = makeProfile();
     const curriculum = [
       makeCurriculumItem({ slug: "exact-match" }),
       makeCurriculumItem({
         slug: "wildcard-match",
-        system: "all",
         track: "all",
       }),
       makeCurriculumItem({ slug: "wrong-stage", stage: "preparatory" }),
@@ -122,6 +121,24 @@ describe("getEligibleCurriculumItems", () => {
       getEligibleCurriculumItems(profile, curriculum).map((item) => item.slug),
       ["all-tracks"],
     );
+  });
+});
+
+describe("separate secondary systems", () => {
+  const curriculum = [
+    makeCurriculumItem({ slug: "general-only", track: "all" }),
+    makeCurriculumItem({ slug: "bac-only", system: "baccalaureate", track: "all" }),
+    makeCurriculumItem({ slug: "untagged", system: "all", track: "all" }),
+  ];
+
+  it("never mixes general and baccalaureate from the second year", () => {
+    assert.deepEqual(getEligibleSubjectSlugs(makeProfile(), curriculum), ["general-only"]);
+    assert.deepEqual(getEligibleSubjectSlugs(makeProfile({ system: "BACCALAUREATE" }), curriculum), ["bac-only"]);
+  });
+
+  it("still shares subjects in the first year", () => {
+    const first = [makeCurriculumItem({ slug: "shared", grade: "1", system: "all", track: "all" })];
+    assert.deepEqual(getEligibleSubjectSlugs(makeProfile({ grade: 1, system: "BACCALAUREATE" }), first), ["shared"]);
   });
 });
 
