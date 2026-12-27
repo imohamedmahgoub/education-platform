@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { AdminCharts, DeveloperArt } from "./admin-visuals";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -410,7 +411,7 @@ export default function AdminContent(props: Props) {
         <aside className="relative z-10 flex w-full shrink-0 flex-col bg-[#101C32] text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:w-[264px]">
           <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0FBAA6] text-xl font-black shadow-lg shadow-teal-950/30">E</div>
+              <Logo />
               <div>
                 <div className="text-xl font-black tracking-tight">EduHub</div>
                 <div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">CONTROL CENTER</div>
@@ -419,14 +420,15 @@ export default function AdminContent(props: Props) {
             <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-bold text-teal-300">ADMIN</span>
           </div>
 
-          <div className="side-profile">
+          
+
+          <div className="px-5 pb-3 pt-4">
+            <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">{t("القائمة الرئيسية", "MAIN MENU")}</p>
+            <div className="side-profile">
             <span className="side-avatar">{props.admin.name.trim().charAt(0)}</span>
             <strong>{props.admin.name}</strong>
             <small dir="ltr">{props.admin.email}</small>
           </div>
-
-          <div className="px-5 pb-3 pt-4">
-            <p className="px-3 text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">{t("القائمة الرئيسية", "MAIN MENU")}</p>
             <nav className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-1">
               {tabs.map(item => (
                 <button key={item.key} onClick={() => changeTab(item.key)}

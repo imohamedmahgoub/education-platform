@@ -2537,3 +2537,48 @@ html[data-theme="dark"] .teacher-shell .kpi { color: #eef0f6; }
 .teacher-shell .teacher-content .grid.lg\:grid-cols-2 { gap: 1.75rem; }
 .teacher-shell :is(.teacher-panel, .chart-card) { padding: 1.75rem; }
 .teacher-shell .tcard { margin-bottom: 1.25rem; }
+
+/* Chat window */
+.chat-dock { position: fixed; bottom: 1.25rem; inset-inline-end: 1.25rem; z-index: 10000; display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem; --c: #173f4f; --bg: #fff; --mut: #eef3f5; --ink: #17242b; }
+html[data-theme="dark"] .chat-dock { --bg: #152630; --mut: #1d3440; --ink: #e8f1f4; }
+.chat-window { display: flex; flex-direction: column; width: min(24rem, calc(100vw - 2rem)); height: min(34rem, calc(100dvh - 7rem)); overflow: hidden; border-radius: 1.5rem; background: var(--bg); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.chat-window header { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--c); color: #fff; }
+.chat-window header div { flex: 1; min-width: 0; }
+.chat-window header small, .chat-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; opacity: .7; }
+.chat-window header button { min-width: 2.5rem; min-height: 2.5rem; font-size: 1.4rem; }
+.chat-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; padding: .75rem; }
+.bubble { align-self: flex-start; max-width: 80%; padding: .55rem .85rem; border-radius: 1.1rem; background: var(--mut); overflow-wrap: anywhere; white-space: pre-wrap; }
+.bubble.mine { align-self: flex-end; background: #1f6f86; color: #fff; }
+.bubble small { display: block; font-size: .65rem; opacity: .75; }
+.bubble .seen { color: #9ff0e4; font-weight: 800; }
+.chat-window form { display: flex; gap: .5rem; padding: .75rem; border-top: 1px solid var(--mut); }
+.chat-window form input { flex: 1; min-width: 0; min-height: 2.75rem; padding-inline: 1rem; border-radius: 999px; background: var(--mut); font-size: 16px; }
+.chat-window form button { padding-inline: 1rem; border-radius: 999px; background: var(--c); color: #fff; font-weight: 800; }
+.chat-window form button:disabled { opacity: .5; }
+.chat-row { display: flex; align-items: center; gap: .75rem; width: 100%; padding: .6rem; border-radius: 1rem; text-align: start; }
+.chat-row:hover { background: var(--mut); }
+.chat-row > b { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--c); color: #fff; }
+.chat-row > span { flex: 1; min-width: 0; }
+.chat-row em, .chat-fab em { min-width: 1.4rem; padding-inline: .3rem; border-radius: 999px; background: #d9911b; color: #111; font-size: .7rem; font-style: normal; font-weight: 900; text-align: center; }
+.chat-error { padding-inline: 1rem; color: #dc2626; font-size: .8rem; }
+.chat-fab { position: relative; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border-radius: 1.4rem; background: linear-gradient(135deg, #1f6f86, #173f4f); color: #fff; box-shadow: 0 14px 28px rgba(23,63,79,.35); }
+.chat-fab em { position: absolute; top: -.35rem; inset-inline-end: -.35rem; }
+
+/* Phones: keep everything inside the screen */
+@media (max-width: 767px) {
+  :is(.admin-shell, .teacher-shell, .eduhub-student-v2) { overflow-x: clip; }
+  :is(.admin-shell, .teacher-shell, .eduhub-student-v2) :is(div, section, article, main, header, a, li, label, form, details, summary) { min-width: 0; }
+  :is(.admin-shell, .teacher-shell, .eduhub-student-v2) :is(h1, h2, h3, p, strong, span, small, td, a) { overflow-wrap: anywhere; }
+  :is(.admin-shell, .teacher-shell, .eduhub-student-v2) :is(input, select, textarea) { max-width: 100%; font-size: 16px; }
+  :is(.admin-shell, .teacher-shell) .kpi-grid { grid-template-columns: 1fr; }
+  .admin-shell table { display: block; overflow-x: auto; }
+  .admin-shell td, .admin-shell th { overflow-wrap: normal; }
+  .bars { overflow-x: auto; justify-content: flex-start; gap: 1rem; }
+  .eduhub-student-v2 [class*="grid-cols-"] { grid-template-columns: minmax(0, 1fr); }
+  .eduhub-student-v2 .student-v2-topbar > div, .top-actions { flex-wrap: wrap; }
+  html main.admin-shell header.admin-bar { position: static; }
+  .admin-actions { margin-inline-start: 0; flex-wrap: wrap; }
+  .teacher-shell :is(.teacher-panel, .chart-card) { padding: 1rem; }
+  .dev-art { display: none; }
+  .admin-shell section.px-4, .teacher-shell .teacher-content { padding-bottom: 6rem; }
+}

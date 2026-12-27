@@ -41,6 +41,8 @@ export async function GET(
     messages: messages.map((message) => ({
       id: message.id,
       senderId: message.senderId,
+      mine: message.senderId === user.id,
+      readAt: message.readAt?.toISOString() ?? null,
       senderName: message.sender.name,
       content: message.content,
       createdAt: message.createdAt.toISOString(),

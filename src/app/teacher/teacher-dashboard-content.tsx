@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import { DeveloperArt } from "@/app/admin/admin-visuals";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -432,6 +433,20 @@ export default function TeacherDashboardContent(props: Props) {
     >
       <DeveloperArt />
       <aside className="teacher-sidebar">
+        
+
+        <Link href="/teacher" className="teacher-brand">
+          <Logo />
+          <span>
+            <strong>EduHub</strong>
+            <small>{t.workspace}</small>
+          </span>
+        </Link>
+
+        
+
+        
+
         <div className="side-profile">
           <span className="side-avatar">
             {props.profile.avatarUrl
@@ -442,18 +457,6 @@ export default function TeacherDashboardContent(props: Props) {
           <strong>{props.name}</strong>
           <small dir="ltr">{props.email}</small>
         </div>
-
-        <Link href="/teacher" className="teacher-brand">
-          <span className="teacher-brand-mark">E</span>
-          <span>
-            <strong>EduHub</strong>
-            <small>{t.workspace}</small>
-          </span>
-        </Link>
-
-        
-
-        
 
         <div className="teacher-nav-label">{t.menu}</div>
         <nav className="teacher-nav">

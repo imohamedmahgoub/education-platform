@@ -1,136 +1,161 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/app/language-provider";
+import { replyToConversationAction } from "@/lib/auth/messaging-actions";
 
-type ConversationPreview = {
-  id: string;
-  courseTitle: string;
-  otherName: string;
-  lastMessage: string;
-  updatedAt: string;
-  unreadCount: number;
-};
+type Preview = { id: string; courseTitle: string; otherName: string; lastMessage: string; unreadCount: number };
+type Summary = { unreadCount: number; conversations: Preview[] };
+type Message = { id: string; mine: boolean; content: string; createdAt: string; readAt: string | null };
 
-type MessagesSummary = {
-  unreadCount: number;
-  conversations: ConversationPreview[];
-};
+const ChatIcon = () => (
+  <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 11.5a8.5 8.5 0 01-12.4 7.6L3 21l1.9-5.6A8.5 8.5 0 1121 11.5z" />
+    <path d="M8 11.5h.01M12.5 11.5h.01M17 11.5h.01" strokeWidth="3" />
+  </svg>
+);
 
 export function GlobalMessagesOverlay() {
   const { language } = useLanguage();
   const ar = language === "ar";
-  const [summary, setSummary] = useState<MessagesSummary | null>(null);
+  const [summary, setSummary] = useState<Summary | null>(null);
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const end = useRef<HTMLDivElement>(null);
+  const signedIn = summary !== null;
 
   const refresh = useCallback(async () => {
+    if (document.hidden) return;
     try {
-      const response = await fetch("/api/messages/summary", {
-        cache: "no-store",
-      });
-      if (!response.ok) {
-        setSummary(null);
-        return;
-      }
-      setSummary((await response.json()) as MessagesSummary);
+      const response = await fetch("/api/messages/summary", { cache: "no-store" });
+      setSummary(response.ok ? await response.json() : null);
     } catch {
-      // Keep the last successful summary when the network is temporarily unavailable.
+      // keep the last summary while offline
+    }
+  }, []);
+
+  const loadThread = useCallback(async (id: string) => {
+    if (document.hidden) return;
+    try {
+      const response = await fetch(`/api/messages/${id}`, { cache: "no-store" });
+      if (response.ok) setMessages((await response.json()).messages);
+    } catch {
+      // retried on the next tick
     }
   }, []);
 
   useEffect(() => {
-    const initialRefreshId = window.setTimeout(() => {
-      void refresh();
-    }, 0);
-    const intervalId = window.setInterval(() => void refresh(), 4000);
-    return () => {
-      window.clearTimeout(initialRefreshId);
-      window.clearInterval(intervalId);
-    };
+    const first = window.setTimeout(refresh, 0);
+    const timer = window.setInterval(refresh, 15000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, [refresh]);
 
+  useEffect(() => {
+    if (!open || !activeId) return;
+    const first = window.setTimeout(() => loadThread(activeId), 0);
+    const timer = window.setInterval(() => loadThread(activeId), 4000);
+    return () => { window.clearTimeout(first); window.clearInterval(timer); };
+  }, [open, activeId, loadThread]);
+
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
+
+  const show = useCallback((id: string | null) => {
+    setMessages([]);
+    setActiveId(id);
+    setOpen(true);
+    setFailed(false);
+  }, []);
+
+  // "Messages" links open the chat on the current page
+  useEffect(() => {
+    if (!signedIn) return;
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement).closest?.('a[href^="/messages"]');
+      if (!link || event.metaKey || event.ctrlKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      show(link.getAttribute("href")?.split("/")[2] ?? null);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [signedIn, show]);
+
   if (!summary) return null;
+  const active = summary.conversations.find((c) => c.id === activeId);
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    const content = draft.trim();
+    if (!content || !activeId || sending) return;
+    setSending(true);
+    const result = await replyToConversationAction({ conversationId: activeId, content }).catch(() => null);
+    setSending(false);
+    setFailed(!result || "error" in result);
+    if (result && !("error" in result)) {
+      setDraft("");
+      await loadThread(activeId);
+    }
+  }
 
   return (
-    <div className="fixed bottom-5 end-5 z-[10000]" dir={ar ? "rtl" : "ltr"}>
+    <div className="chat-dock" dir={ar ? "rtl" : "ltr"}>
       {open && (
-        <section
-          aria-label={ar ? "الرسائل" : "Messages"}
-          className="mb-3 w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-        >
-          <header className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-700">
-            <div>
-              <h2 className="font-black">{ar ? "الرسائل" : "Messages"}</h2>
-              <p className="text-xs text-slate-500">
-                {summary.unreadCount} {ar ? "رسالة غير مقروءة" : "unread messages"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={ar ? "إغلاق" : "Close"}
-              className="rounded-lg px-2 py-1 text-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-            >
-              ×
-            </button>
-          </header>
-
-          <div className="max-h-[min(60vh,28rem)] overflow-y-auto">
-            {summary.conversations.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-slate-500">
-                {ar ? "لسه مفيش محادثات." : "No conversations yet."}
-              </p>
-            ) : (
-              summary.conversations.map((conversation) => (
-                <Link
-                  key={conversation.id}
-                  href={`/messages/${conversation.id}`}
-                  onClick={() => setOpen(false)}
-                  className="block border-b border-slate-100 px-4 py-3 transition hover:bg-teal-50/70 dark:border-slate-800 dark:hover:bg-slate-800"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="truncate text-sm font-extrabold">{conversation.otherName}</span>
-                    {conversation.unreadCount > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white">
-                        {conversation.unreadCount > 99 ? "99+" : conversation.unreadCount}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 truncate text-xs font-semibold text-teal-700 dark:text-teal-400">
-                    {conversation.courseTitle}
-                  </p>
-                  <p className="mt-1 truncate text-sm text-slate-500">
-                    {conversation.lastMessage || (ar ? "ابدأ المحادثة" : "Start the conversation")}
-                  </p>
-                </Link>
-              ))
+        <section className="chat-window" aria-label={ar ? "الرسائل" : "Messages"}>
+          <header>
+            {activeId && (
+              <button type="button" onClick={() => show(null)} aria-label={ar ? "رجوع" : "Back"}>{ar ? "→" : "←"}</button>
             )}
-          </div>
-
-          <Link
-            href="/messages"
-            onClick={() => setOpen(false)}
-            className="block bg-slate-50 px-4 py-3 text-center text-sm font-extrabold text-teal-800 transition hover:bg-teal-50 dark:bg-slate-950 dark:text-teal-300 dark:hover:bg-slate-800"
-          >
-            {ar ? "عرض كل الرسائل" : "View all messages"}
-          </Link>
+            <div>
+              <strong>{activeId ? active?.otherName ?? "…" : ar ? "الرسائل" : "Messages"}</strong>
+              <small>{active?.courseTitle}</small>
+            </div>
+            <button type="button" onClick={() => setOpen(false)} aria-label={ar ? "إغلاق" : "Close"}>×</button>
+          </header>
+          {activeId ? (
+            <>
+              <div className="chat-body">
+                {messages.map((m) => (
+                  <div key={m.id} className={m.mine ? "bubble mine" : "bubble"}>
+                    <p dir="auto">{m.content}</p>
+                    <small>
+                      {new Date(m.createdAt).toLocaleTimeString(ar ? "ar-EG" : "en-US", { hour: "numeric", minute: "2-digit" })}
+                      {m.mine && <span className={m.readAt ? "seen" : ""}>{m.readAt ? (ar ? " ✓✓ شوهدت" : " ✓✓ Seen") : (ar ? " ✓ اتبعتت" : " ✓ Sent")}</span>}
+                    </small>
+                  </div>
+                ))}
+                <div ref={end} />
+              </div>
+              {failed && <p role="alert" className="chat-error">{ar ? "الرسالة ما اتبعتتش، جرّب تاني." : "Not sent, try again."}</p>}
+              <form onSubmit={send}>
+                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={3000}
+                  aria-label={ar ? "رسالتك" : "Your message"} placeholder={ar ? "اكتب رسالة..." : "Type a message..."} />
+                <button type="submit" disabled={sending || !draft.trim()}>{ar ? "إرسال" : "Send"}</button>
+              </form>
+            </>
+          ) : (
+            <div className="chat-body">
+              {summary.conversations.length === 0 && <p>{ar ? "لسه مفيش محادثات." : "No conversations yet."}</p>}
+              {summary.conversations.map((c) => (
+                <button key={c.id} type="button" className="chat-row" onClick={() => show(c.id)}>
+                  <b aria-hidden="true">{c.otherName.trim().charAt(0)}</b>
+                  <span><strong>{c.otherName}</strong><small>{c.lastMessage || c.courseTitle}</small></span>
+                  {c.unreadCount > 0 && <em>{c.unreadCount}</em>}
+                </button>
+              ))}
+              <Link href="/courses" onClick={() => setOpen(false)}>{ar ? "الكورسات" : "Courses"}</Link>
+            </div>
+          )}
         </section>
       )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-label={ar ? "فتح الرسائل" : "Open messages"}
-        aria-expanded={open}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-teal-700 text-2xl text-white shadow-xl transition hover:-translate-y-0.5 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300"
-      >
-        ✉
-        {summary.unreadCount > 0 && (
-          <span className="absolute -end-1 -top-1 flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black text-white ring-2 ring-white dark:ring-slate-900">
-            {summary.unreadCount > 99 ? "99+" : summary.unreadCount}
-          </span>
-        )}
+      <button type="button" className="chat-fab" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+        aria-label={ar ? "الرسائل" : "Messages"}>
+        <ChatIcon />
+        {summary.unreadCount > 0 && <em>{summary.unreadCount > 99 ? "99+" : summary.unreadCount}</em>}
       </button>
     </div>
   );

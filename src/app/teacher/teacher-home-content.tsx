@@ -1,5 +1,6 @@
 "use client";
 
+import Logo from "@/components/shared/Logo";
 import RoleArt from "@/components/shared/RoleArt";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
@@ -63,7 +64,7 @@ export default function TeacherHomeContent({ name }: { name: string }) {
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex min-h-[76px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3" aria-label="EduHub">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#08736f] text-2xl font-black text-white">E</span>
+            <Logo />
             <span className="text-2xl font-black">Edu<span className="text-[#08736f]">Hub</span></span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
