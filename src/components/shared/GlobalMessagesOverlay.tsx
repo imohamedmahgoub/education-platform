@@ -22,7 +22,9 @@ export function GlobalMessagesOverlay() {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const draft = activeId ? drafts[activeId] ?? "" : "";
+  const dock = useRef<HTMLDivElement>(null);
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const end = useRef<HTMLDivElement>(null);
@@ -61,7 +63,7 @@ export function GlobalMessagesOverlay() {
     return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, [open, activeId, loadThread]);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length]);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [messages.length, open]);
 
   const show = useCallback((id: string | null) => {
     setMessages([]);
@@ -69,6 +71,22 @@ export function GlobalMessagesOverlay() {
     setOpen(true);
     setFailed(false);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!dock.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   // "Messages" links open the chat on the current page
   useEffect(() => {
@@ -78,7 +96,9 @@ export function GlobalMessagesOverlay() {
       if (!link || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       event.stopPropagation();
-      show(link.getAttribute("href")?.split("/")[2] ?? null);
+      const id = link.getAttribute("href")?.split("/")[2];
+      if (id) show(id);
+      else setOpen(true);
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -96,13 +116,13 @@ export function GlobalMessagesOverlay() {
     setSending(false);
     setFailed(!result || "error" in result);
     if (result && !("error" in result)) {
-      setDraft("");
+      setDrafts((d) => ({ ...d, [activeId]: "" }));
       await loadThread(activeId);
     }
   }
 
   return (
-    <div className="chat-dock" dir={ar ? "rtl" : "ltr"}>
+    <div ref={dock} className="chat-dock" dir={ar ? "rtl" : "ltr"}>
       {open && (
         <section className="chat-window" aria-label={ar ? "الرسائل" : "Messages"}>
           <header>
@@ -131,7 +151,7 @@ export function GlobalMessagesOverlay() {
               </div>
               {failed && <p role="alert" className="chat-error">{ar ? "الرسالة ما اتبعتتش، جرّب تاني." : "Not sent, try again."}</p>}
               <form onSubmit={send}>
-                <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={3000}
+                <input value={draft} onChange={(e) => activeId && setDrafts((d) => ({ ...d, [activeId]: e.target.value }))} maxLength={3000}
                   aria-label={ar ? "رسالتك" : "Your message"} placeholder={ar ? "اكتب رسالة..." : "Type a message..."} />
                 <button type="submit" disabled={sending || !draft.trim()}>{ar ? "إرسال" : "Send"}</button>
               </form>
