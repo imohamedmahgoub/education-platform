@@ -2593,3 +2593,23 @@ html[data-theme="dark"] .chat-dock { --bg: #152630; --mut: #1d3440; --ink: #e8f1
 /* Header scrolls away with the page */
 html main.teacher-shell header.teacher-topbar,
 html main.admin-shell header.admin-bar { position: static; }
+
+/* Admin home = admin dashboard colours */
+html main.admin-home { --a: #d9911b; --page: #eef3f5; --card: #ffffff; --soft: #e3eef2; --line: #dbe6ea; --side: #173f4f; --hero: #1f6f86; background: var(--page) !important; }
+html[data-theme="dark"] main.admin-home { --page: #0e1a20; --card: #152630; --soft: #1d3440; --line: #27424f; --side: #12313e; }
+html .admin-home section[class*="bg-gradient"], html .admin-home [class~="bg-[#123534]"] { background: linear-gradient(120deg, #173f4f, #1f6f86) !important; }
+html .admin-home :is([class~="text-teal-700"], [class~="text-teal-800"], [class~="text-teal-600"]) { color: #1f6f86 !important; }
+html .admin-home :is([class~="bg-teal-50"], [class~="bg-[#E7F7F6]"]) { background-color: var(--soft) !important; }
+html .admin-home :is([class~="bg-teal-500"], [class~="bg-[#00A6A6]"], [class~="bg-[#008B8B]"]) { background-color: #d9911b !important; }
+html .admin-home [class~="text-teal-300"] { color: #f2c063 !important; }
+
+/* Teacher dashboard = teacher home colours */
+html main.teacher-shell { --a: #4f7a5f; --page: #e3e9df; --card: #f3f4ea; --soft: #dbe6d3; --line: #cbd6c2; --side: #2f4a3c; --hero: #3d6350; --c1: #3d6350; --c2: #c0704a; }
+html[data-theme="dark"] main.teacher-shell { --page: #121a15; --card: #1b2720; --soft: #26382c; --line: #314438; --side: #22372c; }
+html .teacher-shell .teacher-welcome { background: linear-gradient(120deg, #2f4a3c, #3d6350) !important; }
+html .teacher-shell .kpi { color: #2f4a3c; }
+html[data-theme="dark"] .teacher-shell .kpi { color: #e8ece2; }
+html .teacher-shell .kpi-0 { --k: #3d6350; }
+html .teacher-shell .side-users span { background: #5f7f6c; }
+html .teacher-shell .side-users b { background: #c0704a; border-color: #c0704a; }
+html .teacher-shell .side-avatar { border-color: #c0704a; }
