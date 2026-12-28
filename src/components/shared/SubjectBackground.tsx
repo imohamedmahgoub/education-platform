@@ -8,7 +8,7 @@ const formulas: Record<string, string> = {
   chemistry: "2H₂+O₂→2H₂O|C₆H₆|pH=7|⚗", biology: "🧬|C₆H₁₂O₆|DNA → RNA|🍃",
   arabic: "الخيلُ والليلُ|ض|فاعِلُنْ|✒", english: "To be|Aa Bb|Verb + ing|✒",
   history: "📜|1798|1919|🏛", geography: "30° N|31° E|🧭|🌍",
-  programming: "if (x) { }|</>|O(n log n)|0 1 1 0",
+  programming: "if (x) { }|</>|O(n log n)|0 1 1 0", economics: "GDP|S = D|💹|%",
 };
 
 // [sky top, sky bottom, glow colour, motion, ground shape]
@@ -44,6 +44,7 @@ const scenes: Record<string, Scene> = {
   "financial-culture": ["#06210f", "#4d6b1d", "#ffe27a", "grow", city],
   accounting: ["#05231c", "#1f6e55", "#b8ffd9", "grow", flat],
   "business-management": ["#0b1224", "#35568a", "#c9dcff", "rise", city],
+  economics: ["#0a1a2f", "#1f6f7a", "#a8f0d8", "grow", city],
 };
 
 // Fixed positions keep the server and browser markup identical

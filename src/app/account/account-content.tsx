@@ -6,7 +6,7 @@ import { useLanguage } from "@/app/language-provider";
 import Logo from "@/components/shared/Logo";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { changePasswordAction, updateStudyProfileAction, type AccountState } from "@/lib/auth/account-actions";
-import type { StudyProfile } from "@/lib/study-profile";
+import { tracksFor, type StudyProfile } from "@/lib/study-profile";
 
 type Props = {
   name: string;
@@ -112,12 +112,17 @@ function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
   }
 
   const secondary = stage === "SECONDARY";
-  const shownSystem = grade === "3" ? "GENERAL" : system;
-  const tracks = !secondary || grade === "1"
-    ? [["ALL", t("عام", "Common")]]
-    : shownSystem === "BACCALAUREATE"
-      ? [["MEDICINE", t("الطب وعلوم الحياة", "Medicine and life sciences")], ["ENGINEERING", t("الهندسة وعلوم الحاسب", "Engineering and computer science")], ["BUSINESS", t("الأعمال", "Business")], ["ARTS", t("الآداب والفنون", "Arts and humanities")]]
-      : [["SCIENCE", t("علمي علوم", "Science")], ["MATH", t("علمي رياضة", "Mathematics")], ["LITERATURE", t("أدبي", "Literature")]];
+  const trackNames: Record<string, string> = {
+    SCIENCE: grade === "2" ? t("علمي", "Science") : t("علمي علوم", "Science"),
+    MATH: t("علمي رياضة", "Mathematics"),
+    LITERATURE: t("أدبي", "Literature"),
+    MEDICINE: t("الطب وعلوم الحياة", "Medicine and life sciences"),
+    ENGINEERING: t("الهندسة وعلوم الحاسب", "Engineering and computer science"),
+    BUSINESS: t("الأعمال", "Business"),
+    ARTS: t("الآداب والفنون", "Arts and humanities"),
+  };
+  const offered = tracksFor(stage, Number(grade), system);
+  const tracks: string[][] = offered.length ? offered.map((value) => [value, trackNames[value]]) : [["ALL", t("عام", "Common")]];
   const shownTrack = tracks.some(([value]) => value === track) ? track : tracks[0][0];
 
   return (
@@ -143,9 +148,9 @@ function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
         {secondary && (
           <label className={label}>
             {t("نظام الدراسة", "System")}
-            <select name="system" value={shownSystem} onChange={(e) => setSystem(e.target.value)} className={input}>
+            <select name="system" value={system} onChange={(e) => setSystem(e.target.value)} className={input}>
               <option value="GENERAL">{t("الثانوية العامة", "General")}</option>
-              {grade !== "3" && <option value="BACCALAUREATE">{t("البكالوريا", "Baccalaureate")}</option>}
+              <option value="BACCALAUREATE">{t("البكالوريا", "Baccalaureate")}</option>
             </select>
           </label>
         )}

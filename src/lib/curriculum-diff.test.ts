@@ -8,11 +8,12 @@ const e = (slug: string, system = "GENERAL", grade = 2) =>
 test("reports missing, untagged and extra rows of years two and three", () => {
   const result = diffCurriculum(
     [e("math"), e("arabic"), e("shared", "ALL", 1)],
-    [e("math"), e("physics", "ALL"), e("custom"), e("other", "ALL", 1)],
+    [e("math"), e("physics", "ALL"), e("custom"), { ...e("chemistry"), track: "MATH" }, e("other", "ALL", 1)],
   );
   assert.deepEqual(result, {
-    missing: [e("arabic")],
+    missing: [e("arabic"), e("shared", "ALL", 1)],
     untagged: [e("physics", "ALL")],
+    obsolete: [{ ...e("chemistry"), track: "MATH" }],
     extra: [e("custom")],
   });
 });

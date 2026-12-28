@@ -213,7 +213,7 @@ export default function StudentDashboardContent({
     system === "baccalaureate" ? t.baccalaureate : t.general;
 
   const trackLabels: Record<string, string> = {
-    science: isArabic ? "علمي علوم" : "Science",
+    science: isArabic ? (grade === 2 ? "علمي" : "علمي علوم") : "Science",
     math: isArabic ? "علمي رياضة" : "Mathematics",
     literature: isArabic ? "أدبي" : "Literature",
     medicine: isArabic ? "الطب وعلوم الحياة" : "Medicine and Life Sciences",

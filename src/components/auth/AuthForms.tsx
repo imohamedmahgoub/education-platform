@@ -1,5 +1,6 @@
 "use client";
 
+import { tracksFor } from "@/lib/study-profile";
 import Logo from "@/components/shared/Logo";
 import Link from "next/link";
 import { useActionState, useState } from "react";
@@ -183,32 +184,26 @@ function RegisterFormFields({
   );
   const [track, setTrack] = useState(state.values?.track ?? (state.values?.stage === "SECONDARY" && state.values?.grade === "1" ? "ALL" : ""));
 
-  const isGradeTwo = stage === "SECONDARY" && grade === "2";
-  const isGradeThree = stage === "SECONDARY" && grade === "3";
   const showSystem = stage === "SECONDARY";
   const showTrack = stage === "SECONDARY";
 
-  const trackOptions =
-    isGradeTwo && system === "BACCALAUREATE"
-      ? [
-          ["MEDICINE", t.medicine],
-          ["ENGINEERING", t.engineering],
-          ["BUSINESS", t.business],
-          ["ARTS", t.arts],
-        ]
-      : isGradeThree
-        ? [
-            ["SCIENCE", t.science],
-            ["MATH", t.math],
-            ["LITERATURE", t.literature],
-          ]
-        : isGradeTwo
-          ? [
-              ["SCIENCE", t.science],
-              ["MATH", t.math],
-              ["LITERATURE", t.literature],
-            ]
-          : [["ALL", t.commonTrack]];
+  const trackNames: Record<string, string> = {
+    SCIENCE: grade === "2" ? (language === "ar" ? "علمي" : "Science") : t.science,
+    MATH: t.math,
+    LITERATURE: t.literature,
+    MEDICINE: t.medicine,
+    ENGINEERING: t.engineering,
+    BUSINESS: t.business,
+    ARTS: t.arts,
+  };
+  const offered = tracksFor(stage, Number(grade), system);
+  const trackOptions: string[][] = offered.length ? offered.map((value) => [value, trackNames[value]]) : [["ALL", t.commonTrack]];
+
+  // Keeps the chosen track when the new year or system still offers it
+  function fitTrack(nextGrade: string, nextSystem: System) {
+    const next: string[] = tracksFor("SECONDARY", Number(nextGrade), nextSystem);
+    setTrack(next.length ? (next.includes(track) ? track : next[0]) : "ALL");
+  }
 
   function changeStage(value: Stage) {
     setStage(value);
@@ -219,22 +214,15 @@ function RegisterFormFields({
 
   function changeGrade(value: string) {
     setGrade(value);
-    if (stage === "SECONDARY" && value === "1") {
-      setSystem("GENERAL");
-      setTrack("ALL");
-    } else if (stage === "SECONDARY" && value === "3") {
-      setSystem("GENERAL");
-      setTrack("SCIENCE");
-    } else if (stage === "SECONDARY" && value === "2") {
-      setTrack(system === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE");
-    } else {
-      setTrack("");
-    }
+    if (stage !== "SECONDARY") return setTrack("");
+    const nextSystem = value === "1" ? "GENERAL" : system;
+    setSystem(nextSystem);
+    fitTrack(value, nextSystem);
   }
 
   function changeSystem(value: System) {
     setSystem(value);
-    setTrack(isGradeTwo ? (value === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE") : "ALL");
+    fitTrack(grade, value);
   }
 
   return (
@@ -327,7 +315,7 @@ function RegisterFormFields({
               className={inputClass}
             >
               <option value="GENERAL">{t.general}</option>
-              {grade !== "3" && <option value="BACCALAUREATE">{t.baccalaureate}</option>}
+              <option value="BACCALAUREATE">{t.baccalaureate}</option>
             </select>
           </label>
         )}
@@ -338,7 +326,6 @@ function RegisterFormFields({
             <select
               name="track"
               value={track}
-              disabled={isGradeThree && system !== "GENERAL"}
               onChange={(event) => setTrack(event.target.value)}
               className={inputClass}
             >

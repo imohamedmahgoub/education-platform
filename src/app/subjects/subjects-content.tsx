@@ -2,6 +2,7 @@
 "use client";
 
 import { matchesSystem } from "@/lib/student-curriculum";
+import { tracksFor } from "@/lib/study-profile";
 import Logo from "@/components/shared/Logo";
 import { useTranslations } from "@/i18n";
 
@@ -105,14 +106,17 @@ export default function SubjectsContent({
     setTrack("science");
   };
 
+  const firstTrack = (nextGrade: Grade, nextSystem: SecondarySystem) =>
+    tracksFor("SECONDARY", Number(nextGrade), nextSystem.toUpperCase())[0]?.toLowerCase() ?? "science";
+
   const changeGrade = (nextGrade: Grade) => {
     setGrade(nextGrade);
-    setTrack("science");
+    setTrack(firstTrack(nextGrade, secondarySystem));
   };
 
   const changeSystem = (nextSystem: SecondarySystem) => {
     setSecondarySystem(nextSystem);
-    setTrack("science");
+    setTrack(firstTrack(grade, nextSystem));
   };
 
   const getGradeLabel = (value: Grade) => {
@@ -330,7 +334,7 @@ export default function SubjectsContent({
         </div>
 
         {/* Secondary System */}
-        {stage === "secondary" && grade === "2" && (
+        {stage === "secondary" && grade !== "1" && (
           <div className="mt-10">
             <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
               {t.systemTitle}
@@ -370,65 +374,34 @@ export default function SubjectsContent({
         )}
 
         {/* Track Selection */}
-        {stage === "secondary" && (grade === "3" || (grade === "2" && secondarySystem === "general")) && (
+        {stage === "secondary" && grade !== "1" && (
           <div className="mt-10">
             <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
               {t.trackTitle}
             </h2>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {(
-                [
-                  ["science", t.science],
-                  ["math", t.math],
-                  ["literature", t.literature],
-                ] as [string, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setTrack(value)}
-                  className={`interactive-button rounded-2xl border p-4 text-center font-bold transition ${
-                    track === value
-                      ? "border-[#08736f] bg-teal-50 text-[#08736f]"
-                      : "border-slate-200 bg-white text-[#123534]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {stage === "secondary" && grade === "2" && secondarySystem === "baccalaureate" && (
-          <div className="mt-10">
-            <h2 className="mb-5 text-xl font-black text-[#123534] sm:text-2xl">
-              {t.trackTitle}
-            </h2>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {(
-                [
-                  ["medicine", t.medicine],
-                  ["engineering", t.engineering],
-                  ["business", t.business],
-                  ["arts", t.arts],
-                ] as [string, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setTrack(value)}
-                  className={`interactive-button rounded-2xl border p-5 text-start font-bold transition ${
-                    track === value
-                      ? "border-[#08736f] bg-teal-50 text-[#08736f]"
-                      : "border-slate-200 bg-white text-[#123534]"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {tracksFor("SECONDARY", Number(grade), secondarySystem.toUpperCase()).map((track_) => {
+                const value = track_.toLowerCase();
+                const label = value === "science" && grade === "2"
+                  ? (isArabic ? "علمي" : "Science")
+                  : t[value as "science" | "math" | "literature" | "medicine" | "engineering" | "business" | "arts"];
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={track === value}
+                    onClick={() => setTrack(value)}
+                    className={`interactive-button rounded-2xl border p-4 text-center font-bold transition ${
+                      track === value
+                        ? "border-[#08736f] bg-teal-50 text-[#08736f]"
+                        : "border-slate-200 bg-white text-[#123534]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

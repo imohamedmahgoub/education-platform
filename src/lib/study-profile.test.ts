@@ -19,7 +19,9 @@ test("first secondary takes the common track only", () => {
 test("tracks must match the system", () => {
   assert.ok("data" in parse("SECONDARY", "2", "BACCALAUREATE", "ARTS"));
   assert.deepEqual(parse("SECONDARY", "2", "GENERAL", "ARTS"), { error: "track" });
-  assert.deepEqual(parse("SECONDARY", "3", "BACCALAUREATE", "ARTS"), { error: "system" });
+  assert.ok("data" in parse("SECONDARY", "3", "BACCALAUREATE", "ARTS"));
+  assert.ok("data" in parse("SECONDARY", "3", "GENERAL", "MATH"));
+  assert.deepEqual(parse("SECONDARY", "2", "GENERAL", "MATH"), { error: "track" });
 });
 
 test("rejects unknown stage or grade", () => {

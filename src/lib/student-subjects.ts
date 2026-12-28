@@ -1,14 +1,10 @@
 import { getCurriculum } from "@/lib/curriculum";
-import { matchesSystem } from "@/lib/student-curriculum";
+import { getEffectiveStudentTrack, matchesSystem } from "@/lib/student-curriculum";
 
 type Profile = { stage: string; grade: number; system: string; track: string | null };
 
 export async function getStudentSubjectSlugs(profile: Profile): Promise<string[]> {
-  const track =
-    profile.track ??
-    (profile.stage === "SECONDARY" && profile.grade >= 2
-      ? profile.system === "BACCALAUREATE" ? "MEDICINE" : "SCIENCE"
-      : null);
+  const track = getEffectiveStudentTrack(profile);
 
   return [...new Set((await getCurriculum())
     .filter((item) =>

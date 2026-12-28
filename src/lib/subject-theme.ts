@@ -23,6 +23,7 @@ const themes: Record<string, [string, string, string]> = {
   pe: ["#7c3a0a", "#e07b24", "⚽ 🏃 🏀"],
   "national-education": ["#7f1d1d", "#b45309", "★ 🏛 ✦"],
   "financial-culture": ["#14532d", "#b08a1e", "💰 📈 %"],
+  economics: ["#1f3a5f", "#3d7ea6", "💹 📊 ％"],
   accounting: ["#164e3f", "#2e8b6e", "🧮 ＋ ％"],
   "business-management": ["#1f2a44", "#4a6fa5", "💼 📈 🤝"],
 };

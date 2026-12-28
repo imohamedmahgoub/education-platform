@@ -178,7 +178,7 @@ export default function AdminContent(props: Props) {
       ? curriculumTrackOptions.filter(track => track.value === "ALL")
       : curriculumTrackOptions.filter(track =>
           curriculumSystem === "GENERAL"
-            ? ["SCIENCE", "MATH", "LITERATURE"].includes(track.value)
+            ? (curriculumGrade === "2" || Number(curriculumGrade) === 2 ? ["SCIENCE", "LITERATURE"] : ["SCIENCE", "MATH", "LITERATURE"]).includes(track.value)
             : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"].includes(track.value)
         );
 

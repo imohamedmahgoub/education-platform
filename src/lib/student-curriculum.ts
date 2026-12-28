@@ -10,6 +10,10 @@ export type StudentAcademicProfile = {
 export function getEffectiveStudentTrack(
   profile: StudentAcademicProfile,
 ): string | null {
+  // Older accounts may say "mathematics" in the second year, where there is one science branch
+  if (profile.stage === "SECONDARY" && profile.grade === 2 && profile.system === "GENERAL" && profile.track === "MATH") {
+    return "SCIENCE";
+  }
   return (
     profile.track ??
     (profile.stage === "SECONDARY" && profile.grade >= 2

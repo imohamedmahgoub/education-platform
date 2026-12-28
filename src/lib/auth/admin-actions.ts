@@ -480,7 +480,7 @@ export async function saveCurriculumEntryAction(id: string | null, data: FormDat
     }
   } else {
     const allowedTracks = system === "GENERAL"
-      ? ["SCIENCE", "MATH", "LITERATURE"]
+      ? (grade === 2 ? ["SCIENCE", "LITERATURE"] : ["SCIENCE", "MATH", "LITERATURE"])
       : ["MEDICINE", "ENGINEERING", "BUSINESS", "ARTS"];
 
     if (tracks.some(track => !allowedTracks.includes(track))) {
@@ -507,10 +507,11 @@ export async function saveCurriculumEntryAction(id: string | null, data: FormDat
   const oldIds = oldGroup.map(entry => entry.id);
 
   const passSlugsByGrade: Record<string, string[]> = {
-    "SECONDARY-1": ["religion", "second-language", "programming"],
-    "SECONDARY-2-GENERAL": ["religion", "second-language", "national-education"],
+    "SECONDARY-1": ["religion", "second-language", "programming", "pe"],
+    "SECONDARY-2-GENERAL": ["religion", "second-language", "national-education", "pe"],
     "SECONDARY-2-BACCALAUREATE": ["financial-culture", "pe"],
-    "SECONDARY-3-GENERAL": ["religion", "second-language", "national-education"],
+    "SECONDARY-3-GENERAL": ["religion", "second-language", "national-education", "pe"],
+    "SECONDARY-3-BACCALAUREATE": ["religion"],
   };
   const passKey = stage === "SECONDARY"
     ? `${stage}-${grade}${grade === 1 ? "" : `-${system}`}`
