@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseStudyProfile } from "./study-profile";
+import { nextStudyChange, parseStudyProfile } from "./study-profile";
 
 const parse = (stage: string, grade: string, system = "GENERAL", track = "") =>
   parseStudyProfile({ stage, grade, system, track });
@@ -27,4 +27,11 @@ test("tracks must match the system", () => {
 test("rejects unknown stage or grade", () => {
   assert.deepEqual(parse("PRIMARY", "1"), { error: "stage" });
   assert.deepEqual(parse("SECONDARY", "4"), { error: "grade" });
+});
+
+test("allows one change every 30 days", () => {
+  const changed = new Date("2026-12-01T10:00:00Z");
+  assert.equal(nextStudyChange(null, changed), null);
+  assert.equal(nextStudyChange(changed, new Date("2026-12-31T09:59:00Z"))?.toISOString(), "2026-12-31T10:00:00.000Z");
+  assert.equal(nextStudyChange(changed, new Date("2026-12-31T10:00:00Z")), null);
 });

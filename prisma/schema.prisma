@@ -92,6 +92,8 @@ model StudentProfile {
   grade  Int
   system EducationSystem @default(GENERAL)
   track  Track?
+  // Last time the student changed these from the account page
+  studyChangedAt DateTime?
 }
 
 model TeacherProfile {

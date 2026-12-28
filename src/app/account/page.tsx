@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/auth/guards";
 import { getRoleHomePath } from "@/lib/auth/redirect";
 import { logoutAction } from "@/lib/auth/actions";
+import { nextStudyChange } from "@/lib/study-profile";
 import { prisma } from "@/lib/prisma";
 import PageSkeleton from "@/components/shared/PageSkeleton";
 import AccountContent from "./account-content";
@@ -14,7 +15,7 @@ async function Account() {
   const profile = user.role === "STUDENT"
     ? await prisma.studentProfile.findUnique({
         where: { userId: user.id },
-        select: { stage: true, grade: true, system: true, track: true },
+        select: { stage: true, grade: true, system: true, track: true, studyChangedAt: true },
       })
     : null;
 
@@ -24,6 +25,7 @@ async function Account() {
       contact={user.email ?? user.phone ?? ""}
       homeHref={getRoleHomePath(user)}
       study={profile}
+      lockedUntil={nextStudyChange(profile?.studyChangedAt ?? null)?.toISOString() ?? null}
       onLogout={logoutAction}
     />
   );

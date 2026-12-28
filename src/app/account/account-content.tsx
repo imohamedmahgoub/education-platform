@@ -13,6 +13,7 @@ type Props = {
   contact: string;
   homeHref: string;
   study: StudyProfile | null;
+  lockedUntil: string | null;
   onLogout: () => Promise<void>;
 };
 
@@ -21,7 +22,7 @@ const label = "block text-sm font-bold text-[#123534]";
 const input = "mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-[#123534] outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100";
 const button = "rounded-xl bg-[#08736f] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#05504d] disabled:opacity-60";
 
-export default function AccountContent({ name, contact, homeHref, study, onLogout }: Props) {
+export default function AccountContent({ name, contact, homeHref, study, lockedUntil, onLogout }: Props) {
   const { language } = useLanguage();
   const ar = language === "ar";
   const t = (a: string, e: string) => (ar ? a : e);
@@ -46,7 +47,7 @@ export default function AccountContent({ name, contact, homeHref, study, onLogou
           <p className="mt-2 break-words text-sm text-slate-500">{name} {contact && <span dir="ltr">({contact})</span>}</p>
         </div>
 
-        {study && <StudyForm study={study} t={t} />}
+        {study && <StudyForm study={study} lockedUntil={lockedUntil} t={t} />}
         <PasswordForm t={t} />
 
         <form action={onLogout}>
@@ -68,6 +69,7 @@ function Result({ state, success, t }: { state: AccountState; success: string; t
     password: t("كلمة السر الجديدة لازم تكون من 8 لـ 128 حرف.", "The new password must be 8 to 128 characters."),
     confirm: t("كلمتين السر الجديدتين مش زي بعض.", "The new passwords do not match."),
     locked: t("محاولات كتير. جرّب تاني بعد ربع ساعة.", "Too many attempts. Try again in 15 minutes."),
+    wait: t("غيّرت بياناتك قريب. التعديل متاح مرة كل 30 يوم.", "You changed these recently. One change is allowed every 30 days."),
     study: t("اختيارات الصف أو الشعبة مش مظبوطة.", "Check the grade and track."),
   };
   return state.error
@@ -97,7 +99,7 @@ function PasswordForm({ t }: { t: Translate }) {
   );
 }
 
-function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
+function StudyForm({ study, lockedUntil, t }: { study: StudyProfile; lockedUntil: string | null; t: Translate }) {
   const [state, action, pending] = useActionState(updateStudyProfileAction, null);
   const [stage, setStage] = useState<string>(study.stage);
   const [grade, setGrade] = useState(String(study.grade));
@@ -108,6 +110,9 @@ function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const changed = stage !== study.stage || grade !== String(study.grade)
+      || (stage === "SECONDARY" && (system !== study.system || (offered.length > 0 && shownTrack !== study.track)));
+    if (changed && !window.confirm(t("مش هتقدر تغيّر بياناتك الدراسية تاني غير بعد 30 يوم. متأكد؟", "You will not be able to change these again for 30 days. Continue?"))) return;
     startTransition(() => action(data));
   }
 
@@ -129,7 +134,15 @@ function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
     <form onSubmit={save} className={`${card} space-y-4`}>
       <h2 className="text-lg font-black text-[#123534]">{t("صفك الدراسي", "Your school year")}</h2>
       <p className="text-sm text-slate-500">{t("المواد والكورسات المعروضة بتتغير حسب اختيارك. الكورسات اللي مشترك فيها بتفضل معاك.", "Subjects and courses follow this choice. Courses you joined stay with you.")}</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      {lockedUntil ? (
+        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
+          {t("تقدر تعدّل تاني يوم ", "You can change these again on ")}
+          {new Date(lockedUntil).toLocaleDateString(t("ar-EG-u-nu-latn", "en-US"), { dateStyle: "long", timeZone: "Africa/Cairo" })}
+        </p>
+      ) : (
+        <p className="text-sm font-bold text-amber-700">{t("تقدر تغيّرها مرة واحدة كل 30 يوم.", "You can change these once every 30 days.")}</p>
+      )}
+      <fieldset disabled={Boolean(lockedUntil)} className="grid gap-4 disabled:opacity-60 sm:grid-cols-2">
         <label className={label}>
           {t("المرحلة", "Stage")}
           <select name="stage" value={stage} onChange={(e) => setStage(e.target.value)} className={input}>
@@ -164,9 +177,9 @@ function StudyForm({ study, t }: { study: StudyProfile; t: Translate }) {
         ) : (
           <input type="hidden" name="track" value={secondary ? "ALL" : ""} />
         )}
-      </div>
+      </fieldset>
       <Result state={state} t={t} success={t("اتحفظ.", "Saved.")} />
-      <button type="submit" disabled={pending} className={button}>{t("احفظ", "Save")}</button>
+      <button type="submit" disabled={pending || Boolean(lockedUntil)} className={button}>{t("احفظ", "Save")}</button>
     </form>
   );
 }

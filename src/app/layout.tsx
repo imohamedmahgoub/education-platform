@@ -26,8 +26,8 @@ export const metadata: Metadata = {
   description:
     "منصة EduHub التعليمية للكورسات والمحاضرات المباشرة والجلسات الخاصة لطلاب الإعدادية والثانوية.",
   icons: {
-    icon: [{ url: "/eduhub-icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/eduhub-logo.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/eduhub-touch.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {

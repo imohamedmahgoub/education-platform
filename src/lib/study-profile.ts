@@ -2,6 +2,15 @@
 // Used by registration and by the account page.
 type Track = "SCIENCE" | "MATH" | "LITERATURE" | "MEDICINE" | "ENGINEERING" | "BUSINESS" | "ARTS";
 
+export const STUDY_CHANGE_DAYS = 30;
+
+// When the student may change their year or track again, or null if they may now
+export function nextStudyChange(changedAt: Date | null, now = new Date()) {
+  if (!changedAt) return null;
+  const next = new Date(changedAt.getTime() + STUDY_CHANGE_DAYS * 24 * 60 * 60 * 1000);
+  return next > now ? next : null;
+}
+
 // The tracks offered for a school year, in the order they are shown
 export function tracksFor(stage: string, grade: number, system: string): Track[] {
   if (stage !== "SECONDARY" || grade === 1) return [];
