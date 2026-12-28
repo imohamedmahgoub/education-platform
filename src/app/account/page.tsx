@@ -24,7 +24,8 @@ async function Account() {
       name={user.name}
       contact={user.email ?? user.phone ?? ""}
       homeHref={getRoleHomePath(user)}
-      study={profile}
+      /* Old records can hold "ALL", which the form has no option for */
+      study={profile && { ...profile, system: profile.system === "BACCALAUREATE" ? "BACCALAUREATE" : "GENERAL" }}
       lockedUntil={nextStudyChange(profile?.studyChangedAt ?? null)?.toISOString() ?? null}
       onLogout={logoutAction}
     />
